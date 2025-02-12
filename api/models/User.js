@@ -9,7 +9,7 @@ const UserSchema = new mongoose.Schema(
     firstname: { type: String, required: true },
     lastname: { type: String, required: true },
     occupation: { type: String, required: false },
-    phoneNumber: { type: String, maxLength: 8 },
+    phoneNumber: { type: Number, maxLength: 8, required: true },
     address: { type: String, required: false },
     userDescription: { type: String, required: false },
     gender: {

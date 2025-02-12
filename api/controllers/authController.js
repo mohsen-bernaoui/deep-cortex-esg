@@ -1,29 +1,31 @@
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const { generateTokens } = require("../utils/generateTokens");
+const {
+  generateTokens,
+  generate_Tokens_Logging,
+} = require("../utils/generateTokens");
 
 const register = async (req, res) => {
   try {
     const {
       password,
       email,
-      firstName,
-      lastName,
+      firstname,
+      lastname,
       dateofbirth,
       gender,
-      phone,
+      phoneNumber,
       address,
     } = req.body;
-
     if (
       !password ||
       !email ||
-      !firstName ||
-      !lastName ||
+      !firstname ||
+      !lastname ||
       !dateofbirth ||
       !gender ||
-      !phone ||
+      !phoneNumber ||
       !address
     ) {
       return res
@@ -38,15 +40,21 @@ const register = async (req, res) => {
     const user = new User({
       password: hashedPassword,
       email,
-      firstName,
-      lastName,
+      firstname,
+      lastname,
       dateofbirth,
       gender,
-      phone,
+      phoneNumber,
       address,
     });
     await user.save();
-    res.status(201).json({ message: "User registered successfully" });
+    const { accessToken, refreshToken } = generateTokens(user._id, user.active);
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "Strict",
+    });
+    res.status(200).json(accessToken);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -64,27 +72,38 @@ const login = async (req, res) => {
         .status(403)
         .json({ message: "Your account is inactive. Please contact support." });
     }
-    const { token, refreshToken } = generateTokens(user._id, user.active);
+    const { accessToken, refreshToken } = generate_Tokens_Logging(
+      user._id,
+      user.active
+    );
+    if (!accessToken || !refreshToken) {
+      return res
+        .status(403)
+        .json({ message: "Unable to generate tokens, account inactive." });
+    }
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "Strict",
     });
-    res.json(token);
+    res.json(accessToken);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
 
 const refreshToken = (req, res) => {
-  const { refreshToken } = req.body;
-  if (!refreshToken) return res.status(401).json({ error: "No refresh token" });
+  const { accessToken } = req.body;
+  if (!accessToken) return res.status(401).json({ error: "No access token" });
 
-  jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, decoded) => {
-    if (err) return res.status(403).json({ error: "Invalid refresh token" });
+  jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, (err, decoded) => {
+    if (err) return res.status(403).json({ error: "Invalid access token" });
     const tokens = generateTokens(decoded.userId, true);
     res.json(tokens);
   });
 };
-
-module.exports = { register, login, refreshToken };
+const logout = async (req, res) => {
+  res.cookie("refreshToken", "", { maxAge: 0 });
+  res.status(200).json({ message: "User logged out" });
+};
+module.exports = { register, login, refreshToken, logout };
