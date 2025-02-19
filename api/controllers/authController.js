@@ -48,7 +48,12 @@ const register = async (req, res) => {
       address,
     });
     await user.save();
-    const { accessToken, refreshToken } = generateTokens(user._id, user.active);
+    const { accessToken, refreshToken } = generateTokens(
+      user._id,
+      user.active,
+      user.role,
+      user.isAffiliated
+    );
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
@@ -74,19 +79,24 @@ const login = async (req, res) => {
     }
     const { accessToken, refreshToken } = generate_Tokens_Logging(
       user._id,
-      user.active
+      user.active,
+      user.role,
+      user.isAffiliated
     );
+
     if (!accessToken || !refreshToken) {
       return res
         .status(403)
         .json({ message: "Unable to generate tokens, account inactive." });
     }
+    user.lastLogin = new Date();
+    await user.save();
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "Strict",
     });
-    res.json(accessToken);
+    res.status(200).json(accessToken);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

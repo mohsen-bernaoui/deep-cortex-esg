@@ -1,8 +1,13 @@
 const jwt = require("jsonwebtoken");
 
-const generateTokens = (userId, active) => {
+const generateTokens = (userId, active, role, isAffiliated) => {
   const accessToken = jwt.sign(
-    { user: userId, active: active },
+    {
+      user: userId,
+      active: active,
+      role: role,
+      isAffiliated: isAffiliated,
+    },
     process.env.ACCESS_TOKEN_SECRET,
     {
       expiresIn: "15m",
@@ -13,18 +18,20 @@ const generateTokens = (userId, active) => {
   });
   return { accessToken, refreshToken };
 };
-const generate_Tokens_Logging = (userId, active) => {
+const generate_Tokens_Logging = (userId, active, role, isAffiliated) => {
   if (
     active === false ||
     !active ||
     !userId ||
     active === undefined ||
-    userId === undefined
+    userId === undefined ||
+    role === undefined ||
+    isAffiliated === undefined
   ) {
     return { accessToken: null, refreshToken: null };
   }
   const accessToken = jwt.sign(
-    { user: userId, active: active },
+    { user: userId, active: active, role: role, isAffiliated: isAffiliated },
     process.env.ACCESS_TOKEN_SECRET,
     {
       expiresIn: "15m",

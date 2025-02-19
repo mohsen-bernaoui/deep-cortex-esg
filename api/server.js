@@ -3,10 +3,12 @@ const express = require("express");
 const cors = require("cors");
 const { connectDB } = require("./config/db");
 const cookieParser = require("cookie-parser");
+const bodyParser = require("body-parser");
 const app = express();
 
-const authRoutes = require("./routes/authRoutes");
-
+const AuthRoutes = require("./routes/authRoutes");
+const UserRoutes = require("./routes/UserRoutes");
+const CompanyRoutes = require("./routes/CompanyRoutes");
 const corsOptions = {
   origin: process.env.FRONTEND_URL_LOCAL,
   credentials: true,
@@ -20,12 +22,14 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 app.use(cookieParser());
-const PORT = process.env.PORT;
-
+app.use(bodyParser.json());
 app.use(express.json());
 
-app.use("/auth", authRoutes);
+const PORT = process.env.PORT;
 
+app.use("/auth", AuthRoutes);
+app.use("/user", UserRoutes);
+app.use("/company", CompanyRoutes);
 connectDB()
   .then(() => {
     app.listen(PORT, () => console.log(`Server running`));
