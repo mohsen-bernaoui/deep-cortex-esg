@@ -81,7 +81,8 @@ const login = async (req, res) => {
       user._id,
       user.active,
       user.role,
-      user.isAffiliated
+      user.isAffiliated,
+      user.company
     );
 
     if (!accessToken || !refreshToken) {

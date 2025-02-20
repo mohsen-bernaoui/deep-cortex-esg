@@ -1,7 +1,10 @@
 const Company = require("../models/Company");
 const User = require("../models/User");
 const mongoose = require("mongoose");
-const { generateTokens } = require("../utils/generateTokens");
+const {
+  generateTokens,
+  generate_Tokens_Logging,
+} = require("../utils/generateTokens");
 
 const CreateCompany = async (req, res) => {
   const { ownerId } = req.body;
@@ -55,6 +58,7 @@ const CreateCompany = async (req, res) => {
     await company.save();
     user.role = "owner";
     user.isAffiliated = true;
+    user.company = company._id;
     user.ownedCompanies.push(company._id);
     await user.save();
     const { accessToken, refreshToken } = generateTokens(
@@ -202,10 +206,49 @@ const AcceptEmployee = async (req, res) => {
     }
 
     company.employees.push(userId);
+    company.UserJoinRequests.pull(userId);
     await company.save();
-
+    user.isAffiliated = true;
     user.company = companyId;
     user.role = "employee";
+    await user.save();
+
+    res.status(200).send({ message: "User successfully added as employee" });
+  } catch (error) {
+    res
+      .status(500)
+      .send({ error: "Failed to accept employee", details: error.message });
+  }
+};
+const RejectEmployee = async (req, res) => {
+  const { ownerId, userId, companyId } = req.body;
+
+  try {
+    const company = await Company.findById(companyId);
+    if (!company) {
+      return res.status(404).send({ error: "Company not found" });
+    }
+
+    if (!company.owner.includes(ownerId)) {
+      return res
+        .status(403)
+        .send({ error: "Only company owners can accept employees" });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).send({ error: "User not found" });
+    }
+
+    if (company.employees.includes(userId)) {
+      return res
+        .status(400)
+        .send({ error: "User is already an employee of this company" });
+    }
+
+    company.employees.pull(userId);
+    await company.save();
+
     await user.save();
 
     res
@@ -264,6 +307,26 @@ const RequestToJoinCompany = async (req, res) => {
     });
   }
 };
+const getUsersInCompany = async (req, res) => {
+  try {
+    const companyId = req.params.companyId;
+    if (!mongoose.isValidObjectId(companyId)) {
+      return res.status(400).send({ error: "Invalid company ID" });
+    }
+    const company = await Company.findById(companyId)
+      .populate("employees")
+      .populate("UserJoinRequests");
+    if (!company) {
+      return res.status(404).json({ message: "Company not found" });
+    }
+
+    const users = [...company.employees, ...company.UserJoinRequests];
+    return res.status(200).json({ users });
+  } catch (error) {
+    return res.status(500).json({ message: "Server error", error });
+  }
+};
+
 module.exports = {
   CreateCompany,
   UpdateCompany,
@@ -271,5 +334,7 @@ module.exports = {
   GetCompany,
   GetAllCompanies,
   AcceptEmployee,
+  RejectEmployee,
   RequestToJoinCompany,
+  getUsersInCompany,
 };
