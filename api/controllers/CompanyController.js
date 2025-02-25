@@ -1,10 +1,7 @@
 const Company = require("../models/Company");
 const User = require("../models/User");
 const mongoose = require("mongoose");
-const {
-  generateTokens,
-  generate_Tokens_Logging,
-} = require("../utils/generateTokens");
+const { generate_Tokens_Logging } = require("../utils/generateTokens");
 
 const CreateCompany = async (req, res) => {
   const { ownerId } = req.body;
@@ -61,11 +58,12 @@ const CreateCompany = async (req, res) => {
     user.company = company._id;
     user.ownedCompanies.push(company._id);
     await user.save();
-    const { accessToken, refreshToken } = generateTokens(
+    const { accessToken, refreshToken } = generate_Tokens_Logging(
       user._id,
       user.active,
       user.role,
-      user.isAffiliated
+      user.isAffiliated,
+      user.company
     );
     res.status(201).send(accessToken);
   } catch (error) {

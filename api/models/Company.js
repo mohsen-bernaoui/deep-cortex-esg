@@ -23,7 +23,7 @@ const CompanySchema = new mongoose.Schema(
     },
     address: { type: String, required: true },
     websiteURL: { type: String, required: true, unique: true },
-    organizationDocument: [{ type: String, unique: true }],
+    organizationDocument: [{ type: String }],
     verified: { type: Boolean, default: false },
     isDocumentSubmitted: { type: Boolean, default: false },
     dateOfFoundation: { type: Date, required: true },

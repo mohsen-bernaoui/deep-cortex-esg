@@ -9,4 +9,5 @@ router.delete("/delete-user", UserController.DeleteUser);
 router.get("/get-user/:id", UserController.GetUser);
 router.get("/get-all-users", UserController.GetAllUsers);
 router.get("/check-affiliation", UserController.CheckAffiliation);
+router.get("/check-role/:id", UserController.CheckRole);
 module.exports = router;

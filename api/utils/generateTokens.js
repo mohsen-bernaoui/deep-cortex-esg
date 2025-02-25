@@ -18,7 +18,13 @@ const generateTokens = (userId, active, role, isAffiliated) => {
   });
   return { accessToken, refreshToken };
 };
-const generate_Tokens_Logging = (userId, active, role, isAffiliated ,company) => {
+const generate_Tokens_Logging = (
+  userId,
+  active,
+  role,
+  isAffiliated,
+  company
+) => {
   if (
     active === false ||
     !active ||
@@ -28,12 +34,17 @@ const generate_Tokens_Logging = (userId, active, role, isAffiliated ,company) =>
     role === undefined ||
     isAffiliated === undefined ||
     company === undefined
-    
   ) {
     return { accessToken: null, refreshToken: null };
   }
   const accessToken = jwt.sign(
-    { user: userId, active: active, role: role, isAffiliated: isAffiliated, company: company },
+    {
+      user: userId,
+      active: active,
+      role: role,
+      isAffiliated: isAffiliated,
+      company: company,
+    },
     process.env.ACCESS_TOKEN_SECRET,
     {
       expiresIn: "15m",

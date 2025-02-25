@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
+const { generate_Tokens_Logging } = require("../utils/generateTokens");
 
 const UpdateUser = async (req, res) => {
   try {
@@ -133,7 +134,35 @@ const CheckAffiliation = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
-
+const CheckRole = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(400).json({ message: "User does not exist" });
+    }
+    const role = user.role;
+    if (role !== "pending") {
+      const { accessToken, refreshToken } = generate_Tokens_Logging(
+        user._id,
+        user.active,
+        user.role,
+        user.isAffiliated,
+        user.company
+      );
+      res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "Strict",
+      });
+      res.status(200).json({ role, accessToken });
+    } else {
+      res.status(200).json({ role });
+    }
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
 module.exports = {
   UpdateUser,
   UpdatePassword,
@@ -142,4 +171,5 @@ module.exports = {
   GetUser,
   GetAllUsers,
   CheckAffiliation,
+  CheckRole,
 };
