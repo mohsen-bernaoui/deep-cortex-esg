@@ -72,7 +72,6 @@ const CreateCompany = async (req, res) => {
       .send({ error: "Failed to create company", details: error.message });
   }
 };
-
 const UpdateCompany = async (req, res) => {
   const { id } = req.params;
   const updateData = req.body;
@@ -106,7 +105,6 @@ const UpdateCompany = async (req, res) => {
       .send({ error: "Failed to update company", details: error.message });
   }
 };
-
 const DeleteCompany = async (req, res) => {
   const { id } = req.params;
 
@@ -135,7 +133,6 @@ const DeleteCompany = async (req, res) => {
       .send({ error: "Failed to delete company", details: error.message });
   }
 };
-
 const GetCompany = async (req, res) => {
   const { id } = req.params;
 
@@ -155,7 +152,6 @@ const GetCompany = async (req, res) => {
       .send({ error: "Failed to fetch company", details: error.message });
   }
 };
-
 const GetAllCompanies = async (req, res) => {
   const { page = 1, limit = 10 } = req.query;
 
@@ -324,6 +320,52 @@ const getUsersInCompany = async (req, res) => {
     return res.status(500).json({ message: "Server error", error });
   }
 };
+const KickEmployee = async (req, res) => {
+  const { ownerId, userId, companyId } = req.body;
+  if (!mongoose.isValidObjectId(companyId)) {
+    return res.status(400).send({ error: "Invalid company ID" });
+  }
+  if (!mongoose.isValidObjectId(userId)) {
+    return res.status(400).send({ error: "Invalid user ID" });
+  }
+  if (!mongoose.isValidObjectId(ownerId)) {
+    return res.status(400).send({ error: "Invalid owner ID" });
+  }
+  try {
+    const company = await Company.findById(companyId);
+    if (!company) {
+      return res.status(404).send({ error: "Company not found" });
+    }
+
+    if (!company.employees.includes(userId)) {
+      return res
+        .status(400)
+        .send({ error: "User is not an employee of this company" });
+    }
+
+    if (company.owner.toString() !== ownerId) {
+      return res
+        .status(403)
+        .send({ error: "Only the owner can kick an employee" });
+    }
+
+    company.employees.pull(userId);
+    await company.save();
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).send({ error: "User not found" });
+    }
+    user.isAffiliated = false;
+    user.company = null;
+    user.role = "pending";
+    await user.save();
+    res.status(200).send({ message: "User successfully kicked" });
+  } catch (error) {
+    res
+      .status(500)
+      .send({ error: "Failed to kick employee", details: error.message });
+  }
+};
 
 module.exports = {
   CreateCompany,
@@ -335,4 +377,5 @@ module.exports = {
   RejectEmployee,
   RequestToJoinCompany,
   getUsersInCompany,
+  KickEmployee,
 };

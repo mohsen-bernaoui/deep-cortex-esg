@@ -81,7 +81,7 @@ const GetUser = async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
-    const user = await User.findById(id).lean(); // `lean()` returns a plain object instead of a Mongoose document
+    const user = await User.findById(id).lean();
     if (!user) {
       return res.status(404).json({ message: "User does not exist" });
     }
@@ -137,28 +137,25 @@ const CheckAffiliation = async (req, res) => {
 const CheckRole = async (req, res) => {
   try {
     const { id } = req.params;
+
     const user = await User.findById(id);
     if (!user) {
       return res.status(400).json({ message: "User does not exist" });
     }
     const role = user.role;
-    if (role !== "pending") {
-      const { accessToken, refreshToken } = generate_Tokens_Logging(
-        user._id,
-        user.active,
-        user.role,
-        user.isAffiliated,
-        user.company
-      );
-      res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "Strict",
-      });
-      res.status(200).json({ role, accessToken });
-    } else {
-      res.status(200).json({ role });
-    }
+    const { accessToken, refreshToken } = generate_Tokens_Logging(
+      user._id,
+      user.active,
+      user.role,
+      user.isAffiliated,
+      user.company
+    );
+    res.cookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "Strict",
+    });
+    res.status(200).json({ role, accessToken });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

@@ -12,4 +12,5 @@ router.post("/companies/reject", CompanyController.RejectEmployee);
 router.post("/companies/join-request", CompanyController.RequestToJoinCompany);
 router.get("/company/:companyId/users", CompanyController.getUsersInCompany);
 router.get("/companies/:companyId/users", CompanyController.getUsersInCompany);
+router.post("/companies/kick", CompanyController.KickEmployee);
 module.exports = router;
