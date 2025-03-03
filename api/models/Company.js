@@ -33,7 +33,17 @@ const CompanySchema = new mongoose.Schema(
       enum: ["NGO", "Company", "Startup"],
       required: true,
     },
-    UserJoinRequests: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    UserJoinRequests: [
+      {
+        userId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+          required: true,
+        },
+        occupation: { type: String, required: true },
+        description: { type: String, required: true },
+      },
+    ],
     sectorOfActivity: { type: String, required: true },
     active: { type: Boolean, default: true },
   },

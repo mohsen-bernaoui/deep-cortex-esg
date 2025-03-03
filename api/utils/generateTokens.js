@@ -26,33 +26,39 @@ const generate_Tokens_Logging = (
   company
 ) => {
   if (
-    active === false ||
     !active ||
     !userId ||
-    active === undefined ||
-    userId === undefined ||
+    !role ||
     role === undefined ||
-    isAffiliated === undefined ||
-    company === undefined
+    isAffiliated === undefined
   ) {
     return { accessToken: null, refreshToken: null };
   }
+
+  const accessTokenPayload = {
+    user: userId,
+    active: active,
+    role: role,
+    isAffiliated: isAffiliated,
+  };
+
+  if (company) {
+    accessTokenPayload.company = company;
+  }
+
   const accessToken = jwt.sign(
-    {
-      user: userId,
-      active: active,
-      role: role,
-      isAffiliated: isAffiliated,
-      company: company,
-    },
+    accessTokenPayload,
     process.env.ACCESS_TOKEN_SECRET,
     {
       expiresIn: "15m",
     }
   );
+
   const refreshToken = jwt.sign({ userId }, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: "7d",
   });
+
   return { accessToken, refreshToken };
 };
+
 module.exports = { generateTokens, generate_Tokens_Logging };

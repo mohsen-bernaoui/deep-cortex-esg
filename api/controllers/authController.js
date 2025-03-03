@@ -52,7 +52,8 @@ const register = async (req, res) => {
       user._id,
       user.active,
       user.role,
-      user.isAffiliated
+      user.isAffiliated,
+      user.company
     );
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,

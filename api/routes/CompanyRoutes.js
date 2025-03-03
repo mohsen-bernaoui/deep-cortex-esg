@@ -9,8 +9,7 @@ router.get("/companies/:id", CompanyController.GetCompany);
 router.get("/companies", CompanyController.GetAllCompanies);
 router.post("/companies/accept", CompanyController.AcceptEmployee);
 router.post("/companies/reject", CompanyController.RejectEmployee);
-router.post("/companies/join-request", CompanyController.RequestToJoinCompany);
-router.get("/company/:companyId/users", CompanyController.getUsersInCompany);
+router.post("/companies/join-request", CompanyController.RequestToJoinCompany)
 router.get("/companies/:companyId/users", CompanyController.getUsersInCompany);
 router.post("/companies/kick", CompanyController.KickEmployee);
 module.exports = router;

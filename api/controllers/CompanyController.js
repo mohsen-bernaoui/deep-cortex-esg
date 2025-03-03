@@ -199,21 +199,34 @@ const AcceptEmployee = async (req, res) => {
         .send({ error: "User is already an employee of this company" });
     }
 
-    company.employees.push(userId);
-    company.UserJoinRequests.pull(userId);
-    await company.save();
-    user.isAffiliated = true;
-    user.company = companyId;
-    user.role = "employee";
-    await user.save();
+    const userRequest = company.UserJoinRequests.find(
+      (request) => request.userId.toString() === userId.toString()
+    );
 
-    res.status(200).send({ message: "User successfully added as employee" });
+    if (userRequest) {
+      user.occupation = userRequest.occupation;
+      user.userDescription = userRequest.description;
+
+      user.isAffiliated = true;
+      user.company = companyId;
+      user.role = "employee";
+
+      company.UserJoinRequests.pull({ userId });
+      company.employees.push(userId);
+      await company.save();
+      await user.save();
+
+      res.status(200).send({ message: "User successfully added as employee" });
+    } else {
+      return res.status(404).send({ error: "User's join request not found" });
+    }
   } catch (error) {
     res
       .status(500)
       .send({ error: "Failed to accept employee", details: error.message });
   }
 };
+
 const RejectEmployee = async (req, res) => {
   const { ownerId, userId, companyId } = req.body;
 
@@ -226,7 +239,7 @@ const RejectEmployee = async (req, res) => {
     if (!company.owner.includes(ownerId)) {
       return res
         .status(403)
-        .send({ error: "Only company owners can accept employees" });
+        .send({ error: "Only company owners can reject employees" });
     }
 
     const user = await User.findById(userId);
@@ -234,34 +247,43 @@ const RejectEmployee = async (req, res) => {
       return res.status(404).send({ error: "User not found" });
     }
 
-    if (company.employees.includes(userId)) {
-      return res
-        .status(400)
-        .send({ error: "User is already an employee of this company" });
+    const userRequestIndex = company.UserJoinRequests.findIndex(
+      (request) => request.userId.toString() === userId.toString()
+    );
+
+    if (userRequestIndex !== -1) {
+      company.UserJoinRequests.pull(company.UserJoinRequests[userRequestIndex]);
+
+      await company.save();
+      await user.save();
+
+      res.status(200).send({
+        message: "User successfully rejected as employee",
+      });
+    } else {
+      return res.status(404).send({ error: "User's join request not found" });
     }
-
-    company.employees.pull(userId);
-    await company.save();
-
-    await user.save();
-
-    res
-      .status(200)
-      .send({ message: "User successfully added as employee", user, company });
   } catch (error) {
     res
       .status(500)
-      .send({ error: "Failed to accept employee", details: error.message });
+      .send({ error: "Failed to reject employee", details: error.message });
   }
 };
+
 const RequestToJoinCompany = async (req, res) => {
-  const { companyId, userId } = req.body;
+  const { companyId, userId, description, occupation } = req.body;
 
   if (
     !mongoose.isValidObjectId(companyId) ||
     !mongoose.isValidObjectId(userId)
   ) {
     return res.status(400).send({ error: "Invalid company or user ID" });
+  }
+
+  if (!description || !occupation) {
+    return res
+      .status(400)
+      .send({ error: "Description and occupation are required" });
   }
 
   try {
@@ -281,13 +303,17 @@ const RequestToJoinCompany = async (req, res) => {
         .send({ error: "User is already an employee of this company" });
     }
 
-    if (company.UserJoinRequests.includes(userId)) {
+    const existingRequest = company.UserJoinRequests.some(
+      (request) => request.user.toString() === userId
+    );
+
+    if (existingRequest) {
       return res
         .status(400)
         .send({ error: "User has already requested to join this company" });
     }
 
-    company.UserJoinRequests.push(userId);
+    company.UserJoinRequests.push({ userId, occupation, description });
     await company.save();
 
     res.status(200).send({
@@ -301,25 +327,59 @@ const RequestToJoinCompany = async (req, res) => {
     });
   }
 };
+
 const getUsersInCompany = async (req, res) => {
   try {
     const companyId = req.params.companyId;
     if (!mongoose.isValidObjectId(companyId)) {
       return res.status(400).send({ error: "Invalid company ID" });
     }
+
     const company = await Company.findById(companyId)
-      .populate("employees")
-      .populate("UserJoinRequests");
+      .populate({
+        path: "employees",
+        select:
+          "firstname lastname email occupation userDescription gender role",
+      })
+      .populate({
+        path: "UserJoinRequests.userId",
+        select:
+          "firstname lastname email occupation userDescription gender role",
+      });
+
     if (!company) {
       return res.status(404).json({ message: "Company not found" });
     }
 
-    const users = [...company.employees, ...company.UserJoinRequests];
+    const users = [
+      ...company.employees.map((employee) => ({
+        userId: employee._id,
+        email: employee.email,
+        firstname: employee.firstname,
+        lastname: employee.lastname,
+        occupation: employee.occupation,
+        description: employee.userDescription,
+        role: employee.role,
+        gender: employee.gender,
+      })),
+      ...company.UserJoinRequests.map((request) => ({
+        userId: request.userId._id,
+        email: request.userId.email,
+        firstname: request.userId.firstname,
+        lastname: request.userId.lastname,
+        occupation: request.occupation,
+        description: request.description,
+        role: "pending",
+        gender: request.userId.gender,
+      })),
+    ];
+
     return res.status(200).json({ users });
   } catch (error) {
     return res.status(500).json({ message: "Server error", error });
   }
 };
+
 const KickEmployee = async (req, res) => {
   const { ownerId, userId, companyId } = req.body;
   if (!mongoose.isValidObjectId(companyId)) {

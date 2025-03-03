@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const Company = require("../models/Company");
 const bcrypt = require("bcrypt");
 const { generate_Tokens_Logging } = require("../utils/generateTokens");
 
@@ -26,33 +27,64 @@ const UpdateUser = async (req, res) => {
 };
 const UpdatePassword = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const existingUser = await User.findOne({ email });
+    const { id, newPassword, oldPassword } = req.body;
+    const existingUser = await User.findOne({ _id: id });
     if (!existingUser) {
       return res.status(400).json({ message: "User does not exist" });
     }
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = new User({
-      password: hashedPassword,
-    });
-    await user.save();
+    if (!bcrypt.compare(oldPassword, existingUser.password)) {
+      return res.status(400).json({ message: "Old password is incorrect " });
+    }
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    existingUser.password = hashedPassword;
+    await existingUser.save();
     res.status(200).json({ message: "Password updated successfully" });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 };
-const UpdateUserRole = async (req, res) => {
+const UpdateOwnerRole = async (req, res) => {
   try {
-    const { email, role } = req.body;
-    const existingUser = await User.findOne({ email });
+    const { id, Email } = req.body;
+    const existingUser = await User.findOne({ _id: id, email: Email });
     if (!existingUser) {
       return res.status(400).json({ message: "User does not exist" });
     }
-    const user = new User({
-      role,
-    });
-    await user.save();
-    res.status(200).json({ message: "Role updated successfully" });
+    if (existingUser.role === "superadmin") {
+      return res
+        .status(400)
+        .json({ message: "Superadmin role cannot be changed" });
+    }
+    if (existingUser.role === "employee") {
+      return res
+        .status(400)
+        .json({ message: "Employee role cannot be changed" });
+    }
+    const company = await Company.findOne({ owner: existingUser._id });
+    if (!company) {
+      return res.status(400).json({ message: "User does not own a company" });
+    }
+    if (company.owner.length == 1) {
+      return res
+        .status(400)
+        .json({ message: "Company must have at least one owner" });
+    }
+    if (existingUser.role === "owner") {
+      existingUser.role = "employee";
+      existingUser.ownedCompanies = [];
+      company.owner.remove(existingUser._id);
+      company.employees.push(existingUser._id);
+      await company.save();
+    }
+    await existingUser.save();
+    const { accessToken, refreshToken } = generate_Tokens_Logging(
+      existingUser._id,
+      existingUser.active,
+      existingUser.role,
+      existingUser.isAffiliated,
+      existingUser.company
+    );
+    res.status(200).json(accessToken);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -160,10 +192,11 @@ const CheckRole = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
+
 module.exports = {
   UpdateUser,
   UpdatePassword,
-  UpdateUserRole,
+  UpdateOwnerRole,
   DeleteUser,
   GetUser,
   GetAllUsers,
