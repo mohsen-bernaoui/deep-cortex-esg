@@ -1,0 +1,18 @@
+const express = require("express");
+const router = express.Router();
+
+const EmployeeRoutes = require("./Employee Routes");
+const EmployeeSecurityRoutes = require("./Employee Security Routes");
+const LeaveRoutes = require("./Leave Routes");
+const promotionRoutes = require("./Promotion Routes");
+const UserRoutes = require("./User Routes");
+const OwnerRoutes = require("./Owner Routes");
+
+router.use("/Employee", EmployeeRoutes);
+router.use("/Employee Security", EmployeeSecurityRoutes);
+router.use("/Leave", LeaveRoutes);
+router.use("/Promotion", promotionRoutes);
+router.use("/User", UserRoutes);
+router.use("/Owner", OwnerRoutes);
+
+module.exports = router;

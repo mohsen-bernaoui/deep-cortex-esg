@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const {
   generateTokens,
-  generate_Tokens_Logging,
+  GenerateLoginTokens,
 } = require("../utils/generateTokens");
 
 const register = async (req, res) => {
@@ -60,7 +60,12 @@ const register = async (req, res) => {
       secure: true,
       sameSite: "Strict",
     });
-    res.status(200).json(accessToken);
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    res.status(200).json({
+      accessToken,
+      user: userResponse,
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -69,6 +74,11 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ error: "Email and password are required." });
+    }
     const user = await User.findOne({ email });
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({ error: "Invalid credentials" });
@@ -78,7 +88,7 @@ const login = async (req, res) => {
         .status(403)
         .json({ message: "Your account is inactive. Please contact support." });
     }
-    const { accessToken, refreshToken } = generate_Tokens_Logging(
+    const { accessToken, refreshToken } = GenerateLoginTokens(
       user._id,
       user.active,
       user.role,
@@ -98,7 +108,12 @@ const login = async (req, res) => {
       secure: true,
       sameSite: "Strict",
     });
-    res.status(200).json(accessToken);
+    const userResponse = user.toObject();
+    delete userResponse.password;
+    res.status(200).json({
+      accessToken,
+      user: userResponse,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -1,7 +1,7 @@
 const User = require("../models/User");
 const Company = require("../models/Company");
 const bcrypt = require("bcrypt");
-const { generate_Tokens_Logging } = require("../utils/generateTokens");
+const { GenerateLoginTokens } = require("../utils/generateTokens");
 
 const UpdateUser = async (req, res) => {
   try {
@@ -19,8 +19,17 @@ const UpdateUser = async (req, res) => {
       { $set: updatedFields }, // Update only the provided fields
       { new: true, runValidators: true } // Return updated user and validate input
     );
-
-    res.status(200).json({ message: "User updated successfully", updatedUser });
+    const {
+      password,
+      isVerifiedByCompany,
+      lastLogin,
+      active,
+      company,
+      createdAt,
+      updatedAt,
+      ...filteredUser
+    } = updatedUser;
+    res.status(200).json(filteredUser);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -77,7 +86,7 @@ const UpdateOwnerRole = async (req, res) => {
       await company.save();
     }
     await existingUser.save();
-    const { accessToken, refreshToken } = generate_Tokens_Logging(
+    const { accessToken, refreshToken } = GenerateLoginTokens(
       existingUser._id,
       existingUser.active,
       existingUser.role,
@@ -175,7 +184,7 @@ const CheckRole = async (req, res) => {
       return res.status(400).json({ message: "User does not exist" });
     }
     const role = user.role;
-    const { accessToken, refreshToken } = generate_Tokens_Logging(
+    const { accessToken, refreshToken } = GenerateLoginTokens(
       user._id,
       user.active,
       user.role,

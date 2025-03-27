@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 
-const generateTokens = (userId, active, role, isAffiliated) => {
+const GenerateRegisterTokens = (userId, active, role, isAffiliated) => {
   const accessToken = jwt.sign(
     {
       user: userId,
@@ -18,13 +18,7 @@ const generateTokens = (userId, active, role, isAffiliated) => {
   });
   return { accessToken, refreshToken };
 };
-const generate_Tokens_Logging = (
-  userId,
-  active,
-  role,
-  isAffiliated,
-  company
-) => {
+const GenerateLoginTokens = (userId, active, role, isAffiliated, company) => {
   if (
     !active ||
     !userId ||
@@ -60,5 +54,69 @@ const generate_Tokens_Logging = (
 
   return { accessToken, refreshToken };
 };
+const GenerateGetRoleToken = (userId, Active, Role, Company) => {
+  if (!Active || !userId || !Role || Company === undefined) {
+    return { accessToken: null, refreshToken: null };
+  }
 
-module.exports = { generateTokens, generate_Tokens_Logging };
+  const accessTokenPayload = {
+    user: userId,
+    active: Active,
+    role: Role,
+  };
+
+  if (Company) {
+    accessTokenPayload.Company = Company;
+  }
+
+  const accessToken = jwt.sign(
+    accessTokenPayload,
+    process.env.ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: "15m",
+    }
+  );
+
+  return accessToken;
+};
+const GenerateCreateCompanyTokens = (
+  userId,
+  active,
+  role,
+  isAffiliated,
+  company
+) => {
+  if (
+    !active ||
+    !userId ||
+    !role ||
+    role === undefined ||
+    isAffiliated === undefined
+  ) {
+    return { accessToken: null, refreshToken: null };
+  }
+
+  const accessTokenPayload = {
+    user: userId,
+    active: active,
+    role: role,
+    isAffiliated: isAffiliated,
+    company: company,
+  };
+
+  const accessToken = jwt.sign(
+    accessTokenPayload,
+    process.env.ACCESS_TOKEN_SECRET,
+    {
+      expiresIn: "15m",
+    }
+  );
+
+  return { accessToken };
+};
+module.exports = {
+  GenerateRegisterTokens,
+  GenerateLoginTokens,
+  GenerateGetRoleToken,
+  GenerateCreateCompanyTokens,
+};

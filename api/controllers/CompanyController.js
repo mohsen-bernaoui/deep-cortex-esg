@@ -1,7 +1,7 @@
-const Company = require("../models/Company");
-const User = require("../models/User");
+const Company = require("../models/Company/Company");
+const User = require("../models/User/User");
 const mongoose = require("mongoose");
-const { generate_Tokens_Logging } = require("../utils/generateTokens");
+const { GenerateLoginTokens } = require("../utils/generateTokens");
 
 const CreateCompany = async (req, res) => {
   const { ownerId } = req.body;
@@ -56,9 +56,13 @@ const CreateCompany = async (req, res) => {
     user.role = "owner";
     user.isAffiliated = true;
     user.company = company._id;
-    user.ownedCompanies.push(company._id);
+    user.ownedCompanies.push({
+      companyId: company._id,
+      role: "owner",
+      companyName: company.organizationName,
+    });
     await user.save();
-    const { accessToken, refreshToken } = generate_Tokens_Logging(
+    const { accessToken, refreshToken } = GenerateLoginTokens(
       user._id,
       user.active,
       user.role,
@@ -73,7 +77,8 @@ const CreateCompany = async (req, res) => {
   }
 };
 const UpdateCompany = async (req, res) => {
-  const { id } = req.params;
+  const id = req.params.id;
+  const userId = req.params.userId;
   const updateData = req.body;
 
   if (!mongoose.isValidObjectId(id)) {
@@ -91,8 +96,8 @@ const UpdateCompany = async (req, res) => {
     }
 
     // Check if the user is authorized to update the company (assuming role of owner is required)
-    const userId = req.user._id; // Assuming the user's ID is attached to the request object (from middleware)
-    if (!company.owner.includes(userId)) {
+    const userid = userId; // Assuming the user's ID is attached to the request object (from middleware)
+    if (!company.owner.includes(userid)) {
       return res
         .status(403)
         .send({ error: "You are not authorized to update this company" });
@@ -113,7 +118,7 @@ const DeleteCompany = async (req, res) => {
   }
 
   try {
-    const company = await Company.findByIdAndDelete(id);
+    const company = await Company.findById(id);
     if (!company) {
       return res.status(404).send({ error: "Company not found" });
     }
@@ -125,6 +130,24 @@ const DeleteCompany = async (req, res) => {
         .status(403)
         .send({ error: "You are not authorized to delete this company" });
     }
+
+    // Mark company as inactive instead of deleting
+    company.active = false;
+    company.owner = [];
+    company.employees = [];
+    company.UserJoinRequests = [];
+
+    await company.save();
+
+    // Bulk update users to remove company from `ownedCompanies` and reset employee roles
+    await User.updateMany(
+      { _id: { $in: [...company.employees, ...company.owner] } },
+      {
+        $pull: { ownedCompanies: { companyId: company._id } }, // Remove the company from ownedCompanies
+        $unset: { company: 1, occupation: 1, userDescription: 1 }, // Reset employee fields
+        $set: { role: "pending" }, // Reset role for employees
+      }
+    );
 
     res.send({ message: "Company deleted successfully", company });
   } catch (error) {
@@ -215,8 +238,21 @@ const AcceptEmployee = async (req, res) => {
       company.employees.push(userId);
       await company.save();
       await user.save();
-
-      res.status(200).send({ message: "User successfully added as employee" });
+      const users = [
+        ...company.employees.map((employee) => ({
+          userId: employee._id,
+          occupation: employee.occupation,
+          description: employee.userDescription,
+          role: employee.role,
+        })),
+        ...company.UserJoinRequests.map((request) => ({
+          userId: request.userId._id,
+          occupation: request.occupation,
+          description: request.description,
+          role: "pending",
+        })),
+      ];
+      res.status(200).send({ company, users });
     } else {
       return res.status(404).send({ error: "User's join request not found" });
     }
@@ -256,13 +292,22 @@ const RejectEmployee = async (req, res) => {
 
       await company.save();
       await user.save();
-
-      res.status(200).send({
-        message: "User successfully rejected as employee",
-      });
-    } else {
-      return res.status(404).send({ error: "User's join request not found" });
     }
+    const users = [
+      ...company.employees.map((employee) => ({
+        userId: employee._id,
+        occupation: employee.occupation,
+        description: employee.userDescription,
+        role: employee.role,
+      })),
+      ...company.UserJoinRequests.map((request) => ({
+        userId: request.userId._id,
+        occupation: request.occupation,
+        description: request.description,
+        role: "pending",
+      })),
+    ];
+    res.status(200).send({ company, users });
   } catch (error) {
     res
       .status(500)
@@ -313,7 +358,14 @@ const RequestToJoinCompany = async (req, res) => {
         .send({ error: "User has already requested to join this company" });
     }
 
-    company.UserJoinRequests.push({ userId, occupation, description });
+    company.UserJoinRequests.push({
+      userId,
+      occupation,
+      description,
+      firstname: user.firstname,
+      lastname: user.lastname,
+      email: user.email,
+    });
     await company.save();
 
     res.status(200).send({
@@ -417,13 +469,80 @@ const KickEmployee = async (req, res) => {
     }
     user.isAffiliated = false;
     user.company = null;
+    user.occupation = null;
+    user.userDescription = null;
     user.role = "pending";
     await user.save();
-    res.status(200).send({ message: "User successfully kicked" });
+
+    const users = [
+      ...company.employees.map((employee) => ({
+        userId: employee._id,
+        email: employee.email,
+        firstname: employee.firstname,
+        lastname: employee.lastname,
+        occupation: employee.occupation,
+        description: employee.userDescription,
+        role: employee.role,
+        gender: employee.gender,
+      })),
+      ...company.UserJoinRequests.map((request) => ({
+        userId: request.userId._id,
+        email: request.userId.email,
+        firstname: request.userId.firstname,
+        lastname: request.userId.lastname,
+        occupation: request.occupation,
+        description: request.description,
+        role: "pending",
+        gender: request.userId.gender,
+      })),
+    ];
+    res.status(200).send(users);
   } catch (error) {
     res
       .status(500)
       .send({ error: "Failed to kick employee", details: error.message });
+  }
+};
+const GetRequestingUsers = async (req, res) => {
+  try {
+    const { companyId } = req.params;
+    const company = await Company.findById(companyId);
+    if (!company) {
+      return res.status(400).json({ message: "Company does not exist" });
+    }
+    const requestingUsers = company.UserJoinRequests;
+    const users = await User.find({
+      _id: { $in: requestingUsers.map((user) => user.userId) },
+    });
+
+    res.status(200).json(users);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+const GetEmployees = async (req, res) => {
+  try {
+    const { companyId } = req.params;
+    const company = await Company.findById(companyId);
+    if (!company) {
+      return res.status(400).json({ message: "Company does not exist" });
+    }
+    const employees = company.employees;
+    const users = await User.find({ _id: { $in: employees } });
+    const filteredUsers = users.map((user) => ({
+      id: user._id,
+      firstname: user.firstname,
+      lastname: user.lastname,
+      email: user.email,
+      occupation: user.occupation,
+      active: user.active,
+      gender: user.gender,
+      phoneNumber: user.phoneNumber,
+    }));
+
+    res.status(200).json(filteredUsers);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 };
 
@@ -438,4 +557,6 @@ module.exports = {
   RequestToJoinCompany,
   getUsersInCompany,
   KickEmployee,
+  GetRequestingUsers,
+  GetEmployees,
 };
