@@ -58,7 +58,6 @@ const VerificationSchema = new mongoose.Schema(
     },
     Extension: {
       type: String,
-      required: true,
       trim: true,
       match: [/^\.[a-zA-Z0-9]+$/, "Invalid file extension format"],
     },

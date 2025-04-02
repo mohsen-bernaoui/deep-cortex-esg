@@ -11,11 +11,11 @@ const PromptionRoutes = require("./Promotion Routes");
 const express = require("express");
 const router = express.Router();
 
-router.use("/Company Document", VerificationDocumentRoutes);
+router.use("/CompanyDocument", VerificationDocumentRoutes);
 router.use("/Company", CompanyRoutes);
 router.use("/Employee Leave", EmployeeLeaveRoutes);
 router.use("/Employee", EmployeeRoutes);
-router.use("/ESG Document", ESGDocumentRoutes);
+router.use("/ESGDocument", ESGDocumentRoutes);
 router.use("/Owner Security", OnwerSecurityRoutes);
 router.use("/Ownership", OwnershipRoutes);
 router.use("/User", UserRoutes);

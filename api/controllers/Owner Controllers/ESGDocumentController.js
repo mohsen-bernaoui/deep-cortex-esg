@@ -5,95 +5,136 @@ const EnviromentDocuments = require("../../models/Company/Documents/E S G/Enviro
 const ESGDocuments = require("../../models/Company/Documents/ESG Documents");
 const Company = require("../../models/Company/Company");
 const { uploadFiles } = require("../../utils/Upload Document");
+const Owner = require("../../models/Company/Roles/Owner");
 
 class ESGDocumentController {
   // Upload ESG document
   async uploadESGDocument(req, res) {
     try {
-      const companyId = req.params.companyId;
-      const uploadedBy = req.params.id;
-      const { category, subcategory, field } = req.body;
-      const files = req.files;
+      const companyId = req.body.companyId;
+      const uploadedBy = req.body.uploadedBy;
+      const {
+        title,
+        category,
+        subcategory,
+        field,
+        quarter,
+        year,
+        documentDescription,
+      } = req.body;
 
-      // Validate category, subcategory, and field
+      const file = req.file;
+
+      // Validate inputs
+      if (
+        !companyId ||
+        !uploadedBy ||
+        !category ||
+        !subcategory ||
+        !field ||
+        !quarter ||
+        !year ||
+        !title
+      ) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      if (!file) {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+
       const validCategories = ["Social", "Environment", "Governance"];
       if (!validCategories.includes(category)) {
         return res.status(400).json({ error: "Invalid category" });
       }
 
-      // Determine the correct model based on category
-      let Model;
-      switch (category) {
-        case "Social":
-          Model = SocialDocuments;
-          break;
-        case "Environment":
-          Model = EnviromentDocuments;
-          break;
-        case "Governance":
-          Model = GovernanceDocuments;
-          break;
-        default:
-          return res.status(400).json({ error: "Invalid category" });
+      // Get the correct model
+      const Model = {
+        Social: SocialDocuments,
+        Environment: EnviromentDocuments,
+        Governance: GovernanceDocuments,
+      }[category];
+
+      if (!Model) {
+        return res.status(400).json({ error: "Invalid category" });
       }
 
-      // Upload files to Cloudinary
-      const uploadedFiles = await uploadFiles(files, companyId, uploadedBy);
-
-      // Find or create the category document
-      let categoryDoc = await Model.findOne({ CompanyId: companyId });
-      if (!categoryDoc) {
-        categoryDoc = new Model({ CompanyId: companyId });
+      // Upload file
+      const uploadedFile = await uploadFiles(file, companyId, uploadedBy);
+      if (Array.isArray(uploadedFile)) {
+        return res
+          .status(500)
+          .json({ error: "Expected single file but got array" });
       }
 
-      // Ensure the subcategory and field exist
-      if (!categoryDoc[subcategory]) {
-        categoryDoc[subcategory] = {};
-      }
-      if (!categoryDoc[subcategory][field]) {
-        categoryDoc[subcategory][field] = [];
+      const owner = await Owner.findOne({ UserId: uploadedBy });
+      if (!owner) {
+        return res.status(404).json({ error: "Owner not found" });
       }
 
-      // Add new documents to the field
-      categoryDoc[subcategory][field].push(...uploadedFiles);
-      await categoryDoc.save();
+      // Create document data
+      const documentData = {
+        CompanyId: companyId,
+        Title: title,
+        DocumentDescription: documentDescription,
+        Size: uploadedFile.size,
+        UploadedBy: owner._id,
+        ResourceUrl: uploadedFile.url,
+        Type: uploadedFile.type,
+        Quarter: quarter,
+        Year: year,
+        AccessControl: [owner._id],
+        Status: "pending",
+      };
+
+      // Update category document
+      const updateQuery = {
+        $push: {
+          [`${subcategory}.${field}`]: documentData,
+        },
+      };
+
+      const options = { upsert: true, new: true };
+      const categoryDoc = await Model.findOneAndUpdate(
+        { CompanyId: companyId },
+        updateQuery,
+        options
+      );
 
       // Update ESGDocuments reference
-      let esgDoc = await ESGDocuments.findOne({ CompanyId: companyId });
-      if (!esgDoc) {
-        esgDoc = new ESGDocuments({ CompanyId: companyId });
-      }
+      const updateField = {
+        Social: "Social",
+        Environment: "Environnement",
+        Governance: "Gouvernance",
+      }[category];
 
-      switch (category) {
-        case "Social":
-          esgDoc.Social = categoryDoc._id;
-          break;
-        case "Environment":
-          esgDoc.Environnement = categoryDoc._id;
-          break;
-        case "Governance":
-          esgDoc.Gouvernance = categoryDoc._id;
-          break;
-      }
+      const esgDoc = await ESGDocuments.findOneAndUpdate(
+        { CompanyId: companyId },
+        { [updateField]: categoryDoc._id },
+        { upsert: true, new: true }
+      );
 
-      await esgDoc.save();
-
-      // Update Company's OrganizationDocument if needed
-      const company = await Company.findById(companyId);
-      if (!company.OrganizationDocument.some((doc) => doc.EsgDocuments)) {
-        company.OrganizationDocument.push({ EsgDocuments: esgDoc._id });
-        await company.save();
-      }
+      // Update Company reference
+      await Company.findByIdAndUpdate(
+        companyId,
+        { $addToSet: { OrganizationDocument: { EsgDocuments: esgDoc._id } } },
+        { upsert: true }
+      );
 
       res.status(201).json({
-        message: "Documents uploaded successfully",
-        data: uploadedFiles,
+        message: "Document uploaded successfully",
+        Document: documentData,
+        CategoryDocument: categoryDoc,
+        EsgDocuments: esgDoc,
       });
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      console.error("Upload error:", error);
+      res.status(500).json({
+        error: error.message,
+        stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
+      });
     }
   }
-
   // Get ESG document status
   async getESGDocumentStatus(req, res) {
     try {

@@ -21,40 +21,49 @@ const determineFileType = (mimeType) => {
 };
 
 // Function to upload files to Cloudinary
-const uploadFiles = async (files, companyId, uploadedBy) => {
+const uploadFiles = async (file, companyId, uploadedBy) => {
   try {
-    const uploadedFiles = await Promise.all(
-      files.map(async (file) => {
-        if (file.size > MAX_FILE_SIZE_BYTES) {
-          throw new Error(
-            `File size exceeds the limit. File: ${file.originalname}`
-          );
-        }
+    if (!file || !file.path) {
+      throw new Error("No file provided or file path is missing");
+    }
 
-        // Upload to Cloudinary
-        const result = await cloudinary.uploader.upload(file.path, {
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      throw new Error(
+        `File size exceeds the limit. File: ${file.originalname}`
+      );
+    }
+
+    // Upload to Cloudinary using promise-based API
+    const result = await new Promise((resolve, reject) => {
+      cloudinary.uploader.upload(
+        file.path,
+        {
           resource_type: "raw",
           public_id: `${companyId}/${uploadedBy}/${file.originalname}`,
-        });
+        },
+        (error, result) => {
+          if (error) reject(error);
+          else resolve(result);
+        }
+      );
+    });
 
-        // Remove the file from local storage after upload
-        await fs.unlink(file.path);
+    // Remove the file from local storage after upload
+    await fs.promises.unlink(file.path);
 
-        const fileType = determineFileType(file.mimetype);
+    const fileType = determineFileType(file.mimetype);
 
-        return {
-          url: result.secure_url,
-          publicId: result.public_id,
-          type: fileType,
-          size: file.size,
-          originalName: file.originalname,
-        };
-      })
-    );
-
-    return uploadedFiles;
+    return {
+      url: result.secure_url,
+      publicId: result.public_id,
+      type: fileType,
+      size: file.size,
+      originalName: file.originalname,
+      extension: file.originalname.split(".").pop(),
+    };
   } catch (error) {
-    throw new Error(`Error uploading files: ${error.message}`);
+    console.error("Error in uploadFiles:", error);
+    throw new Error(`Error uploading file: ${error.message}`);
   }
 };
 

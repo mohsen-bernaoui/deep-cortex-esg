@@ -1,5 +1,9 @@
+const multer = require("multer");
+const Company = require("../../models/Company/Company");
 const VerificationDocuments = require("../../models/Company/Documents/Verification Documents");
+const Owner = require("../../models/Company/Roles/Owner");
 const { uploadFiles } = require("../../utils/Upload Document");
+
 class VerificationDocumentsController {
   //upload company document
   async uploadCompanyDocument(req, res) {
@@ -7,37 +11,47 @@ class VerificationDocumentsController {
       const companyId = req.params.companyId;
       const uploadedBy = req.params.uploadedBy;
 
-      if (!req.files || req.files.length === 0) {
+      if (!req.file && !req.files) {
         return res.status(400).json({ error: "No files uploaded." });
       }
 
-      // Upload files using the helper function
-      const uploadedFiles = await uploadFiles(req.files, companyId, uploadedBy);
+      const file = req.file || req.files[0];
 
-      // Create document entries for each uploaded file
-      const verificationDocuments = uploadedFiles.map((file) => ({
-        UploadedBy: uploadedBy,
+      // Upload file using the helper function
+      const uploadedFile = await uploadFiles(file, companyId, uploadedBy);
+
+      const owner = await Owner.findOne({ UserId: uploadedBy });
+
+      const verificationDocument = new VerificationDocuments({
+        UploadedBy: owner._id,
         CompanyId: companyId,
-        ResourceUrl: file.url,
-        Title: file.originalName,
-        Category: req.body.category, // Assuming category comes from request body
+        ResourceUrl: uploadedFile.url,
+        Title: req.body.title,
+        Category: req.body.category,
         DocumentDescription: req.body.description,
-        Comments: req.body.comments,
-        Type: file.type,
-        Size: file.size,
-        Extension: file.originalName.split(".").pop(),
-        Validated: false,
-      }));
+        Type: uploadedFile.type,
+        Size: uploadedFile.size,
+        AccessControl: owner._id,
+      });
 
-      // Insert the documents into the database
-      await VerificationDocuments.insertMany(verificationDocuments);
+      await verificationDocument.save();
+      const company = await Company.findById(companyId);
+      company.OrganizationDocument.push({
+        CompanyVerifications: verificationDocument._id,
+      });
+      await company.save();
 
       res.status(200).json({
-        message: "Files uploaded successfully",
-        VerificationDocuments: verificationDocuments,
+        message: "File uploaded successfully",
+        VerificationDocuments: verificationDocument,
+        Company: company,
       });
     } catch (error) {
-      res.status(500).json({ error: error.message });
+      console.error("Error in uploadCompanyDocument:", error);
+      res.status(500).json({
+        error: error.message,
+        stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
+      });
     }
   }
 
@@ -98,10 +112,10 @@ class VerificationDocumentsController {
 
       const documents = await VerificationDocuments.find({
         CompanyId: companyId,
-      }).sort({ createdAt: -1 });
+      });
 
       if (!documents || documents.length === 0) {
-        return res.status(200).json({ documents: [] });
+        return res.status(200).json({ VerificationDocuments: documents || [] });
       }
 
       res.status(200).json({ VerificationDocuments: documents });
