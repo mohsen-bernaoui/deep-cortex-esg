@@ -4,14 +4,20 @@ const UserInformation = require("../../models/User/User Information");
 class UserController {
   async getProfile(req, res) {
     try {
-      const userId = req.user._id;
+      const userId = req.params.id;
 
-      const user = await User.findById(userId).populate("UserInformation");
+      const user = await User.findById(userId);
       if (!user) {
         return res.status(404).send({ error: "User not found" });
       }
+      const userInformation = await UserInformation.findById(
+        user.UserInformation
+      );
+      if (!userInformation) {
+        return res.status(404).send({ error: "User information not found" });
+      }
 
-      res.status(200).send({ user });
+      res.status(200).send({ User: user, UserInformation: userInformation });
     } catch (error) {
       res.status(500).send({
         error: "Failed to fetch user profile",
@@ -22,7 +28,7 @@ class UserController {
 
   async updateProfile(req, res) {
     try {
-      const userId = req.user._id;
+      const userId = req.params.id;
       let { Active, ...userInfoUpdates } = req.body;
 
       const user = await User.findById(userId);
@@ -36,8 +42,8 @@ class UserController {
           .send({ error: "User information does not exist" });
       }
 
-      const updatedUserInfo = await UserInformation.findByIdAndUpdate(
-        user.UserInformation,
+      const updatedUserInfo = await UserInformation.findOneAndUpdate(
+        { UserId: userId },
         userInfoUpdates,
         { new: true, runValidators: true }
       );
@@ -47,7 +53,6 @@ class UserController {
       }
 
       res.status(200).send({
-        message: "User information updated successfully",
         userInformation: updatedUserInfo,
       });
     } catch (error) {
@@ -70,8 +75,14 @@ class UserController {
       if (!user) {
         return res.status(404).send({ error: "User not found" });
       }
-
-      res.status(200).send({ message: "User profile deactivated", user });
+      const userInformation = await UserInformation.findByIdAndUpdate(
+        user.UserInformation,
+        { Active: false },
+        { new: true }
+      );
+      await userInformation.save();
+      await user.save();
+      res.status(200).send({ message: "User profile deactivated" });
     } catch (error) {
       res
         .status(500)

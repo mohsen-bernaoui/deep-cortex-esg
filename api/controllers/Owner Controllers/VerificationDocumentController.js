@@ -4,7 +4,8 @@ class VerificationDocumentsController {
   //upload company document
   async uploadCompanyDocument(req, res) {
     try {
-      const { companyId, uploadedBy } = req.body; // Extract companyId and uploadedBy from the request body
+      const companyId = req.params.companyId;
+      const uploadedBy = req.params.uploadedBy;
 
       if (!req.files || req.files.length === 0) {
         return res.status(400).json({ error: "No files uploaded." });
@@ -33,7 +34,7 @@ class VerificationDocumentsController {
 
       res.status(200).json({
         message: "Files uploaded successfully",
-        uploadedFiles: verificationDocuments,
+        VerificationDocuments: verificationDocuments,
       });
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -43,7 +44,8 @@ class VerificationDocumentsController {
   //get company document status
   async getCompanyDocumentStatus(req, res) {
     try {
-      const { companyId, documentId } = req.params; // Extract companyId from URL params
+      const companyId = req.params.companyId;
+      const documentId = req.params.documentId;
 
       // Find the latest verification document for the company
       const latestDocument = await VerificationDocuments.findOne({
@@ -68,7 +70,8 @@ class VerificationDocumentsController {
   //get company document details
   async viewCompanyDocumentDetail(req, res) {
     try {
-      const { companyId, documentId } = req.params; // Get companyId and documentId from URL params
+      const companyId = req.params.companyId;
+      const documentId = req.params.documentId;
 
       const document = await VerificationDocuments.findOne({
         CompanyId: companyId,
@@ -82,7 +85,7 @@ class VerificationDocumentsController {
         return res.status(404).json({ message: "Document not found." });
       }
 
-      res.status(200).json({ document });
+      res.status(200).json({ VerificationDocuments: document });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
@@ -91,7 +94,7 @@ class VerificationDocumentsController {
   //get all company documents
   async listCompanyDocuments(req, res) {
     try {
-      const { companyId } = req.params; // Extract companyId from URL params
+      const companyId = req.params.companyId; // Extract companyId from URL params
 
       const documents = await VerificationDocuments.find({
         CompanyId: companyId,
@@ -101,7 +104,7 @@ class VerificationDocumentsController {
         return res.status(200).json({ documents: [] });
       }
 
-      res.status(200).json({ documents });
+      res.status(200).json({ VerificationDocuments: documents });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
@@ -110,7 +113,8 @@ class VerificationDocumentsController {
   //delete company document
   async deleteCompanyDocument(req, res) {
     try {
-      const { companyId, documentId } = req.params;
+      const companyId = req.params.companyId;
+      const documentId = req.params.documentId;
 
       const document = await VerificationDocuments.findOne({
         CompanyId: companyId,
@@ -134,7 +138,8 @@ class VerificationDocumentsController {
   // Update document URL, change the UploadedBy, and set Validated to false
   async updateDocumentUrlAndResetValidation(req, res) {
     try {
-      const { companyId, documentId } = req.params;
+      const companyId = req.params.companyId;
+      const documentId = req.params.documentId;
       const { newUrl, newUploadedBy } = req.body;
 
       // Find the document by companyId and documentId
@@ -158,7 +163,7 @@ class VerificationDocumentsController {
       res.status(200).json({
         message:
           "Document URL, UploadedBy updated, and validation reset successfully.",
-        document,
+        VerificationDocuments: document,
       });
     } catch (error) {
       res.status(500).json({ error: error.message });
@@ -167,7 +172,8 @@ class VerificationDocumentsController {
   //update company document details
   async updateCompanyDocumentDetail(req, res) {
     try {
-      const { companyId, documentId } = req.params;
+      const companyId = req.params.companyId;
+      const documentId = req.params.documentId;
       const { title, description, category, comments, url, version } = req.body;
 
       const document = await VerificationDocuments.findOne({
@@ -191,9 +197,10 @@ class VerificationDocumentsController {
       // Save the updated document
       await document.save();
 
-      res
-        .status(200)
-        .json({ message: "Document updated successfully.", document });
+      res.status(200).json({
+        message: "Document updated successfully.",
+        VerificationDocuments: document,
+      });
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
@@ -202,7 +209,8 @@ class VerificationDocumentsController {
   //download company document
   async downloadCompanyDocument(req, res) {
     try {
-      const { companyId, documentId } = req.params;
+      const companyId = req.params.companyId;
+      const documentId = req.params.documentId;
 
       const document = await VerificationDocuments.findOne({
         CompanyId: companyId,

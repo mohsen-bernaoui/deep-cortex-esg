@@ -15,8 +15,9 @@ const hashPassword = async (password) => {
 };
 
 const checkUserCredentials = async (email, password) => {
-  const user = await User.findOne({ Email: email });
-  if (!user || !(await bcrypt.compare(password, user.Password))) {
+  const user = await User.findOne({ Email: email }).select("+Password");
+  const isPasswordValid = await bcrypt.compare(password, user.Password);
+  if (!user || !isPasswordValid) {
     return { error: "Invalid credentials" };
   }
   return { user };

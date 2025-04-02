@@ -8,13 +8,11 @@ class UserController {
   async viewPersonalInfo(req, res) {
     try {
       // Get the Owner's ID from the logged-in user (assumed to be available via req.user)
-      const ownerId = req.user._id;
+      const ownerId = req.params.id;
+      const user = await User.findById(ownerId);
 
       // Find the owner by their UserId
-      const owner = await Owner.findOne({ UserId: ownerId }).populate("UserId");
-      if (!owner) {
-        return res.status(404).send({ error: "Owner not found" });
-      }
+      const owner = await Owner.findOne({ UserId: ownerId });
 
       // Fetch the personal information of the owner
       const userInfo = await UserInformation.findOne({ UserId: owner.UserId });
@@ -22,7 +20,9 @@ class UserController {
         return res.status(404).send({ error: "User information not found" });
       }
 
-      return res.status(200).send(userInfo);
+      return res
+        .status(200)
+        .send({ User: user, Owner: owner, UserInformation: userInfo });
     } catch (error) {
       return res.status(500).send({
         error: "An error occurred while fetching personal info",

@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 
 const GenerateRegisterTokens = (userId, active, role, isAffiliated) => {
-  const accessToken = jwt.sign(
+  const AccessToken = jwt.sign(
     {
       user: userId,
       active: active,
@@ -13,19 +13,13 @@ const GenerateRegisterTokens = (userId, active, role, isAffiliated) => {
       expiresIn: "15m",
     }
   );
-  const refreshToken = jwt.sign({ userId }, process.env.REFRESH_TOKEN_SECRET, {
+  const RefreshToken = jwt.sign({ userId }, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: "7d",
   });
-  return { accessToken, refreshToken };
+  return { AccessToken, RefreshToken };
 };
-const GenerateLoginTokens = (userId, active, role, isAffiliated, company) => {
-  if (
-    !active ||
-    !userId ||
-    !role ||
-    role === undefined ||
-    isAffiliated === undefined
-  ) {
+const GenerateLoginTokens = (userId, active, role, company) => {
+  if (!active || !userId || !role) {
     return { accessToken: null, refreshToken: null };
   }
 
@@ -33,7 +27,6 @@ const GenerateLoginTokens = (userId, active, role, isAffiliated, company) => {
     user: userId,
     active: active,
     role: role,
-    isAffiliated: isAffiliated,
   };
 
   if (company) {
@@ -55,56 +48,43 @@ const GenerateLoginTokens = (userId, active, role, isAffiliated, company) => {
   return { accessToken, refreshToken };
 };
 const GenerateGetRoleToken = (userId, Active, Role, Company) => {
-  if (!Active || !userId || !Role || Company === undefined) {
-    return { accessToken: null, refreshToken: null };
+  if (!Active || !userId || !Role) {
+    return { accessToken: null };
   }
 
-  const accessTokenPayload = {
+  const AccessTokenPayload = {
     user: userId,
     active: Active,
     role: Role,
   };
 
   if (Company) {
-    accessTokenPayload.Company = Company;
+    AccessTokenPayload.Company = Company;
   }
 
-  const accessToken = jwt.sign(
-    accessTokenPayload,
+  const AccessToken = jwt.sign(
+    AccessTokenPayload,
     process.env.ACCESS_TOKEN_SECRET,
     {
       expiresIn: "15m",
     }
   );
 
-  return accessToken;
+  return AccessToken;
 };
-const GenerateCreateCompanyTokens = (
-  userId,
-  active,
-  role,
-  isAffiliated,
-  company
-) => {
-  if (
-    !active ||
-    !userId ||
-    !role ||
-    role === undefined ||
-    isAffiliated === undefined
-  ) {
-    return { accessToken: null, refreshToken: null };
+const GenerateCreateCompanyTokens = (userId, active, role, company) => {
+  if (!active || !userId || !role || !company) {
+    return { AccessToken: null };
   }
 
   const accessTokenPayload = {
     user: userId,
     active: active,
     role: role,
-    isAffiliated: isAffiliated,
     company: company,
   };
 
-  const accessToken = jwt.sign(
+  const AccessToken = jwt.sign(
     accessTokenPayload,
     process.env.ACCESS_TOKEN_SECRET,
     {
@@ -112,7 +92,7 @@ const GenerateCreateCompanyTokens = (
     }
   );
 
-  return { accessToken };
+  return { AccessToken };
 };
 module.exports = {
   GenerateRegisterTokens,

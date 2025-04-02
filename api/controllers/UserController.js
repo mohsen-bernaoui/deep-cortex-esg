@@ -86,7 +86,7 @@ const UpdateOwnerRole = async (req, res) => {
       await company.save();
     }
     await existingUser.save();
-    const { accessToken, refreshToken } = GenerateLoginTokens(
+    const { accessToken } = GenerateLoginTokens(
       existingUser._id,
       existingUser.active,
       existingUser.role,

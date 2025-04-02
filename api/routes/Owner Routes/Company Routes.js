@@ -5,8 +5,16 @@ const router = express.Router();
 
 router.post("/createCompany", CompanyController.createCompany);
 router.post("/deleteCompany", CompanyController.deleteCompany);
-router.post("/getCompanyDetails", CompanyController.getCompanyDetails);
+router.get(
+  "/getCompaniesDetails/:userId",
+  CompanyController.getCompaniesDetails
+);
+router.get(
+  "/getCompanyDetailsById/:companyId",
+  CompanyController.getCompanyDetailsById
+);
 router.post("/updateCompanyDetails", CompanyController.updateCompanyDetails);
-router.post("/listCompanies", CompanyController.listCompanies);
+router.get("/listCompanies", CompanyController.listCompanies);
+router.get("/getCompanyIds/:id", CompanyController.getCompanyIds);
 
 module.exports = router;

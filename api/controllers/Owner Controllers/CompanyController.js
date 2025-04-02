@@ -71,7 +71,7 @@ class CompanyController {
       await user.save();
 
       // Generate access tokens
-      const accessToken = GenerateCreateCompanyTokens(
+      const AccessToken = GenerateCreateCompanyTokens(
         user._id,
         user.Active,
         user.Role,
@@ -79,9 +79,12 @@ class CompanyController {
         user.Company
       );
 
-      res
-        .status(201)
-        .send({ message: "Company created successfully", accessToken });
+      res.status(201).send({
+        AccessToken,
+        CompanyInformation: companyInfo,
+        Company: company,
+        Owner: owner,
+      });
     } catch (error) {
       res
         .status(500)
@@ -161,23 +164,25 @@ class CompanyController {
   }
 
   // View company details
-  async getCompanyDetails(req, res) {
+  async getCompaniesDetails(req, res) {
     try {
-      const { id } = req.params;
+      const id = req.params.userId;
+      console.log("🚀 ~ CompanyController ~ getCompaniesDetails ~ id:", id);
 
       if (!mongoose.isValidObjectId(id)) {
         return res.status(400).send({ error: "Invalid company ID" });
       }
 
       try {
-        // Fetch only CompanyInformation
-        const companyInfo = await CompanyInformation.findOne({ CompanyId: id });
-        if (!companyInfo) {
-          return res
-            .status(404)
-            .send({ error: "Company information not found" });
-        }
-        res.send(companyInfo);
+        const owner = await Owner.findOne({ UserId: id });
+
+        const companies = await Company.find({ Owners: owner._id });
+
+        const companyInfo = await CompanyInformation.find({
+          CompanyId: companies.map((company) => company._id),
+        });
+
+        res.status(200).send({ CompanyInformation: companyInfo || [] });
       } catch (error) {
         res.status(500).send({
           error: "Failed to fetch company details",
@@ -191,7 +196,25 @@ class CompanyController {
       });
     }
   }
+  //get company details by id
+  async getCompanyDetailsById(req, res) {
+    try {
+      const id = req.params.companyId;
 
+      if (!mongoose.isValidObjectId(id)) {
+        return res.status(400).send({ error: "Invalid company ID" });
+      }
+      const company = await Company.findById(id);
+      const companyInfo = await CompanyInformation.findOne({ CompanyId: id });
+
+      res.send({ Company: company, CompanyInformation: companyInfo || [] });
+    } catch (error) {
+      res.status(500).send({
+        error: "Failed to fetch company details",
+        details: error.message,
+      });
+    }
+  }
   // Update company details
   async updateCompanyDetails(req, res) {
     try {
@@ -262,6 +285,24 @@ class CompanyController {
     } catch (error) {
       res.status(500).send({
         error: "Failed to fetch owned companies",
+        details: error.message,
+      });
+    }
+  }
+
+  //get company ids
+  async getCompanyIds(req, res) {
+    try {
+      const userId = req.params.id;
+      if (!mongoose.isValidObjectId(userId)) {
+        return res.status(400).send({ error: "Invalid user ID" });
+      }
+
+      const companies = await User.findById(userId).select("Company");
+      res.status(200).send({ companyIds: companies });
+    } catch (error) {
+      res.status(500).send({
+        error: "Failed to fetch company IDs",
         details: error.message,
       });
     }

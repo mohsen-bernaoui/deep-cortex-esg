@@ -6,7 +6,6 @@ const UserInformationSchema = new mongoose.Schema(
     Firstname: { type: String, required: [true, "Firstname is required"] },
     Lastname: { type: String, required: [true, "Lastname is required"] },
     Dateofbirth: { type: Date, required: [true, "Date of birth is required"] },
-    Occupation: { type: String , required: [true, "Occupation is required"]},
     PhoneNumber: {
       type: String,
       required: true,

@@ -6,7 +6,7 @@ router.post("/addEmployee", EmployeeController.addEmployee);
 router.post("/rejectEmployee", EmployeeController.rejectEmployee);
 router.get("/getEmployeeDetails", EmployeeController.getEmployeeDetails);
 router.post("/removeEmployee", EmployeeController.removeEmployee);
-router.get("/viewCompanyEmployees", EmployeeController.viewCompanyEmployees);
-router.get("/viewJoinRequests", EmployeeController.viewJoinRequests);
+router.get("/viewCompanyEmployees/:companyId", EmployeeController.viewCompanyEmployees);
+router.get("/viewJoinRequests/:companyId", EmployeeController.viewJoinRequests);
 
 module.exports = router;

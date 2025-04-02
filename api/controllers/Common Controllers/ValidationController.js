@@ -1,6 +1,7 @@
 const User = require("../../models/User/User");
-const GenerateGetRoleToken = require("../../utils/generateTokens");
 const UserInformation = require("../../models/User/User Information");
+const { GenerateGetRoleToken } = require("../../utils/generateTokens");
+const VerifyCookie = require("../../utils/VerifyCookie");
 
 class ValidationController {
   // Verify a company or ESG document
@@ -21,14 +22,18 @@ class ValidationController {
       if (!user) {
         return res.status(400).json({ message: "User does not exist" });
       }
-      const role = user.Role;
-      const accessToken = GenerateGetRoleToken(
+      if (!user.Active) {
+        return res.status(400).json({ message: "User is not active" });
+      }
+      const Role = user.Role;
+      const AccessToken = GenerateGetRoleToken(
         user._id,
         user.Active,
         user.Role,
         user.Company
       );
-      res.status(200).json({ role, accessToken });
+      const isAuthenticated = await VerifyCookie(req.cookies);
+      res.status(200).json({ Role, AccessToken, isAuthenticated });
     } catch (err) {
       res.status(400).json({ error: err.message });
     }

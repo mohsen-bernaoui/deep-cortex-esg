@@ -5,34 +5,28 @@ const CompanyInformationSchema = new mongoose.Schema(
     CompanyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
-      required: [
-        true,
-        "Company Id is required in the Company Information model",
-      ],
     },
     CompanyName: { type: String, required: true, unique: true, index: true },
-    CompanyEmail: [
+    CompanyEmail: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+      match: [
+        /^([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/,
+        "Please enter a valid email",
+      ],
+    },
+
+    CompanyPhone: 
       {
-        type: String,
-        required: true,
-        unique: true,
-        index: true,
-        match: [
-          /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-          "Please enter a valid email",
-        ],
-      },
-    ],
-    CompanyPhone: [
-      {
-        type: String,
+        type: Number,
         required: true,
         unique: true,
         index: true,
         minlength: 8,
         maxlength: 9,
       },
-    ],
     CompanyWebsite: {
       type: String,
       required: true,
@@ -48,7 +42,7 @@ const CompanyInformationSchema = new mongoose.Schema(
       CompanyCountry: { type: String, required: true, index: true },
       CompanyState: { type: String, required: true },
       CompanyCity: { type: String, required: true, index: true },
-      CompanyZipCode: { type: String, required: true },
+      CompanyZipCode: { type: Number, required: true },
       CompanyStreet: { type: String, required: true },
     },
 

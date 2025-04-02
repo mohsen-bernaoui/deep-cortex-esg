@@ -10,7 +10,6 @@ const OwnerSchema = new mongoose.Schema(
     CompanyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
-      required: [true, "Company is required in the Owner model"],
     },
     CompanyEmail: {
       type: String,

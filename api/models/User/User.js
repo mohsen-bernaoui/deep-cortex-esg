@@ -24,10 +24,12 @@ const UserSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "UserSecurity",
     },
-    Company: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Company",
-    },
+    Company: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Company",
+      },
+    ],
     Superadmin: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Superadmin",

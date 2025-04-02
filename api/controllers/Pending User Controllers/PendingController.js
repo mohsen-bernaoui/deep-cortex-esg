@@ -1,12 +1,18 @@
 const Company = require("../../models/Company/Company");
+const CompanyInformation = require("../../models/Company/Company Information/Company Information");
 const JoinRequest = require("../../models/Company/Company Requests/Join Request");
 const User = require("../../models/User/User");
-
+const mongoose = require("mongoose");
 class PendingController {
   async joinCompany(req, res) {
-    const { companyId, userId, userDescription, occupation, linkedInProfile,companyEmail } =
-      req.body;
-
+    const {
+      companyId,
+      userDescription,
+      occupation,
+      linkedInProfile,
+      companyEmail,
+    } = req.body;
+    const userId = req.params.id;
     if (
       !mongoose.isValidObjectId(companyId) ||
       !mongoose.isValidObjectId(userId)
@@ -30,13 +36,11 @@ class PendingController {
       if (!user) {
         return res.status(404).send({ error: "User not found" });
       }
-
-      if (company.Pendings.includes(userId)) {
-        return res
-          .status(400)
-          .send({ error: "User is already an Pending of this company" });
+      if (company.Employees.includes(userId)) {
+        return res.status(400).send({
+          error: "User is already an employee of the company",
+        });
       }
-
       const existingRequest = await JoinRequest.findOne({
         UserId: userId,
         CompanyId: companyId,
@@ -46,13 +50,16 @@ class PendingController {
           .status(400)
           .send({ error: "User has already requested to join this company" });
       }
-
+      let validatedLinkedInProfile = linkedInProfile;
+      if (validatedLinkedInProfile === "") {
+        validatedLinkedInProfile = null; // Set to null or a default value
+      }
       const newJoinRequest = new JoinRequest({
         UserId: userId,
         CompanyId: companyId,
         CompanyEmail: companyEmail,
         Occupation: occupation,
-        LinkedInProfile: linkedInProfile,
+        LinkedInProfile: validatedLinkedInProfile,
         UserDescription: userDescription,
         Status: "pending",
       });
@@ -63,8 +70,7 @@ class PendingController {
       await company.save();
 
       res.status(200).send({
-        message: "User has successfully requested to join the company",
-        joinRequest: newJoinRequest,
+        JoinRequest: newJoinRequest,
       });
     } catch (error) {
       res.status(500).send({
@@ -75,7 +81,9 @@ class PendingController {
   }
 
   async cancelRequest(req, res) {
-    const { userId, companyId } = req.body;
+    const { id, companyid } = req.params;
+    const userId = id;
+    const companyId = companyid;
 
     if (
       !mongoose.isValidObjectId(userId) ||
@@ -98,7 +106,12 @@ class PendingController {
         $pull: { JoinRequest: joinRequest._id },
       });
 
-      res.status(200).send({ message: "Join request canceled successfully" });
+      const userjoinRequest = await JoinRequest.findById(userId);
+
+      if (!userjoinRequest) {
+        return res.status(200).send({ JoinRequest: {} });
+      }
+      res.status(200).send({ JoinRequest: userjoinRequest || {} });
     } catch (error) {
       res.status(500).send({
         error: "Failed to cancel join request",
@@ -108,7 +121,62 @@ class PendingController {
   }
 
   async viewRequest(req, res) {
-    const { userId, companyId } = req.params;
+    const id = req.params.id;
+
+    const userId = id;
+
+    if (!mongoose.isValidObjectId(userId)) {
+      return res.status(400).send({ error: "Invalid user ID" });
+    }
+
+    try {
+      // Fetch the JoinRequest associated with the userId
+      const joinRequest = await JoinRequest.find({
+        UserId: userId,
+      });
+
+      // If no joinRequest is found, return an empty response or appropriate error
+      if (!joinRequest) {
+        return res.status(200).send({
+          JoinRequest: {},
+          CompanyInformation: {},
+        });
+      }
+      const companyIds = joinRequest.map((request) => request.CompanyId);
+
+      // Fetch the CompanyInformation associated with the joinRequest
+      const companyInformation = await CompanyInformation.find({
+        CompanyId: { $in: companyIds },
+      });
+
+      // Send the response with both JoinRequest and CompanyInformation
+      res.status(200).send({
+        JoinRequest: joinRequest || {},
+        CompanyInformation: companyInformation || {},
+      });
+    } catch (error) {
+      // Handle any other errors
+      res.status(500).send({
+        error: "Failed to fetch join request",
+        details: error.message,
+      });
+    }
+  }
+
+  async viewRequestForCompany(req, res) {
+    const id = req.params.id;
+
+    const userId = id;
+    console.log(
+      "🚀 ~ PendingController ~ viewRequestForCompany ~ userId:",
+      userId
+    );
+
+    const companyId = req.params.companyid;
+    console.log(
+      "🚀 ~ PendingController ~ viewRequestForCompany ~ companyId:",
+      companyId
+    );
 
     if (
       !mongoose.isValidObjectId(userId) ||
@@ -122,12 +190,17 @@ class PendingController {
         UserId: userId,
         CompanyId: companyId,
       });
-
       if (!joinRequest) {
-        return res.status(404).send({ error: "Join request not found" });
+        return res.status(200).send({ JoinRequest: {} });
       }
+      const companyInformation = await CompanyInformation.findOne({
+        CompanyId: companyId,
+      });
 
-      res.status(200).send({ joinRequest });
+      res.status(200).send({
+        JoinRequest: joinRequest,
+        CompanyInformation: companyInformation,
+      });
     } catch (error) {
       res.status(500).send({
         error: "Failed to fetch join request",

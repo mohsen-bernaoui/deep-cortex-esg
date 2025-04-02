@@ -26,7 +26,6 @@ class AuthenticationController {
         PhoneNumber,
         Address,
       } = req.body;
-
       const missingFieldError = validateRequiredFields({
         Email,
         Password,
@@ -42,7 +41,7 @@ class AuthenticationController {
         return res.status(400).json({ message: missingFieldError });
       }
 
-      const existingUser = await User.findOne({ Email });
+      const existingUser = await User.findOne({ Email, Active: true });
       if (existingUser) {
         return res.status(400).json({ message: "Email already exists" });
       }
@@ -72,14 +71,14 @@ class AuthenticationController {
       user.UserInformation = userInformation._id;
       await user.save();
 
-      const { accessToken, refreshToken } = GenerateRegisterTokens(
+      const { AccessToken, RefreshToken } = GenerateRegisterTokens(
         user._id,
         user.Active,
         user.Role,
         userInformation.IsAffiliated
       );
 
-      res.cookie("refreshToken", refreshToken, {
+      res.cookie("RefreshToken", RefreshToken, {
         httpOnly: true,
         secure: true,
         sameSite: "Strict",
@@ -89,8 +88,9 @@ class AuthenticationController {
       delete userResponse.Password;
 
       return res.status(200).json({
-        accessToken,
-        user: userResponse,
+        AccessToken,
+        User: userResponse,
+        UserInformation: userInformation,
       });
     } catch (err) {
       return res.status(400).json({ error: err.message });
@@ -102,7 +102,10 @@ class AuthenticationController {
     try {
       const { Email, Password } = req.body;
 
-      const missingFieldError = validateRequiredFields({ Email, Password });
+      const missingFieldError = validateRequiredFields({
+        Email,
+        Password,
+      });
       if (missingFieldError) {
         return res.status(400).json({ error: missingFieldError });
       }
@@ -122,7 +125,6 @@ class AuthenticationController {
         user._id,
         user.Active,
         user.Role,
-        user.UserInformation.IsAffiliated,
         user.Company
       );
 
@@ -133,7 +135,7 @@ class AuthenticationController {
       user.LastLogin = new Date();
       await user.save();
 
-      res.cookie("refreshToken", refreshToken, {
+      res.cookie("RefreshToken", refreshToken, {
         httpOnly: true,
         secure: true,
         sameSite: "Strict",
@@ -141,10 +143,15 @@ class AuthenticationController {
 
       const userResponse = user.toObject();
       delete userResponse.Password;
+      const userInformation = await UserInformation.findOne({
+        UserId: user._id,
+        Active: true,
+      });
 
       return res.status(200).json({
-        accessToken,
-        user: userResponse,
+        AccessToken: accessToken,
+        User: userResponse,
+        UserInformation: userInformation,
       });
     } catch (err) {
       return res.status(500).json({ error: err.message });
@@ -152,7 +159,7 @@ class AuthenticationController {
   }
 
   async logout(req, res) {
-    res.cookie("refreshToken", "", { maxAge: 0 });
+    res.cookie("RefreshToken", "", { maxAge: 0 });
     res.status(200).json({ message: "User logged out" });
   }
 

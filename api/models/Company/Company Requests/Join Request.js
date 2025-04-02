@@ -23,7 +23,6 @@ const JoinRequestSchema = new mongoose.Schema(
     Occupation: { type: String, required: true, maxlength: 50 },
     LinkedInProfile: {
       type: String,
-      unique: true,
       match: [
         /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}(\/[a-zA-Z0-9\-._~:\/?#[\]@!$&'()*+,;=]*)?$/,
         "Please enter a valid LinkedIn Profile URL",
@@ -40,5 +39,7 @@ const JoinRequestSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-
+JoinRequestSchema.index({ UserId: 1 });
+JoinRequestSchema.index({ CompanyId: 1 });
+JoinRequestSchema.index({ CompanyEmail: 1 });
 module.exports = mongoose.model("JoinRequest", JoinRequestSchema);

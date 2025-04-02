@@ -1,10 +1,10 @@
-const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const {
   generateTokens,
   GenerateLoginTokens,
 } = require("../utils/generateTokens");
+const User = require("../models/User/User");
 
 const register = async (req, res) => {
   try {
@@ -32,7 +32,8 @@ const register = async (req, res) => {
         .status(400)
         .json({ message: "Please provide all required fields." });
     }
-    const existingUser = await User.findOne({ email });
+
+    const existingUser = await User.findOne({ email, active: true });
     if (existingUser) {
       return res.status(400).json({ message: "email already exists" });
     }

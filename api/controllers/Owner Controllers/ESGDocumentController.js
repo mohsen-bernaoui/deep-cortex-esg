@@ -10,10 +10,10 @@ class ESGDocumentController {
   // Upload ESG document
   async uploadESGDocument(req, res) {
     try {
-      const companyId = req.user.CompanyId;
+      const companyId = req.params.companyId;
+      const uploadedBy = req.params.id;
       const { category, subcategory, field } = req.body;
       const files = req.files;
-      const uploadedBy = req.user._id;
 
       // Validate category, subcategory, and field
       const validCategories = ["Social", "Environment", "Governance"];
@@ -97,8 +97,8 @@ class ESGDocumentController {
   // Get ESG document status
   async getESGDocumentStatus(req, res) {
     try {
-      const { documentId } = req.params;
-      const companyId = req.user.CompanyId;
+      const documentId = req.params.documentId;
+      const companyId = req.params.companyId;
 
       const categories = [
         SocialDocuments,
@@ -146,8 +146,8 @@ class ESGDocumentController {
   // View ESG document details
   async viewESGDocument(req, res) {
     try {
-      const { documentId } = req.params;
-      const companyId = req.user.CompanyId;
+      const documentId = req.params.documentId;
+      const companyId = req.params.companyId;
 
       const categories = [
         SocialDocuments,
@@ -195,7 +195,7 @@ class ESGDocumentController {
   // List all ESG documents
   async listESGDocuments(req, res) {
     try {
-      const companyId = req.user.CompanyId;
+      const companyId = req.params.companyId;
 
       const social = await SocialDocuments.findOne({ CompanyId: companyId });
       const environment = await EnviromentDocuments.findOne({
@@ -247,8 +247,8 @@ class ESGDocumentController {
   // Delete ESG document
   async deleteESGDocument(req, res) {
     try {
-      const { documentId } = req.params;
-      const companyId = req.user.CompanyId;
+      const documentId = req.params.documentId;
+      const companyId = req.params.companyId;
 
       const categories = [
         SocialDocuments,
@@ -304,8 +304,8 @@ class ESGDocumentController {
   // Update ESG document details
   async updateESGDocument(req, res) {
     try {
-      const { documentId } = req.params;
-      const companyId = req.user.CompanyId;
+      const documentId = req.params.documentId;
+      const companyId = req.params.companyId;
       const updates = req.body;
 
       const categories = [
@@ -358,8 +358,8 @@ class ESGDocumentController {
   // Download ESG document
   async downloadESGDocument(req, res) {
     try {
-      const { documentId } = req.params;
-      const companyId = req.user.CompanyId;
+      const documentId = req.params.documentId;
+      const companyId = req.params.companyId;
 
       const categories = [
         SocialDocuments,

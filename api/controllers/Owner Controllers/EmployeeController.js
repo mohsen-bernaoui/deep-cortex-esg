@@ -16,15 +16,6 @@ class EmployeeController {
       if (!company) {
         return res.status(404).send({ error: "Company not found" });
       }
-      const ownerExists = await Owner.findOne({
-        CompanyId: companyId,
-        UserId: ownerId,
-      });
-      if (!ownerExists) {
-        return res
-          .status(403)
-          .send({ error: "Only company owners can accept employees" });
-      }
 
       if (!company.Owners.includes(ownerId)) {
         return res
@@ -60,7 +51,7 @@ class EmployeeController {
         Occupation: userRequest.Occupation,
         LinkedInProfile: userRequest.LinkedInProfile,
         UserDescription: userRequest.UserDescription,
-        JoinApprovedBy: ownerExists._id,
+        JoinApprovedBy: ownerId._id,
         DateOfEmployment: new Date(),
       });
 
@@ -71,12 +62,12 @@ class EmployeeController {
 
       // Update join request status to approved
       userRequest.Status = "approved";
-      userRequest.ApprovedBy = ownerExists._id;
+      userRequest.ApprovedBy = ownerId._id;
       await userRequest.save();
-
-      const users = await User.find({ _id: { $in: company.Employees } });
-
-      res.status(200).send({ company, users });
+      user.Role = "employee";
+      user.Company = companyId;
+      await user.save();
+      res.status(200).send({ Company: company, Employee: employee });
     } catch (error) {
       res
         .status(500)
@@ -234,7 +225,7 @@ class EmployeeController {
   // View company employees
   async viewCompanyEmployees(req, res) {
     try {
-      const { companyId } = req.params;
+      const companyId = req.params.companyId;
 
       if (!mongoose.isValidObjectId(companyId)) {
         return res.status(400).send({ error: "Invalid company ID" });
@@ -249,16 +240,28 @@ class EmployeeController {
       if (!Employees) {
         return res.status(404).send({ error: "Employees not found" });
       }
-      const EmployeeInformation = await UserInformation.find({
-        UserId: Employees.UserId,
-      });
-      if (!EmployeeInformation) {
-        return res
-          .status(404)
-          .send({ error: "Employee Information not found" });
-      }
 
-      return res.status(200).send({ Employees, EmployeeInformation });
+      // Create an array of promises to fetch user information for each employee
+      const employeeInfoPromises = Employees.map(async (employee) => {
+        const userInfo = await UserInformation.findOne({
+          UserId: employee.UserId,
+        });
+        if (!userInfo) {
+          return {
+            error: `User information not found for employee with UserId ${employee.UserId}`,
+          };
+        }
+        return { employee, userInfo }; // Combine employee data with user info
+      });
+
+      // Wait for all user information to be fetched
+      const employeeDetails = await Promise.all(employeeInfoPromises);
+
+      // Filter out employees with errors (in case any UserInformation was not found)
+      const validEmployeeDetails = employeeDetails.filter(
+        (detail) => !detail.error
+      );
+      return res.status(200).send({ validEmployeeDetails });
     } catch (error) {
       res.status(500).send({
         error: "Error while fetching employees",
@@ -270,21 +273,40 @@ class EmployeeController {
   // View join requests
   async viewJoinRequests(req, res) {
     try {
-      const { companyId } = req.params;
+      const companyId = req.params.companyId;
 
+      // Validate the company ID
       if (!mongoose.isValidObjectId(companyId)) {
         return res.status(400).send({ error: "Invalid company ID" });
       }
 
+      // Find the company by ID
       const company = await Company.findById(companyId);
+
+      // Check if the company exists
       if (!company) {
         return res.status(404).send({ error: "Company not found" });
       }
-      const JoinRequests = await JoinRequest.find(company.JoinRequest);
-      if (!JoinRequests) {
-        return res.status(404).send({ error: "Join requests not found" });
+
+      // Find all JoinRequests by their IDs stored in the company.JoinRequest array
+      const joinRequests = await JoinRequest.find({
+        _id: { $in: company.JoinRequest },
+      });
+      // get user information for each join request
+      const userIds = joinRequests.map((request) => request.UserId);
+      const userInformation = await UserInformation.find({
+        UserId: { $in: userIds },
+      });
+
+      // If no join requests are found, send an empty array
+      if (!joinRequests || joinRequests.length === 0) {
+        return res.status(200).send({ JoinRequest: [] });
       }
-      return res.status(200).send({ JoinRequests });
+
+      // Send the response with all the found join requests and user information
+      return res
+        .status(200)
+        .send({ JoinRequest: joinRequests, UserInformation: userInformation });
     } catch (error) {
       res.status(500).send({
         error: "Error while fetching join requests",
