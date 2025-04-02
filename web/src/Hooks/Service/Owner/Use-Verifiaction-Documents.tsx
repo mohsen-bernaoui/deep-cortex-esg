@@ -4,8 +4,9 @@ import type { VerificationDocument } from "@/Types/Company/Documents/Verificatio
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import { setVerificationDocuments } from "@/Redux/Company/Documents/Verification Document Slice";
+import { updateCompany } from "@/Redux/Company/Company Slice";
 
-const URL = "http://localhost:3000/owner/Company Document";
+const URL = "http://localhost:3000/owner/CompanyDocument";
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
@@ -13,16 +14,19 @@ export const useVerificationDocuments = (companyId: string | null) => {
   const { toast } = useToast();
   const dispatch = useDispatch();
 
-  return useQuery<VerificationDocument[]>(
+  return useQuery(
     ["verificationDocuments", companyId],
     async () => {
-      const response = await axios.get(`${URL}/${companyId}`);
+      const response = await axios.get(
+        `${URL}/listCompanyDocuments/${companyId}`
+      );
       return response.data;
     },
     {
       enabled: !!companyId,
       onSuccess: (data) => {
-        dispatch(setVerificationDocuments(data));
+        const VerificationDocument = data.VerificationDocuments;
+        dispatch(setVerificationDocuments(VerificationDocument));
       },
       onError: () => {
         toast({
@@ -57,7 +61,7 @@ export const useVerificationDocument = (documentId: string | null) => {
   );
 };
 
-export const useUploadVerificationDocument = () => {
+export const useUploadDocuments = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -202,6 +206,90 @@ export const useDeleteVerificationDocument = () => {
         toast({
           title: "Erreur",
           description: "Impossible de supprimer le document",
+          variant: "destructive",
+        });
+      },
+    }
+  );
+};
+
+export const useUploadVerificationDocument = () => {
+  const { toast } = useToast();
+  const dispatch = useDispatch();
+  const queryClient = useQueryClient();
+  const MAX_FILE_SIZE_MB = 10;
+  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
+  return useMutation(
+    async ({
+      file,
+      title,
+      category,
+      companyId,
+      uploadedBy,
+      documentDescription,
+      setDialogOpen,
+    }: {
+      file: File;
+      title: string;
+      category: string;
+      companyId: string;
+      uploadedBy: string;
+      documentDescription?: string;
+      setDialogOpen: (open: boolean) => void;
+    }) => {
+      const fileSize = file.size;
+      if (fileSize > MAX_FILE_SIZE_BYTES) {
+        toast({
+          title: "Taille de fichier dépassée",
+          description: `Le fichier ${file.name} dépasse la limite de ${MAX_FILE_SIZE_MB} MB.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("files", file);
+      formData.append("title", title);
+      formData.append("category", category);
+      formData.append("companyId", companyId);
+      if (documentDescription) {
+        formData.append("documentDescription", documentDescription);
+      }
+
+      const response = await axios.post(
+        `${URL}/uploadCompanyDocument/${companyId}/${uploadedBy}`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
+      setDialogOpen(false);
+      return response.data;
+    },
+    {
+      onSuccess(data, variables) {
+        queryClient.invalidateQueries([
+          "verificationDocuments",
+          variables.companyId,
+        ]);
+
+        const Company = data.Company;
+        const VerificationDocuments = data.VerificationDocuments;
+        dispatch(setVerificationDocuments(VerificationDocuments));
+        dispatch(updateCompany(Company));
+
+        toast({
+          title: "Success",
+          description: "Documents uploaded successfully",
+          variant: "default",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error uploading documents",
+          description: "There was an error uploading your documents.",
           variant: "destructive",
         });
       },

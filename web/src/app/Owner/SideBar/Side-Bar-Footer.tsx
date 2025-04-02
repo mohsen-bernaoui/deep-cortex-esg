@@ -21,12 +21,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 const menuItems = [
   {
     title: "Mon Profile",
-    url: "/profil",
+    url: "/owner/profil",
     icon: User,
   },
   {
     title: "Paramètres",
-    url: "/settings/sécurité",
+    url: "/owner/settings/sécurité",
     icon: Settings,
   },
 ];
@@ -70,7 +70,7 @@ export default function SideBarFooter() {
   }
 
   return (
-    <SidebarFooter className="absolute bottom-0 left-0 right-0 bg-background">
+    <SidebarFooter>
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>

@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CompanySettingsSkeleton() {
   return (
-    <div className="container mx-auto py-8 px-4 md:px-6">
+    <div className="mx-auto py-8 px-4 md:px-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
           <Skeleton className="h-8 w-[300px] mb-2" />

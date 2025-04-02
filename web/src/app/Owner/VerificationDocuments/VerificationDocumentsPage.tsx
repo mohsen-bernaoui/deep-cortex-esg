@@ -61,6 +61,7 @@ import {
   useUploadVerificationDocument,
   useVerificationDocuments,
 } from "@/Hooks/Service/Owner/Use-Verifiaction-Documents";
+import { useSelector } from "react-redux";
 
 const documentCategories = [
   "Documents Juridiques & Administratifs",
@@ -76,11 +77,10 @@ export default function VerificationDocumentsPage() {
     userId,
     isLoading: isCompanyLoading,
   } = useCompanySelection();
-  const {
-    data: documents,
-    isLoading: isDocumentsLoading,
-    refetch,
-  } = useVerificationDocuments(selectedCompanyId);
+  const VerificationDocuments = useSelector(
+    (state) => state.VerificationDocuments.documents
+  );
+  const { refetch } = useVerificationDocuments(selectedCompanyId);
   const { mutate: uploadDocument, isLoading: isUploading } =
     useUploadVerificationDocument();
   const { mutate: deleteDocument, isLoading: isDeleting } =
@@ -135,18 +135,17 @@ export default function VerificationDocumentsPage() {
       return;
     }
 
-    const documentData = new FormData();
-    documentData.append("file", formData.file);
-    documentData.append("title", formData.title);
-    documentData.append("category", formData.category);
-    documentData.append("companyId", selectedCompanyId);
-    documentData.append("uploadedBy", userId);
+    const uploadData = {
+      file: formData.file,
+      title: formData.title,
+      category: formData.category,
+      companyId: selectedCompanyId,
+      uploadedBy: userId,
+      documentDescription: formData.description,
+      setDialogOpen: setUploadDialogOpen,
+    };
 
-    if (formData.description) {
-      documentData.append("documentDescription", formData.description);
-    }
-
-    uploadDocument(documentData, {
+    uploadDocument(uploadData, {
       onSuccess: () => {
         setUploadDialogOpen(false);
         setFormData({
@@ -188,14 +187,12 @@ export default function VerificationDocumentsPage() {
     setDeleteDialogOpen(true);
   };
 
-  const isLoading = isCompanyLoading || isDocumentsLoading;
-
   if (isCompanyLoading) {
     return <VerificationDocumentSkeleton />;
   }
 
   return (
-    <div className="container mx-auto py-8 px-4 md:px-6">
+    <div className=" mx-auto py-8 px-4 md:px-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
@@ -324,7 +321,7 @@ export default function VerificationDocumentsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {isDocumentsLoading ? (
+              {VerificationDocuments == null ? (
                 <div className="space-y-3">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div key={i} className="flex items-center space-x-4">
@@ -336,7 +333,7 @@ export default function VerificationDocumentsPage() {
                     </div>
                   ))}
                 </div>
-              ) : documents && documents.length > 0 ? (
+              ) : VerificationDocuments?.length > 0 ? (
                 <div className="rounded-md border">
                   <Table>
                     <TableHeader>
@@ -358,7 +355,7 @@ export default function VerificationDocumentsPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {documents.map((document) => (
+                      {VerificationDocuments.map((document) => (
                         <TableRow key={document._id}>
                           <TableCell className="font-medium">
                             <div className="flex items-center">
@@ -439,7 +436,7 @@ export default function VerificationDocumentsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {isDocumentsLoading ? (
+                {VerificationDocuments == null ? (
                   <div className="space-y-3">
                     {Array.from({ length: 3 }).map((_, i) => (
                       <div key={i} className="flex items-center space-x-4">
@@ -451,9 +448,9 @@ export default function VerificationDocumentsPage() {
                       </div>
                     ))}
                   </div>
-                ) : documents &&
-                  documents.filter((doc) => doc.Category === category).length >
-                    0 ? (
+                ) : VerificationDocuments?.filter(
+                    (doc) => doc.Category === category
+                  ).length > 0 ? (
                   <div className="rounded-md border">
                     <Table>
                       <TableHeader>
@@ -472,53 +469,53 @@ export default function VerificationDocumentsPage() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {documents
-                          .filter((doc) => doc.Category === category)
-                          .map((document) => (
-                            <TableRow key={document._id}>
-                              <TableCell className="font-medium">
-                                <div className="flex items-center">
-                                  <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
-                                  <span className="truncate max-w-[200px]">
-                                    {document.Title}
-                                  </span>
-                                </div>
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                {formatDate(document.createdAt)}
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                {formatBytes(document.Size)}
-                              </TableCell>
-                              <TableCell className="hidden md:table-cell">
-                                <Badge
-                                  variant={
-                                    document.Validated ? "success" : "secondary"
-                                  }
+                        {VerificationDocuments.filter(
+                          (doc) => doc.Category === category
+                        ).map((document) => (
+                          <TableRow key={document._id}>
+                            <TableCell className="font-medium">
+                              <div className="flex items-center">
+                                <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                                <span className="truncate max-w-[200px]">
+                                  {document.Title}
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              {formatDate(document.createdAt)}
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              {formatBytes(document.Size)}
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <Badge
+                                variant={
+                                  document.Validated ? "success" : "secondary"
+                                }
+                              >
+                                {document.Validated ? "Validé" : "En attente"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex justify-end gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleViewDocument(document)}
                                 >
-                                  {document.Validated ? "Validé" : "En attente"}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex justify-end gap-2">
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleViewDocument(document)}
-                                  >
-                                    <Eye className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleDeleteClick(document)}
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))}
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => handleDeleteClick(document)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
                       </TableBody>
                     </Table>
                   </div>
@@ -546,14 +543,16 @@ export default function VerificationDocumentsPage() {
 
       {selectedDocument && (
         <DocumentDetailDialog
-          document={selectedDocument}
+          document={VerificationDocuments.find(
+            (doc) => doc._id === selectedDocument._id
+          )}
           open={isDetailOpen}
           onOpenChange={setIsDetailOpen}
         />
       )}
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="sm:max-w-[600px]">
           <AlertDialogHeader>
             <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -565,7 +564,7 @@ export default function VerificationDocumentsPage() {
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isDeleting ? "Suppression..." : "Supprimer"}
             </AlertDialogAction>

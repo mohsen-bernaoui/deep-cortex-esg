@@ -33,7 +33,7 @@ export default function DocumentDetailDialog({
 }: DocumentDetailDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] w-full">
         <DialogHeader>
           <DialogTitle>Détails du document</DialogTitle>
           <DialogDescription>

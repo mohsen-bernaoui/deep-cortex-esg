@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   FileSearch,
   FileBarChart,
-  FileCode,
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
@@ -29,11 +28,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-  SidebarMenuSubItem,
   SidebarRail,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import SideBarFooter from "./Side-Bar-Footer";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import React from "react";
 import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
 import { useGetCompanyDetailsbyId } from "@/Hooks/Service/Owner/Use-Company";
@@ -44,16 +44,24 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-const sidebarGroups = [
+interface SidebarItem {
+  title: string;
+  url: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  isActive?: boolean;
+  items?: SidebarItem[];
+}
+
+interface SidebarGroup {
+  title: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  items: SidebarItem[];
+}
+
+const sidebarGroups: SidebarGroup[] = [
   {
     title: "Navigation Principale",
-    collapsible: false,
     items: [
-      {
-        title: "Tableau de bord",
-        url: "/owner/tableau-de-bord",
-        icon: LayoutDashboard,
-      },
       {
         title: "Aperçu",
         url: "/owner/aperçu",
@@ -64,8 +72,6 @@ const sidebarGroups = [
   {
     title: "Gestion des Employés",
     icon: Users,
-    collapsible: true,
-    defaultOpen: true,
     items: [
       {
         title: "Employés",
@@ -82,14 +88,7 @@ const sidebarGroups = [
   {
     title: "Documents",
     icon: FileText,
-    collapsible: true,
-    defaultOpen: false,
     items: [
-      {
-        title: "Téléversement",
-        url: "/owner/televersement",
-        icon: Upload,
-      },
       {
         title: "Documents de Vérification",
         url: "/owner/documents-vérification",
@@ -99,28 +98,22 @@ const sidebarGroups = [
         title: "Documents ESG",
         url: "/owner/documents-esg",
         icon: FileBarChart,
-        collapsible: true,
-        defaultOpen: false,
         items: [
           {
             title: "ESG",
             url: "/owner/documents-esg",
-            icon: FileText,
           },
           {
             title: "Social",
             url: "/owner/documents-esg/social",
-            icon: FileText,
           },
           {
             title: "Environnement",
             url: "/owner/documents-esg/environnement",
-            icon: FileText,
           },
           {
             title: "Gouvernance",
             url: "/owner/documents-esg/gouvernance",
-            icon: FileText,
           },
         ],
       },
@@ -129,8 +122,6 @@ const sidebarGroups = [
   {
     title: "Analyse & Rapports",
     icon: BarChart3,
-    collapsible: true,
-    defaultOpen: false,
     items: [
       {
         title: "Rapports",
@@ -147,8 +138,6 @@ const sidebarGroups = [
   {
     title: "Administration",
     icon: Settings,
-    collapsible: true,
-    defaultOpen: false,
     items: [
       {
         title: "Tarification",
@@ -178,56 +167,66 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { selectedCompanyId } = useCompanySelection();
   const { data: companyData, isLoading: isCompanyLoading } =
     useGetCompanyDetailsbyId(selectedCompanyId ?? "");
+  const location = useLocation();
 
-  const renderMenuItems = (items: any[], level = 0) => {
-    return items.map((item) => {
-      if (item.collapsible) {
-        return (
-          <Collapsible
-            key={item.title}
-            defaultOpen={item.defaultOpen}
-            className="group/collapsible"
-          >
-            <SidebarMenuItem>
-              <CollapsibleTrigger asChild>
-                <SidebarMenuButton >
-                  <div className="flex items-center gap-3">
-                    {item.icon && <item.icon className="size-4" />}
-                    <span>{item.title}</span>
-                  </div>
-                  <ChevronRight className="size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                </SidebarMenuButton>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <SidebarMenuSub>
-                  {renderMenuItems(item.items || [], level + 1)}
-                </SidebarMenuSub>
-              </CollapsibleContent>
-            </SidebarMenuItem>
-          </Collapsible>
-        );
-      }
+  const renderItem = (item: SidebarItem) => {
+    const isActive = location.pathname === item.url;
 
+    if (item.items) {
       return (
-        <SidebarMenuItem key={item.title}>
-          <SidebarMenuButton asChild>
-            <Link
-              to={item.url}
-              className={`flex items-center gap-3 hover:no-underline ${
-                level > 0 ? `pl-${8 + level * 4}` : ""
-              }`}
-            >
-              {item.icon && <item.icon className="size-4" />}
-              <span>{item.title}</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <Collapsible key={item.title} asChild defaultOpen={isActive}>
+          <SidebarMenuItem>
+            <CollapsibleTrigger asChild>
+              <SidebarMenuButton isActive={isActive}>
+                {item.icon && <item.icon className="size-4" />}
+                <span>{item.title}</span>
+                <ChevronRight className="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                {item.items.map((subItem) => (
+                  <SidebarMenuSubItem key={subItem.title}>
+                    <SidebarMenuSubButton
+                      asChild
+                      isActive={location.pathname === subItem.url}
+                    >
+                      <Link to={subItem.url} className="hover:no-underline">
+                        <span>{subItem.title}</span>
+                      </Link>
+                    </SidebarMenuSubButton>
+                  </SidebarMenuSubItem>
+                ))}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </SidebarMenuItem>
+        </Collapsible>
       );
-    });
+    }
+
+    return (
+      <SidebarMenuItem key={item.title}>
+        <SidebarMenuButton asChild isActive={isActive}>
+          <Link to={item.url} className="hover:no-underline">
+            {item.icon && <item.icon className="size-4" />}
+            <span>{item.title}</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
   };
+  const renderGroup = (group: SidebarGroup) => (
+    <SidebarGroup key={group.title}>
+      <SidebarGroupLabel>
+        {group.icon && <group.icon className="mr-2 size-4" />}
+        {group.title}
+      </SidebarGroupLabel>
+      <SidebarMenu>{group.items.map(renderItem)}</SidebarMenu>
+    </SidebarGroup>
+  );
 
   return (
-    <Sidebar variant="floating" collapsible="icon" {...props}>
+    <Sidebar  collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -252,44 +251,7 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
-        {sidebarGroups.map((group) => (
-          <SidebarGroup key={group.title}>
-            {!group.collapsible && (
-              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.collapsible ? (
-                  <Collapsible
-                    defaultOpen={group.defaultOpen}
-                    className="group/collapsible"
-                  >
-                    <SidebarMenuItem>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton className="w-full justify-between">
-                          <div className="flex items-center gap-3">
-                            {group.icon && <group.icon className="size-4" />}
-                            <span>{group.title}</span>
-                          </div>
-                          <ChevronDown className="size-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                    </SidebarMenuItem>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        {renderMenuItems(group.items)}
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </Collapsible>
-                ) : (
-                  renderMenuItems(group.items)
-                )}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
+      <SidebarContent>{sidebarGroups.map(renderGroup)}</SidebarContent>
 
       <SideBarFooter />
       <SidebarRail />

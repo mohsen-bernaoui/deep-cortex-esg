@@ -27,12 +27,10 @@ import CompanySelector from "./CompanySelector";
 import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
 import { useGetProfile } from "@/Hooks/Service/Owner/Use-User";
 import { useGetCompaniesDetails } from "@/Hooks/Service/Owner/Use-Company";
-import { useLogout } from "@/Hooks/Service/Commen/Use-Auth";
 import type { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
 
 export default function Header() {
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { mutate: logout } = useLogout();
 
   // Data fetching
   const {
@@ -152,15 +150,7 @@ export default function Header() {
             <ModeToggle />
           </div>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            className="flex items-center gap-1 text-destructive hover:text-destructive"
-            onClick={() => logout()}
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">Déconnexion</span>
-          </Button>
+          
 
           {/* Mobile menu button */}
           <Button

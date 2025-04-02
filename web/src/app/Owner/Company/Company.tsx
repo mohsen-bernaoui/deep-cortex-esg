@@ -34,7 +34,7 @@ export default function CompanyProfilePage() {
   const company = useSelector((state) => state.Company.company);
 
   return (
-    <div className="container mx-auto py-8 px-4 md:px-6">
+    <div className="mx-auto py-8 px-4 md:px-6">
       <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-1">
           <Card className="overflow-hidden">

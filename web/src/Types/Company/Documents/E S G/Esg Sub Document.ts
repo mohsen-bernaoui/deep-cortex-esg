@@ -1,4 +1,5 @@
 export type EsgSubDocument = {
+    _id: string;
     CompanyId: string;
     Title: string;
     DocumentDescription?: string;
@@ -17,4 +18,6 @@ export type EsgSubDocument = {
     Active: boolean;
     createdAt: string;
     updatedAt: string;
+    category?: string;
+    subCategory?: string;
 };

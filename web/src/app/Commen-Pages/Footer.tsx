@@ -40,8 +40,8 @@ export default function Footer() {
   };
 
   return (
-    <section className="py-32 bg-background">
-      <div className="container mx-auto px-4">
+    <section className="pt-32 pb-5 ">
+      <div className=" mx-auto px-4">
         <footer>
           <div className="flex flex-col items-center justify-between gap-10 text-center lg:flex-row lg:text-left">
             <div className="flex w-full max-w-96 shrink flex-col items-center justify-between gap-6 lg:items-start">
