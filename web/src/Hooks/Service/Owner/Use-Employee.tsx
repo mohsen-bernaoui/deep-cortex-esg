@@ -1,7 +1,7 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { setJoinRequests } from "@/Redux/Company/Company Request/Join Request Slice";
 import { updateCompany } from "@/Redux/Company/Company Slice";
-import { updateEmployee } from "@/Redux/Company/Roles/Employee Slice";
+import { setEmployees, updateEmployee } from "@/Redux/Company/Roles/Employee Slice";
 import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
@@ -125,6 +125,7 @@ export const useRemoveEmployee = () => {
 
 export const useViewCompanyEmployees = (companyId: string) => {
   const { toast } = useToast();
+  const dispatch = useDispatch();
   return useQuery(
     ["companyEmployees", companyId],
     async () => {
@@ -135,6 +136,10 @@ export const useViewCompanyEmployees = (companyId: string) => {
     },
     {
       enabled: !!companyId,
+      onSuccess: (data) => {
+        const employees = data.Employees;
+        dispatch(setEmployees(employees));
+      },
       onError: () => {
         toast({
           title: "Error",

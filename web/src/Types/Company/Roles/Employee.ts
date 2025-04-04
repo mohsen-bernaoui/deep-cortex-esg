@@ -11,6 +11,7 @@ export type Employee = {
     RemovedBy?: string;
     JoinApprovedBy?: string;
     PromotionApprovedBy?: string;
+    LeaveRequest?: string;
     Active: boolean;
     createdAt: Date;
     updatedAt: Date;

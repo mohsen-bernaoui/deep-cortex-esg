@@ -14,6 +14,7 @@ import environmentDocumentsReducer from "./Company/Documents/ESG/Environment Doc
 import socialDocumentsReducer from "./Company/Documents/ESG/Social Documents Slice";
 import governanceDocumentsReducer from "./Company/Documents/ESG/Governance Documents Slice";
 import MetricsReducer from "./Company/Metrics/Metrics Slice";
+import PromotionReducer from "./Company/Company Request/Promotion Request Slice";
 export const store = configureStore({
     reducer: {
         User: userReducer,
@@ -23,6 +24,7 @@ export const store = configureStore({
         Owner: ownerReducer,
         Employee: employeeReducer,
         JoinRequest: joinRequestReducer,
+        PromotionRequest: PromotionReducer,
         LeaveRequest: leaveRequestReducer,
         VerificationDocuments: verificationDocumentsReducer,
         ESGDocument: esgDocumentReducer,

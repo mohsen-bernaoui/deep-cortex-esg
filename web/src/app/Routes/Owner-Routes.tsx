@@ -17,7 +17,14 @@ const CompanySettings = lazy(() => import("../Owner/Settings/Company/page"));
 const ESGDocuments = lazy(() => import("../Owner/ESG-documents/page"));
 const Rapports = lazy(() => import("../Owner/reports/page"));
 const Pricing = lazy(() => import("../Owner/Pricing/page"));
-const ownerRoutes = [
+
+interface RouteType {
+  path: string;
+  element: React.ReactNode;
+  children?: RouteType[];
+}
+
+const ownerRoutes: RouteType[] = [
   {
     path: "tableau-de-bord",
     element: <Dashboard />,
@@ -73,23 +80,25 @@ const ownerRoutes = [
 ];
 
 const OwnerRoutes = () => (
-  <Routes>
-    {ownerRoutes.map((route, index) => (
-      <Route
-        key={index}
-        path={route.path}
-        element={
-          <Suspense
-            fallback={
-              <LoadingSpinner size={40} color="black" strokeWidth={2} />
-            }
-          >
-            {route.element}
-          </Suspense>
-        }
-      >
-        {route.children &&
-          route.children.map((child, childIndex) => (
+  <Suspense
+    fallback={<LoadingSpinner size={40} color="black" strokeWidth={2} />}
+  >
+    <Routes>
+      {ownerRoutes.map((route, index) => (
+        <Route
+          key={index}
+          path={route.path}
+          element={
+            <Suspense
+              fallback={
+                <LoadingSpinner size={40} color="black" strokeWidth={2} />
+              }
+            >
+              {route.element}
+            </Suspense>
+          }
+        >
+          {route.children?.map((child, childIndex) => (
             <Route
               key={childIndex}
               path={child.path}
@@ -104,9 +113,10 @@ const OwnerRoutes = () => (
               }
             />
           ))}
-      </Route>
-    ))}
-  </Routes>
+        </Route>
+      ))}
+    </Routes>
+  </Suspense>
 );
 
 export { ownerRoutes, OwnerRoutes };

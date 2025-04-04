@@ -1,8 +1,6 @@
 import {
-  LayoutDashboard,
   Users,
   FileText,
-  Upload,
   BarChart3,
   ClipboardPlus,
   DollarSign,
@@ -14,7 +12,6 @@ import {
   ShieldCheck,
   FileSearch,
   FileBarChart,
-  ChevronDown,
   ChevronRight,
 } from "lucide-react";
 import {
@@ -22,7 +19,6 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -35,14 +31,13 @@ import {
 import SideBarFooter from "./Side-Bar-Footer";
 import { Link, useLocation } from "react-router-dom";
 import React from "react";
-import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
-import { useGetCompanyDetailsbyId } from "@/Hooks/Service/Owner/Use-Company";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useAppSelector } from "@/Redux/Store";
+
 
 interface SidebarItem {
   title: string;
@@ -164,9 +159,10 @@ const sidebarGroups: SidebarGroup[] = [
 ];
 
 export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { selectedCompanyId } = useCompanySelection();
-  const { data: companyData, isLoading: isCompanyLoading } =
-    useGetCompanyDetailsbyId(selectedCompanyId ?? "");
+  const companyData = useAppSelector(
+    (state) => state.CompanyInformation.companyInformation
+  );
+
   const location = useLocation();
 
   const renderItem = (item: SidebarItem) => {
@@ -226,7 +222,7 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
   );
 
   return (
-    <Sidebar  collapsible="icon" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -236,14 +232,9 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <GalleryVerticalEnd className="size-4" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  {isCompanyLoading ? (
-                    <Skeleton className="h-4 w-32" />
-                  ) : (
-                    <span className="font-semibold line-clamp-1">
-                      {companyData?.CompanyInformation.CompanyName ||
-                        "Mon Entreprise"}
-                    </span>
-                  )}
+                  <span className="font-semibold line-clamp-1">
+                    {companyData?.CompanyName || "Mon Entreprise"}
+                  </span>
                 </div>
               </Link>
             </SidebarMenuButton>

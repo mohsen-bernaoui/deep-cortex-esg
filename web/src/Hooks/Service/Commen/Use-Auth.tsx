@@ -10,8 +10,8 @@ import {
 } from "@/Redux/User/User Information Slice";
 import { clearCompanies } from "@/Redux/Company/Company Slice";
 import { clearCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
-import { clearOwner } from "@/Redux/Company/Roles/Owner Slice";
-import { clearEmployee } from "@/Redux/Company/Roles/Employee Slice";
+import { clearOwners } from "@/Redux/Company/Roles/Owner Slice";
+import { clearEmployees } from "@/Redux/Company/Roles/Employee Slice";
 import { clearPromotionRequests } from "@/Redux/Company/Company Request/Promotion Request Slice";
 import { clearLeaveRequests } from "@/Redux/Company/Company Request/Leave Request Slice";
 import { clearJoinRequests } from "@/Redux/Company/Company Request/Join Request Slice";
@@ -53,7 +53,7 @@ export const useLogin = () => {
             navigator("/owner/tableau-de-bord");
             break;
           case "employee":
-            navigator("/employee/tableau-de-bord");
+            navigator("/employee/profil");
             break;
           case "pending":
             navigator("/pending/select-company");
@@ -143,8 +143,8 @@ export const useLogout = () => {
         dispatch(clearUserInformation());
         dispatch(clearCompanies());
         dispatch(clearCompanyInformation());
-        dispatch(clearEmployee());
-        dispatch(clearOwner());
+        dispatch(clearEmployees());
+        dispatch(clearOwners());
         dispatch(clearPromotionRequests());
         dispatch(clearLeaveRequests());
         dispatch(clearJoinRequests());

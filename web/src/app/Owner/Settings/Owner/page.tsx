@@ -32,6 +32,7 @@ import { useToast } from "@/Hooks/Ui/use-toast";
 import OwnerSettingsSkeleton from "./Skeletons/owner-settings-skeleton";
 import { useOwnerSettings } from "@/Hooks/Service/Owner/Use-Owner-Security";
 import { useUpdateOwnerSettings } from "@/Hooks/Service/Owner/Use-Owner";
+import { useSelector } from "react-redux";
 
 export default function OwnerSettingsPage() {
   const {
@@ -39,6 +40,10 @@ export default function OwnerSettingsPage() {
     userId,
     isLoading: isCompanyLoading,
   } = useCompanySelection();
+  const userInformation = useSelector(
+    (state) => state.UserInformation.userInformation
+  );
+  const owner = useSelector((state) => state.Owner.owners);
   const { data: ownerData, isLoading: isSettingsLoading } = useOwnerSettings(
     userId,
     selectedCompanyId
@@ -47,9 +52,9 @@ export default function OwnerSettingsPage() {
     useUpdateOwnerSettings();
   const { toast } = useToast();
 
-  const [ownerFormData, setOwnerFormData] = useState<Partial<Owner>>({});
+  const [ownerFormData, setOwnerFormData] = useState<Partial<Owner>>(owner || {});
   const [userFormData, setUserFormData] = useState<Partial<UserInformation>>(
-    {}
+    userInformation || {}
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
 

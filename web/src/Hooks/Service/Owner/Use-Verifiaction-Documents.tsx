@@ -3,7 +3,7 @@ import axios from "axios";
 import type { VerificationDocument } from "@/Types/Company/Documents/Verification Document";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
-import { setVerificationDocuments } from "@/Redux/Company/Documents/Verification Document Slice";
+import { setVerificationDocuments, updateVerificationDocument } from "@/Redux/Company/Documents/Verification Document Slice";
 import { updateCompany } from "@/Redux/Company/Company Slice";
 
 const URL = "http://localhost:3000/owner/CompanyDocument";
@@ -277,7 +277,7 @@ export const useUploadVerificationDocument = () => {
 
         const Company = data.Company;
         const VerificationDocuments = data.VerificationDocuments;
-        dispatch(setVerificationDocuments(VerificationDocuments));
+        dispatch(updateVerificationDocument(VerificationDocuments));
         dispatch(updateCompany(Company));
 
         toast({
@@ -286,7 +286,8 @@ export const useUploadVerificationDocument = () => {
           variant: "default",
         });
       },
-      onError: () => {
+      onError: (err) => {
+        console.error("Error uploading documents:", err);
         toast({
           title: "Error uploading documents",
           description: "There was an error uploading your documents.",

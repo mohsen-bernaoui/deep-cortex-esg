@@ -84,6 +84,7 @@ export const useCreateCompany = (id: string) => {
     },
     {
       onSuccess(data) {
+        localStorage.removeItem("token");
         localStorage.setItem("token", data.AccessToken);
         const CompanyInfo = data.CompanyInformation;
         const Owner = data.Owner;
@@ -95,7 +96,7 @@ export const useCreateCompany = (id: string) => {
           title: "Succès",
           description: "Vous avez créé l'entreprise avec succès.",
         });
-        navigate("/owner/dashboard", {
+        navigate("/owner/tableau-de-bord", {
           replace: true,
         });
       },

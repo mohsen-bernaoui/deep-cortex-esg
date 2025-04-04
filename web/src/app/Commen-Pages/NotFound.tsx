@@ -16,7 +16,7 @@ const NotFound = () => {
           navigate("/owner/tableau-de-bord", { replace: true });
           break;
         case "employee":
-          navigate("/employee", { replace: true });
+          navigate("/employee/profil", { replace: true });
           break;
         case "pending":
           navigate("/pending/select-company", { replace: true });

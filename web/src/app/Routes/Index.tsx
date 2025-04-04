@@ -7,6 +7,7 @@ import { publicRoutes } from "./Public-Routes";
 import { pendingRoutes } from "./Pending-Routes";
 import LoadingSpinner from "../Commen-Pages/loading-spinner";
 import { ownerRoutes } from "./Owner-Routes";
+import { employeeRoutes } from "./Employee-Routes";
 
 // Create a unified suspense fallback
 const RouteSuspense = ({ children }: { children: React.ReactNode }) => (
@@ -30,6 +31,11 @@ const PendingRoutes = lazy(() =>
 );
 const OwnerRoutes = lazy(() =>
   import("../Owner/OwnerRoutes").then((module) => ({
+    default: module.default,
+  }))
+);
+const EmployeeRoutes = lazy(() =>
+  import("../Employee/EmployeeRoutes").then((module) => ({
     default: module.default,
   }))
 );
@@ -58,6 +64,16 @@ const Routes = createBrowserRouter([
     ),
     children: ownerRoutes,
   },
+  {
+    path: "/employee",
+    element: (
+      <RouteSuspense>
+        <ProtectedRoute element={<EmployeeRoutes />} role="employee" />
+      </RouteSuspense>
+    ),
+    children: employeeRoutes,
+  },
+
   {
     path: "/not-found",
     element: <NotFound />,

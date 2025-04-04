@@ -76,7 +76,7 @@ export default function CompanyProfilePage() {
                       href={companyInfo.CompanyWebsite}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-slate-600 hover:text-slate-900"
+                      className="text-sm hover:text-blue-500 hover:underline"
                     >
                       {companyInfo.CompanyWebsite.replace(/^https?:\/\//, "")}
                     </a>
@@ -200,9 +200,7 @@ export default function CompanyProfilePage() {
               {companyInfo?.CompanyDescription ? (
                 <div>
                   <h3 className="font-medium mb-2">Description</h3>
-                  <p className="text-slate-600">
-                    {companyInfo.CompanyDescription}
-                  </p>
+                  <p>{companyInfo.CompanyDescription}</p>
                 </div>
               ) : (
                 <p className="text-slate-500 italic">

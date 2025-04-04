@@ -10,7 +10,7 @@ import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
 import { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
 
 export default function DashboardOverview() {
-  const { selectedCompanyId, userId } = useCompanySelection();
+  const { selectedCompanyId } = useCompanySelection();
 
   const companyInfo = useSelector(
     (state) => state.CompanyInformation.companyInformation

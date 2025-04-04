@@ -8,14 +8,9 @@ export type LeaveRequest = {
     FinalLeaveDate?: Date;
     LeaveType: "temporary" | "permanent" | "other";
     Status: "pending" | "approved" | "rejected";
-    StatusHistory?: {
-        status: "pending" | "approved" | "rejected";
-        updatedBy?: string;
-        timestamp: Date;
-    }[];
     ApprovedBy?: string;
     Comments?: {
-        UserId?: string;
+        EmployeeId?: string;
         Comment?: string;
         Timestamp?: Date;
     };

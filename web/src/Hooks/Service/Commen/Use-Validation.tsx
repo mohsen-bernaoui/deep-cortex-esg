@@ -5,18 +5,21 @@ import { useDispatch } from "react-redux";
 import { clearUser } from "@/Redux/User/User Slice";
 import { clearUserInformation } from "@/Redux/User/User Information Slice";
 import { UserRole } from "@/LocalStorageUtils/Local Storage Utils";
-import { clearCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
+import {
+  clearCompanyInformation,
+  setCompanyInformation,
+} from "@/Redux/Company/Company Information/Company Information Slice";
 import { clearJoinRequests } from "@/Redux/Company/Company Request/Join Request Slice";
 import { clearLeaveRequests } from "@/Redux/Company/Company Request/Leave Request Slice";
 import { clearPromotionRequests } from "@/Redux/Company/Company Request/Promotion Request Slice";
-import { clearCompanies } from "@/Redux/Company/Company Slice";
+import { clearCompanies, setCompany } from "@/Redux/Company/Company Slice";
 import { clearESGDocuments } from "@/Redux/Company/Documents/ESG Document Slice";
 import { clearEnvironmentDocuments } from "@/Redux/Company/Documents/ESG/Environment Documents Slice";
 import { clearGovernanceDocuments } from "@/Redux/Company/Documents/ESG/Governance Documents Slice";
 import { clearSocialDocuments } from "@/Redux/Company/Documents/ESG/Social Documents Slice";
 import { clearVerificationDocuments } from "@/Redux/Company/Documents/Verification Document Slice";
-import { clearEmployee } from "@/Redux/Company/Roles/Employee Slice";
-import { clearOwner } from "@/Redux/Company/Roles/Owner Slice";
+import { clearEmployees } from "@/Redux/Company/Roles/Employee Slice";
+import { clearOwners } from "@/Redux/Company/Roles/Owner Slice";
 
 const URL = "http://localhost:3000/commen/validation";
 
@@ -44,8 +47,8 @@ export const useGetRole = (id: string) => {
           dispatch(clearUserInformation());
           dispatch(clearCompanies());
           dispatch(clearCompanyInformation());
-          dispatch(clearEmployee());
-          dispatch(clearOwner());
+          dispatch(clearEmployees());
+          dispatch(clearOwners());
           dispatch(clearPromotionRequests());
           dispatch(clearLeaveRequests());
           dispatch(clearJoinRequests());
@@ -62,6 +65,58 @@ export const useGetRole = (id: string) => {
         toast({
           title: "Erreur",
           description: errorMessage,
+          variant: "destructive",
+        });
+      },
+    }
+  );
+};
+export const useGetCompanyDetailsbyId = (companyid: string) => {
+  const { toast } = useToast();
+  return useQuery(
+    ["getCompanyDetailsById", companyid],
+    async () => {
+      const response = await axios.get(
+        `${URL}/getCompanyDetailsById/${companyid}`
+      );
+      return response.data;
+    },
+    {
+      enabled: !!companyid,
+
+      onError: () => {
+        toast({
+          title: "Erreur",
+          description:
+            "Une erreur s'est produite lors de la récupération des données des entreprises. Veuillez réessayer.",
+          variant: "destructive",
+        });
+      },
+    }
+  );
+};
+export const useGetCompanyById = (companyid: string) => {
+  const { toast } = useToast();
+  const dispatch = useDispatch();
+  return useQuery(
+    ["getCompanyById", companyid],
+    async () => {
+      const response = await axios.get(`${URL}/getCompanyById/${companyid}`);
+      return response.data;
+    },
+    {
+      enabled: !!companyid,
+      onSuccess: (data) => {
+        const Company = data.Company;
+        const CompanyInformation = data.CompanyInformation;
+        dispatch(setCompany(Company));
+        dispatch(setCompanyInformation(CompanyInformation));
+      },
+      onError: () => {
+        toast({
+          title: "Erreur",
+          description:
+            "Une erreur s'est produite lors de la récupération des données des entreprises. Veuillez réessayer.",
           variant: "destructive",
         });
       },
