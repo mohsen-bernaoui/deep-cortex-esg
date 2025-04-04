@@ -1,3 +1,6 @@
+const mongoose = require("mongoose");
+const Company = require("../../models/Company/Company");
+const CompanyInformation = require("../../models/Company/Company Information/Company Information");
 const User = require("../../models/User/User");
 const UserInformation = require("../../models/User/User Information");
 const { GenerateGetRoleToken } = require("../../utils/generateTokens");
@@ -54,6 +57,60 @@ class ValidationController {
       res.status(200).json({ affiliation });
     } catch (err) {
       res.status(400).json({ error: err.message });
+    }
+  }
+  async getCompanyDetailsById(req, res) {
+    try {
+      const id = req.params.id;
+
+      if (!mongoose.isValidObjectId(id)) {
+        return res.status(400).send({ error: "Invalid company ID" });
+      }
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(400).json({ message: "User does not exist" });
+      }
+      if (!user.Active) {
+        return res.status(400).json({ message: "User is not active" });
+      }
+
+      res.send({
+        Companies: user.Company,
+      });
+    } catch (error) {
+      res.status(500).send({
+        error: "Failed to fetch company details",
+        details: error.message,
+      });
+    }
+  }
+  async getCompanyById(req, res) {
+    try {
+      const CompanyId = req.params.companyId;
+
+      if (!mongoose.isValidObjectId(CompanyId)) {
+        return res.status(400).send({ error: "Invalid company ID" });
+      }
+
+      const company = await Company.findById(CompanyId);
+
+      if (!company) {
+        return res.status(404).send({ error: "Company not found" });
+      }
+      const companyInformation = await CompanyInformation.findOne({
+        CompanyId: company._id,
+      });
+      if (!companyInformation) {
+        return res.status(404).send({ error: "Company information not found" });
+      }
+      res
+        .status(200)
+        .send({ Company: company, CompanyInformation: companyInformation });
+    } catch (error) {
+      res.status(500).send({
+        error: "Failed to fetch company details",
+        details: error.message,
+      });
     }
   }
 }

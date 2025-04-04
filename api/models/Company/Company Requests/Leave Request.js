@@ -2,10 +2,10 @@ const mongoose = require("mongoose");
 
 const LeaveRequestSchema = new mongoose.Schema(
   {
-    UserId: {
+    EmployeeId: {
       type: mongoose.Schema.Types.ObjectId,
+      ref: "Employee",
       required: true,
-      ref: "User",
     },
     CompanyId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -15,6 +15,7 @@ const LeaveRequestSchema = new mongoose.Schema(
     LeaveReason: {
       type: String,
       required: true,
+      maxlength: 500,
     },
     LeaveDate: {
       type: Date,
@@ -38,28 +39,12 @@ const LeaveRequestSchema = new mongoose.Schema(
       required: true,
       default: "pending",
     },
-    StatusHistory: [
-      {
-        status: {
-          type: String,
-          enum: ["pending", "approved", "rejected"],
-        },
-        updatedBy: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "User",
-        },
-        timestamp: {
-          type: Date,
-          default: Date.now,
-        },
-      },
-    ],
     ApprovedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Owner",
     },
     Comments: {
-      UserId: {
+      EmployeeId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Employee",
       },

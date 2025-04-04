@@ -22,11 +22,20 @@ const OwnerSchema = new mongoose.Schema(
     Occupation: { type: String, required: true },
     LinkedInProfile: {
       type: String,
-      unique: [true, "This LinkedIn Profile already exists"],
-      match: [
-        /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}(\/[a-zA-Z0-9\-._~:\/?#[\]@!$&'()*+,;=]*)?$/,
-        "Please enter a valid LinkedIn Profile URL",
-      ],
+      unique: true,
+      sparse: true,
+      trim: true,
+      default: "",
+      validate: {
+        validator: function (v) {
+          if (v === "") return true;
+          return /^(https?:\/\/)?(www\.)?linkedin\.com\/in\/[a-zA-Z0-9\-_]+\/?$/.test(
+            v
+          );
+        },
+        message: (props) =>
+          `${props.value} is not a valid LinkedIn profile URL!`,
+      },
     },
     UserDescription: { type: String, maxlength: 500 },
     DateOfEmployment: { type: Date, default: Date.now },

@@ -2,8 +2,7 @@ const express = require("express");
 const router = express.Router();
 const UserController = require("../../controllers/Employee Controllers/UserController");
 
-router.get("/viewPersonalInfo", UserController.viewPersonalInfo);
-router.post("/updateProfile", UserController.updateProfile);
-router.get("/viewEmployeeDetails", UserController.viewEmployeeDetails);
+router.get("/personal/:id", UserController.viewPersonalInfo);
+router.put("/profile/:id", UserController.updateProfile);
 
 module.exports = router;

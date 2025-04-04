@@ -167,16 +167,8 @@ class PendingController {
     const id = req.params.id;
 
     const userId = id;
-    console.log(
-      "🚀 ~ PendingController ~ viewRequestForCompany ~ userId:",
-      userId
-    );
 
     const companyId = req.params.companyid;
-    console.log(
-      "🚀 ~ PendingController ~ viewRequestForCompany ~ companyId:",
-      companyId
-    );
 
     if (
       !mongoose.isValidObjectId(userId) ||

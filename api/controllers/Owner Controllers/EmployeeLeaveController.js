@@ -79,11 +79,7 @@ class EmployeeLeaveController {
 
       // Update leave request status
       leaveRequest.Status = status;
-      leaveRequest.StatusHistory.push({
-        status: status,
-        updatedBy: ownerId,
-        timestamp: new Date(),
-      });
+     
 
       // If approved, set the final leave date
       if (status === "approved") {

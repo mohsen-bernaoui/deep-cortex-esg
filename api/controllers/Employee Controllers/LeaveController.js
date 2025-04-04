@@ -1,47 +1,31 @@
-const Notification = require("../../models/Communication/Notifactions");
 const Company = require("../../models/Company/Company");
 const LeaveRequest = require("../../models/Company/Company Requests/Leave Request");
-const Owner = require("../../models/Company/Roles/Owner");
+const Employee = require("../../models/Company/Roles/Employee");
 const User = require("../../models/User/User");
 
 class LeaveController {
   async applyLeave(req, res) {
-    const {
-      UserId,
-      CompanyId,
-      LeaveReason,
-      LeaveDate,
-      LeaveDuration,
-      LeaveType,
-      Comments,
-    } = req.body;
-
     try {
-      const user = await User.findById(UserId);
+      const { LeaveReason, LeaveDate, LeaveDuration, LeaveType, Comments } =
+        req.body;
+      const CompanyId = req.params.companyId;
+      const EmployeeId = req.params.employeeId;
+
       const company = await Company.findById(CompanyId);
 
-      if (!user || !company) {
-        return res.status(404).json({ message: "User or company not found" });
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
       }
 
-      const joinDate = user.DateOfEmployment;
-      const currentDate = new Date();
-
-      const timeDifference = (currentDate - joinDate) / (1000 * 3600);
-      if (timeDifference < 24) {
-        return res.status(400).json({
-          message: "You can only apply for leave after 24 hours of joining",
-        });
-      }
       const leaveRequest = new LeaveRequest({
-        UserId,
+        EmployeeId: EmployeeId,
         CompanyId,
         LeaveReason,
         LeaveDate,
         LeaveDuration,
         LeaveType,
         Comments: {
-          UserId: UserId,
+          EmployeeId: EmployeeId,
           Comment: Comments,
         },
         Status: "pending",
@@ -51,83 +35,75 @@ class LeaveController {
 
       company.LeaveRequest.push(leaveRequest._id);
       await company.save();
+      const employee = await Employee.findById(EmployeeId);
+      employee.LeaveRequest.push(leaveRequest._id);
+      await employee.save();
 
-      const owners = company.Owners;
-      for (const ownerId of owners) {
-        const owner = await Owner.findById(ownerId);
-        if (owner) {
-          await Notification.create({
-            UserId: owner.UserId,
-            CompanyId: CompanyId,
-            Message: `${user.Firstname} ${user.Lastname} has applied for leave.`,
-            Type: "leave",
-            Status: "unread",
-          });
-        }
-      }
-
-      return res
-        .status(201)
-        .json({ message: "Leave request applied successfully", leaveRequest });
+      return res.status(200).json({
+        message: "Leave request applied successfully",
+        LeaveRequest: leaveRequest,
+        Employee: employee,
+        Company: company,
+      });
     } catch (error) {
       return res.status(500).json({ message: error.message });
     }
   }
 
   async leaveCompany(req, res) {
-    const { UserId, CompanyId, LeaveReason } = req.body;
-
     try {
-      const user = await User.findById(UserId);
+      const CompanyId = req.params.companyId;
+      const EmployeeId = req.params.employeeId;
+
+      const { LeaveReason, Comments, Email } = req.body;
+
+      const user = await User.findOne({ Email });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
       const company = await Company.findById(CompanyId);
 
-      if (!user || !company) {
-        return res.status(404).json({ message: "User or company not found" });
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
       }
 
       const leaveRequest = new LeaveRequest({
-        UserId,
+        EmployeeId: EmployeeId,
         CompanyId,
         LeaveReason,
         LeaveDate: new Date(),
+        FinalLeaveDate: new Date(),
         LeaveDuration: 0,
         LeaveType: "permanent",
         Status: "pending",
+        Comments: {
+          EmployeeId: EmployeeId,
+          Comment: Comments,
+        },
       });
 
       await leaveRequest.save();
 
       company.LeaveRequest.push(leaveRequest._id);
-      await company.save();
 
-      const owners = company.Owners;
-      for (const ownerId of owners) {
-        const owner = await Owner.findById(ownerId);
-        if (owner) {
-          await Notification.create({
-            UserId: owner.UserId,
-            Message: `${user.Firstname} ${user.Lastname} has requested to leave the company.`,
-            Type: "leave",
-            CompanyId: CompanyId,
-            Status: "unread",
-          });
-        }
-      }
       company.Employees = company.Employees.filter(
-        (employeeId) => employeeId.toString() !== UserId.toString()
+        (employeeId) => employeeId.toString() !== EmployeeId.toString()
       );
 
       await company.save();
 
-      await Employee.findOneAndDelete({ UserId, CompanyId });
+      const employee = await Employee.findOne({ _id: EmployeeId });
+      employee.Active = false;
+      await employee.save();
 
-      user.Company = null;
+      user.Company.pull(CompanyId);
       user.Role = "pending";
+      user.LastLogin = new Date();
       await user.save();
 
       return res.status(201).json({
         message: "Leave request for company departure created",
-        leaveRequest,
+        LeaveRequest: leaveRequest,
       });
     } catch (error) {
       return res.status(500).json({ message: error.message });
@@ -135,34 +111,30 @@ class LeaveController {
   }
 
   async viewLeaveStatus(req, res) {
-    const { UserId, CompanyId } = req.params;
-
     try {
-      const leaveRequest = await LeaveRequest.findOne({ UserId, CompanyId })
-        .populate("CompanyId")
-        .populate("UserId");
+      const LeaveRequestId = req.params.leaverequestId;
 
-      if (!leaveRequest) {
-        return res.status(404).json({ message: "Leave request not found" });
-      }
-
-      return res.status(200).json({ leaveRequest });
-    } catch (error) {
-      return res.status(500).json({ message: error.message });
-    }
-  }
-
-  async cancelLeave(req, res) {
-    const { LeaveRequestId } = req.params;
-
-    try {
       const leaveRequest = await LeaveRequest.findById(LeaveRequestId);
 
       if (!leaveRequest) {
         return res.status(404).json({ message: "Leave request not found" });
       }
 
-      await leaveRequest.remove();
+      return res.status(200).json({ LeaveRequest: leaveRequest });
+    } catch (error) {
+      return res.status(500).json({ message: error.message });
+    }
+  }
+
+  async cancelLeave(req, res) {
+    try {
+      const LeaveRequestId = req.params.leaverequestId;
+
+      const leaveRequest = await LeaveRequest.findById(LeaveRequestId);
+
+      if (!leaveRequest) {
+        return res.status(404).json({ message: "Leave request not found" });
+      }
 
       const company = await Company.findById(leaveRequest.CompanyId);
       if (company) {
@@ -171,10 +143,20 @@ class LeaveController {
         );
         await company.save();
       }
+      const employee = await Employee.findById(leaveRequest.EmployeeId);
+      if (employee) {
+        employee.LeaveRequest = employee.LeaveRequest.filter(
+          (request) => request.toString() !== LeaveRequestId
+        );
+        await employee.save();
+      }
+      await LeaveRequest.deleteOne({ _id: LeaveRequestId });
 
-      return res
-        .status(200)
-        .json({ message: "Leave request cancelled successfully" });
+      return res.status(200).json({
+        message: "Leave request cancelled successfully",
+        Company: company,
+        Employee: employee,
+      });
     } catch (error) {
       return res.status(500).json({ message: error.message });
     }

@@ -45,8 +45,9 @@ const UserSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-UserSchema.index({ email: 1 });
-UserSchema.index({ phoneNumber: 1 });
-UserSchema.index({ company: 1 });
+
+UserSchema.index({ Email: 1 });
+UserSchema.index({ Company: 1 });
+UserSchema.index({ LastLogin: 1 });
 
 module.exports = mongoose.model("User", UserSchema);

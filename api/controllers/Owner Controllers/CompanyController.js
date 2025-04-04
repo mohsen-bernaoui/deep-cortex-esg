@@ -167,7 +167,6 @@ class CompanyController {
   async getCompaniesDetails(req, res) {
     try {
       const id = req.params.userId;
-      console.log("🚀 ~ CompanyController ~ getCompaniesDetails ~ id:", id);
 
       if (!mongoose.isValidObjectId(id)) {
         return res.status(400).send({ error: "Invalid company ID" });
@@ -193,25 +192,6 @@ class CompanyController {
       res.status(500).send({
         error: "Failed to fetch company details",
         details: err.message,
-      });
-    }
-  }
-  //get company details by id
-  async getCompanyDetailsById(req, res) {
-    try {
-      const id = req.params.companyId;
-
-      if (!mongoose.isValidObjectId(id)) {
-        return res.status(400).send({ error: "Invalid company ID" });
-      }
-      const company = await Company.findById(id);
-      const companyInfo = await CompanyInformation.findOne({ CompanyId: id });
-
-      res.send({ Company: company, CompanyInformation: companyInfo || [] });
-    } catch (error) {
-      res.status(500).send({
-        error: "Failed to fetch company details",
-        details: error.message,
       });
     }
   }

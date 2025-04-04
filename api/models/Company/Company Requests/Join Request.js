@@ -23,10 +23,6 @@ const JoinRequestSchema = new mongoose.Schema(
     Occupation: { type: String, required: true, maxlength: 50 },
     LinkedInProfile: {
       type: String,
-      match: [
-        /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}(\/[a-zA-Z0-9\-._~:\/?#[\]@!$&'()*+,;=]*)?$/,
-        "Please enter a valid LinkedIn Profile URL",
-      ],
     },
     UserDescription: { type: String, maxlength: 500, required: true },
     Status: {

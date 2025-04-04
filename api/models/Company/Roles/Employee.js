@@ -24,16 +24,19 @@ const EmployeeSchema = new mongoose.Schema(
     LinkedInProfile: {
       type: String,
       unique: true,
-      match: [
-        /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,6}(\/[a-zA-Z0-9\-._~:\/?#[\]@!$&'()*+,;=]*)?$/,
-        "Please enter a valid LinkedIn Profile URL",
-      ],
+      sparse: true,
+      trim: true,
+      default: "",
     },
     UserDescription: { type: String, maxlength: 500, required: true },
     DateOfEmployment: { type: Date, default: Date.now },
     PromotionRequest: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "PromotionRequest",
+    },
+    LeaveRequest: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "LeaveRequest",
     },
     RemovedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner" },
     JoinApprovedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner" },

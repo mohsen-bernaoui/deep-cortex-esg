@@ -1,20 +1,14 @@
-const User = require("../../models/User/User");
 const Employee = require("../../models/Company/Roles/Employee");
 const PromotionRequest = require("../../models/Company/Company Requests/Promotion Request");
 const Company = require("../../models/Company/Company");
-const Notification = require("../../models/Communication/Notifactions");
 
 class PromotionController {
   async requestPromotion(req, res) {
-    const { UserId, CompanyId } = req.body;
-
     try {
-      const user = await User.findById(UserId);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-
-      const employee = await Employee.findOne({ UserId, CompanyId });
+      const CompanyId = req.params.companyId;
+      const EmployeeId = req.params.employeeId;
+      const { Motivation } = req.body;
+      const employee = await Employee.findById(EmployeeId);
       if (!employee) {
         return res
           .status(404)
@@ -22,7 +16,7 @@ class PromotionController {
       }
 
       const existingRequest = await PromotionRequest.findOne({
-        UserId,
+        EmployeeId: EmployeeId,
         CompanyId,
         Status: "pending",
       });
@@ -34,8 +28,9 @@ class PromotionController {
       }
 
       const promotionRequest = new PromotionRequest({
-        UserId,
+        EmployeeId: EmployeeId,
         CompanyId,
+        Motivation,
         Status: "pending",
         RequestDate: new Date(),
       });
@@ -45,24 +40,13 @@ class PromotionController {
       const company = await Company.findById(CompanyId);
       company.PromotionRequest.push(promotionRequest._id);
       await company.save();
-
-      const owners = company.Owners;
-      for (const ownerId of owners) {
-        const owner = await User.findById(ownerId);
-        if (owner) {
-          await Notification.create({
-            UserId: owner._id,
-            Message: `${user.Email} has requested to be promoted to an owner.`,
-            Type: "promotion",
-            CompanyId: CompanyId,
-            Status: "unread",
-          });
-        }
-      }
-
+      employee.PromotionRequest = promotionRequest._id;
+      await employee.save();
       return res.status(201).json({
         message: "Promotion request submitted successfully",
-        promotionRequest,
+        PromotionRequest: promotionRequest,
+        Company: company,
+        Employee: employee,
       });
     } catch (error) {
       return res.status(500).json({ message: error.message });
@@ -70,21 +54,21 @@ class PromotionController {
   }
 
   async viewPromotionStatus(req, res) {
-    const { UserId, CompanyId } = req.body;
-
     try {
+      const CompanyId = req.params.companyId;
+      const EmployeeId = req.params.employeeId;
       const promotionRequest = await PromotionRequest.findOne({
-        UserId,
+        EmployeeId,
         CompanyId,
       });
 
       if (!promotionRequest) {
-        return res.status(404).json({ message: "No promotion request found" });
+        return res.status(200).json({ PromotionRequest: [] });
       }
 
       return res.status(200).json({
         message: "Promotion request status retrieved successfully",
-        status: promotionRequest.Status,
+        PromotionRequest: promotionRequest,
       });
     } catch (error) {
       return res.status(500).json({ message: error.message });
@@ -92,11 +76,12 @@ class PromotionController {
   }
 
   async cancelPromotionRequest(req, res) {
-    const { UserId, CompanyId } = req.body;
-
     try {
+      const CompanyId = req.params.companyId;
+      const EmployeeId = req.params.employeeId;
+
       const promotionRequest = await PromotionRequest.findOne({
-        UserId,
+        EmployeeId,
         CompanyId,
       });
 
@@ -117,9 +102,14 @@ class PromotionController {
         (requestId) => requestId.toString() !== promotionRequest._id.toString()
       );
       await company.save();
-
+      const employee = await Employee.findById(EmployeeId);
+      employee.PromotionRequest = null;
+      await employee.save();
       return res.status(200).json({
         message: "Promotion request canceled successfully",
+        PromotionRequest: promotionRequest,
+        Company: company,
+        Employee: employee,
       });
     } catch (error) {
       return res.status(500).json({ message: error.message });

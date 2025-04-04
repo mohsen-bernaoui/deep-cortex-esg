@@ -159,7 +159,12 @@ class EmployeeController {
           .send({ error: "Employee information not found" });
       }
 
-      return res.status(200).send({ employee, employeeInformation });
+      // Combine employee data with user information
+      const employeeDetails = {
+        employee,
+        employeeInformation,
+      };
+      return res.status(200).send({ EmployeeDetails: employeeDetails });
     } catch (error) {
       res.status(500).send({
         error: "Failed to get employee details",

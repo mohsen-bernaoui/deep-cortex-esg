@@ -1,16 +1,17 @@
 const Employee = require("../../models/Company/Roles/Employee");
+const User = require("../../models/User/User");
 const UserInformation = require("../../models/User/User Information");
 
-class EmployeeController {
+class UserController {
   async viewPersonalInfo(req, res) {
     try {
-      const employee = await Employee.findById(req.params.id)
-        .populate("UserId")
-        .populate("CompanyId")
-        .populate({
-          path: "UserId",
-          select: "Email Role LastLogin Active",
-        });
+      const employeeId = req.params.id;
+
+      const user = await User.findById(employeeId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      const employee = await Employee.findOne({ UserId: employeeId });
 
       if (!employee) {
         return res.status(404).json({ message: "Employee not found" });
@@ -21,10 +22,9 @@ class EmployeeController {
       });
 
       return res.status(200).json({
-        employee: {
-          ...employee.toObject(),
-          personalInfo: userInformation,
-        },
+        User: user,
+        Employee: employee,
+        UserInformation: userInformation,
       });
     } catch (err) {
       return res
@@ -33,48 +33,12 @@ class EmployeeController {
     }
   }
 
-  async viewEmployeeDetails(req, res) {
-    try {
-      const employeeId = req.params.employeeId;
-      const employee = await Employee.findById(employeeId)
-        .populate("UserId")
-        .populate("CompanyId");
-
-      if (!employee) {
-        return res.status(404).json({ message: "Employee not found" });
-      }
-
-      res.status(200).json({
-        email: employee.UserId.Email,
-        occupation: employee.Occupation,
-        description: employee.UserDescription,
-        linkedin: employee.LinkedInProfile,
-        companyEmail: employee.CompanyEmail,
-        dateOfEmployment: employee.DateOfEmployment,
-        status: employee.Active,
-      });
-    } catch (error) {
-      console.error(error);
-      res
-        .status(500)
-        .json({ message: "An error occurred while fetching employee details" });
-    }
-  }
-
   async updateProfile(req, res) {
     try {
-      const employeeId = req.params.employeeId;
-      const {
-        firstname,
-        lastname,
-        dateofbirth,
-        occupation,
-        phonenumber,
-        address,
-        gender,
-      } = req.body;
+      const { firstname, lastname, dateofbirth, phonenumber, address, gender } =
+        req.body;
 
-      const employee = await Employee.findById(employeeId);
+      const employee = await Employee.findOne({ UserId: req.params.id });
 
       if (!employee) {
         return res.status(404).json({ message: "Employee not found" });
@@ -91,7 +55,6 @@ class EmployeeController {
       userInfo.Firstname = firstname || userInfo.Firstname;
       userInfo.Lastname = lastname || userInfo.Lastname;
       userInfo.Dateofbirth = dateofbirth || userInfo.Dateofbirth;
-      userInfo.Occupation = occupation || userInfo.Occupation;
       userInfo.PhoneNumber = phonenumber || userInfo.PhoneNumber;
       userInfo.Address = address || userInfo.Address;
       userInfo.Gender = gender || userInfo.Gender;
@@ -99,7 +62,7 @@ class EmployeeController {
 
       res.status(200).json({
         message: "User information updated successfully",
-        updatedUserInformation: userInfo,
+        UserInformation: userInfo,
       });
     } catch (error) {
       console.error(error);
@@ -110,4 +73,4 @@ class EmployeeController {
   }
 }
 
-module.exports = new EmployeeController();
+module.exports = new UserController();

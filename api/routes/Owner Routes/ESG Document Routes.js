@@ -21,12 +21,12 @@ router.post(
 );
 
 router.post("/updateESGDocument", ESGDocumentController.updateESGDocument);
-router.get(
-  "/getESGDocumentStatus",
-  ESGDocumentController.getESGDocumentStatus
-);
+router.get("/getESGDocumentStatus", ESGDocumentController.getESGDocumentStatus);
 router.get("/viewESGDocument", ESGDocumentController.viewESGDocument);
-router.get("/listESGDocuments/:companyId", ESGDocumentController.listESGDocuments);
+router.get(
+  "/listESGDocuments/:companyId",
+  ESGDocumentController.listESGDocuments
+);
 router.post("/deleteESGDocument", ESGDocumentController.deleteESGDocument);
 
 router.post("/downloadESGDocument", ESGDocumentController.downloadESGDocument);

@@ -82,6 +82,7 @@ EsgDocumentSchema.index(
   { CompanyId: 1, Quarter: 1, Year: 1, Title: 1 },
   { unique: true }
 );
+EsgDocumentSchema.index({ Size: 1 });
 EsgDocumentSchema.index({ UploadedBy: 1 });
 EsgDocumentSchema.index({ Type: 1 });
 EsgDocumentSchema.index({ Status: 1 });
