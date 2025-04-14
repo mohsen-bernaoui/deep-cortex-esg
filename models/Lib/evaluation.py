@@ -168,33 +168,157 @@ class EvaluationTools:
         plt.tight_layout()
         plt.show()
 
-    def get_covid_metrics(self,results_df: pd.DataFrame, config: ModelConfig) -> dict:
+    def generate_results_table(
+        self,
+        results_df: pd.DataFrame,
+        metrics: dict,
+        config: ModelConfig,
+        best_order: tuple,
+        selected_features: list,
+        target: str = 'Actual'
+    ) -> pd.DataFrame:
+        import pandas as pd
+        import numpy as np
+        from IPython.display import display
+        from sklearn.metrics import mean_absolute_error
+
+        results_table = results_df.copy()
+        results_table = results_table.reset_index()
+
+        required_columns = ['Year', 'Type', 'Forecast', target]
+        missing_cols = [col for col in required_columns if col not in results_table.columns]
+        if missing_cols:
+            raise ValueError(f"Missing required columns: {missing_cols}")
+
+        results_table['Error'] = results_table[target] - results_table['Forecast']
+        results_table['Absolute_Error'] = np.abs(results_table['Error'])
+        results_table['Percentage_Error'] = (np.abs(results_table['Error']/results_table[target])*100).replace([np.inf, -np.inf], np.nan)
+
+        test_results = results_table[results_table['Type'] == 'Test'].copy()
+
+        display_table = test_results[[
+            'Year', 
+            target, 
+            'Forecast', 
+            'Error', 
+            'Absolute_Error', 
+            'Percentage_Error'
+        ]].copy()
+
+        display_table.columns = [
+            'Year', 
+            'Actual', 
+            'Predicted', 
+            'Error', 
+            'Absolute Error', 
+            'Error %'
+        ]
+
+        print("\nDETAILED FORECAST RESULTS:")
+        try:
+            display(
+                display_table.style.format({
+                    'Actual': '{:.4f}',
+                    'Predicted': '{:.4f}',
+                    'Error': '{:.4f}',
+                    'Absolute Error': '{:.4f}',
+                    'Error %': '{:.2f}%'
+                }).background_gradient(
+                    cmap='Blues', 
+                    subset=['Error %']
+                ).set_caption("Forecast Performance Metrics")
+            )
+        except Exception as e:
+            print("Could not display styled table:", str(e))
+            display(display_table)
+
+        print("\nMODEL PERFORMANCE ANALYSIS:")
+        print(f"1. Overall MAE: {metrics.get('MAE', 'N/A'):.4f}")
+        print(f"2. Best SARIMAX Order: {best_order}")
+
+        if selected_features:
+            print("3. Most Important Features:")
+            for i, feat in enumerate(selected_features[:5], 1):
+                print(f"   {i}. {feat}")
+        else:
+            print("3. No features selected (univariate model)")
+
+        print("\n4. COVID Period Performance (2020-2021):")
+        try:
+            covid_period = test_results[
+                (test_results['Year'] >= '2020-01-01') & 
+                (test_results['Year'] <= '2021-12-31')
+            ]
+
+            if not covid_period.empty:
+                covid_mae = mean_absolute_error(covid_period[target], covid_period['Forecast'])
+                covid_mape = np.nanmean(covid_period['Percentage_Error'])
+                print(f"   - MAE during COVID: {covid_mae:.4f}")
+                print(f"   - MAPE during COVID: {covid_mape:.2f}%")
+
+                overall_mae = metrics.get('MAE', np.nan)
+                if not np.isnan(overall_mae):
+                    diff = (covid_mae - overall_mae) / overall_mae * 100
+                    print(f"   - Performance change: {diff:+.2f}% vs overall period")
+            else:
+                print("   - No test data available for COVID period")
+        except Exception as e:
+            print(f"   - Could not calculate COVID metrics: {str(e)}")
+
+        return display_table
+
+    def get_covid_metrics(self, results_df: pd.DataFrame, config: ModelConfig) -> dict:
         """Calculate performance metrics specifically for COVID period"""
         from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
-        if not pd.api.types.is_datetime64_any_dtype(results_df[config.time_column]):
-            results_df[config.time_column] = pd.to_datetime(results_df[config.time_column])
+        # Create a copy to avoid modifying the original DataFrame
+        df = results_df.copy()
     
-        covid_period = results_df[
-            (results_df[config.time_column] >= '2020-01-01') & 
-            (results_df[config.time_column] <= '2021-12-31') &
-            (results_df['Type'] == 'Test')
-        ]
+        # Check if time column exists either as a column or as index
+        time_col = config.time_column
+        if time_col not in df.columns:
+            if df.index.name == time_col:
+                df = df.reset_index()
+            else:
+                raise KeyError(f"Time column '{time_col}' not found in DataFrame columns or index")
     
-        if len(covid_period) == 0:
+        # Convert time column to datetime if not already
+        if not pd.api.types.is_datetime64_any_dtype(df[time_col]):
+            try:
+                df[time_col] = pd.to_datetime(df[time_col])
+            except Exception as e:
+                raise ValueError(f"Could not convert time column '{time_col}' to datetime: {str(e)}")
+
+        # Check for required columns
+        required_cols = ['Actual', 'Forecast', 'Type']
+        missing_cols = [col for col in required_cols if col not in df.columns]
+        if missing_cols:
+            raise KeyError(f"Missing required columns: {missing_cols}")
+
+        # Define COVID period
+        covid_start = pd.to_datetime('2020-01-01')
+        covid_end = pd.to_datetime('2021-12-31')
+
+        # Filter for COVID period and test set
+        covid_period = df[
+            (df[time_col] >= covid_start) & 
+            (df[time_col] <= covid_end) & 
+            (df['Type'] == 'Test')
+        ].copy()
+
+        if covid_period.empty:
             return {}
+
+        # Calculate metrics
+        actual = covid_period['Actual']
+        forecast = covid_period['Forecast']
     
         return {
-            'COVID_MAE': mean_absolute_error(
-                covid_period['Actual'], 
-                covid_period['Forecast']
-            ),
-            'COVID_MAPE': mean_absolute_percentage_error(
-                covid_period['Actual'], 
-                covid_period['Forecast']
-            ) * 100,
-            'COVID_RMSE': np.sqrt(
-                np.mean((covid_period['Actual'] - covid_period['Forecast'])**2)
-            )
+            'COVID_MAE': mean_absolute_error(actual, forecast),
+            'COVID_MAPE': mean_absolute_percentage_error(actual, forecast) * 100,
+            'COVID_RMSE': np.sqrt(np.mean((actual - forecast) ** 2)),
+            'COVID_Period_Start': covid_start.strftime('%Y-%m-%d'),
+            'COVID_Period_End': covid_end.strftime('%Y-%m-%d'),
+            'Data_Points': len(covid_period)
         }
 

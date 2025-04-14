@@ -124,8 +124,8 @@ class PreparationTools:
         Returns:
             Tuple of (train_data, test_data)
         """
-        train = model_data.loc[:config.year_test_size]
-        valid = model_data.loc[config.year_test_size:]
+        train = model_data.loc[:'2017']
+        valid = model_data.loc['2018':]
     
         return train, valid
 

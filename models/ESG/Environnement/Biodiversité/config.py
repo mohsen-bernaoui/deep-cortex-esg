@@ -11,7 +11,7 @@ class BiodiversityConfig(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="biodiversity",
-            target_column="PM2.5 air pollution, mean annual exposure (micrograms per cubic meter)",
+            target_column="Biodiversity_Impact_Index",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             lags=[1, 2, 3],
