@@ -264,42 +264,47 @@ class EvaluationTools:
                 print("   - No test data available for COVID period")
         except Exception as e:
             print(f"   - Could not calculate COVID metrics: {str(e)}")
+    
+
 
         return display_table
 
-    def get_covid_metrics(self, results_df: pd.DataFrame, config: ModelConfig) -> dict:
-        """Calculate performance metrics specifically for COVID period"""
+    def get_covid_metrics(
+        self,
+        results_df: pd.DataFrame,
+        config: ModelConfig,
+        target: str = 'Actual',
+        show_plot: bool = True
+    ) -> dict:
+        """Calculate performance metrics and plot results for the COVID period"""
+        import numpy as np
+        import pandas as pd
+        import matplotlib.pyplot as plt
         from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
 
-        # Create a copy to avoid modifying the original DataFrame
         df = results_df.copy()
-    
-        # Check if time column exists either as a column or as index
         time_col = config.time_column
+
         if time_col not in df.columns:
             if df.index.name == time_col:
                 df = df.reset_index()
             else:
                 raise KeyError(f"Time column '{time_col}' not found in DataFrame columns or index")
-    
-        # Convert time column to datetime if not already
+
         if not pd.api.types.is_datetime64_any_dtype(df[time_col]):
             try:
                 df[time_col] = pd.to_datetime(df[time_col])
             except Exception as e:
                 raise ValueError(f"Could not convert time column '{time_col}' to datetime: {str(e)}")
 
-        # Check for required columns
-        required_cols = ['Actual', 'Forecast', 'Type']
+        required_cols = [target, 'Forecast', 'Type']
         missing_cols = [col for col in required_cols if col not in df.columns]
         if missing_cols:
             raise KeyError(f"Missing required columns: {missing_cols}")
 
-        # Define COVID period
         covid_start = pd.to_datetime('2020-01-01')
         covid_end = pd.to_datetime('2021-12-31')
 
-        # Filter for COVID period and test set
         covid_period = df[
             (df[time_col] >= covid_start) & 
             (df[time_col] <= covid_end) & 
@@ -309,14 +314,45 @@ class EvaluationTools:
         if covid_period.empty:
             return {}
 
-        # Calculate metrics
-        actual = covid_period['Actual']
+        actual = covid_period[target]
         forecast = covid_period['Forecast']
-    
+
+        # Compute metrics
+        mae = mean_absolute_error(actual, forecast)
+        mape = mean_absolute_percentage_error(actual, forecast) * 100
+        rmse = np.sqrt(np.mean((actual - forecast) ** 2))
+
+        # Plot
+        if show_plot:
+            fig, ax = plt.subplots(figsize=(10, 5))
+            ax.plot(covid_period[time_col], forecast, label='Forecast', marker='o', color='royalblue')
+            ax.plot(covid_period[time_col], actual, label='Actual', marker='x', color='darkorange')
+            ax.fill_between(
+                covid_period[time_col],
+                actual,
+                forecast,
+                color='gray',
+                alpha=0.2,
+                label='Error'
+            )
+            ax.set_title('COVID Period Forecast vs Actual')
+            ax.set_xlabel('Date')
+            ax.set_ylabel('Value')
+            ax.legend()
+            ax.grid(True)
+            plt.figtext(0.15, 0.85,
+                f"MAE: {mae:.2f} | MAPE: {mape:.2f}% | RMSE: {rmse:.2f}",
+                fontsize=9,
+                ha="left", 
+                bbox=dict(facecolor='white', alpha=0.7, edgecolor='gray')
+            )
+            plt.tight_layout()
+            plt.show()
+
         return {
-            'COVID_MAE': mean_absolute_error(actual, forecast),
-            'COVID_MAPE': mean_absolute_percentage_error(actual, forecast) * 100,
-            'COVID_RMSE': np.sqrt(np.mean((actual - forecast) ** 2)),
+            'COVID_MAE': mae,
+            'COVID_MAPE': mape,
+            'COVID_RMSE': rmse,
             'COVID_Period_Start': covid_start.strftime('%Y-%m-%d'),
             'COVID_Period_End': covid_end.strftime('%Y-%m-%d'),
             'Data_Points': len(covid_period)
