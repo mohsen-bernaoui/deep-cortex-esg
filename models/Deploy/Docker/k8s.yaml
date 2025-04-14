@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: biodiversity-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: biodiversity
+  template:
+    metadata:
+      labels:
+        app: biodiversity
+    spec:
+      containers:
+      - name: biodiversity
+        image: your-dockerhub-username/biodiversity-api:latest
+        ports:
+        - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: biodiversity-service
+spec:
+  selector:
+    app: biodiversity
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: LoadBalancer
