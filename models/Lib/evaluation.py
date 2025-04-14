@@ -11,6 +11,7 @@ class EvaluationTools:
     """Tools for evaluation"""
 
     def analyze_residuals(
+        self,
         valid: pd.DataFrame,
         forecast: pd.Series,
         config: ModelConfig
@@ -34,89 +35,116 @@ class EvaluationTools:
         plt.show()
 
     def create_results_dataframe(
-        train: pd.DataFrame,
+        self,
+        trained: pd.DataFrame,
         valid: pd.DataFrame,
-        forecast: pd.Series,
-        conf_int: pd.DataFrame,
+        forecasted: pd.Series,
+        conf_ints: pd.DataFrame,
         config: ModelConfig
     ) -> pd.DataFrame:
-        """Create comprehensive results dataframe"""
-        results_df = pd.DataFrame({
-            config.time_column: pd.concat([train.index, valid.index]),
-            'Actual': pd.concat([train[config.target_column], valid[config.target_column]]),
-            'Type': ['Train']*len(train) + ['Test']*len(valid)
-        })
-
-        results_df['Forecast'] = np.nan
-        results_df.loc[valid.index, 'Forecast'] = forecast
-
-        results_df['Lower CI'] = np.nan
-        results_df['Upper CI'] = np.nan
-        results_df.loc[valid.index, ['Lower CI', 'Upper CI']] = conf_int.values
+        """
+        Create comprehensive results dataframe combining training, validation and forecast results
     
-        return results_df
+        Parameters:
+            trained: Training data DataFrame
+            valid: Validation data DataFrame
+            forecasted: Forecasted values as Series
+            conf_ints: Confidence intervals DataFrame
+            config: Model configuration
+        
+        Returns:
+            Combined results DataFrame with actuals, forecasts and confidence intervals
+        """
+        # Convert indices to datetime if they aren't already
+        trained.index = pd.to_datetime(trained.index)
+        valid.index = pd.to_datetime(valid.index)
+    
+        # Create the combined results DataFrame
+        results_df = pd.DataFrame({
+            config.time_column: pd.concat([
+                pd.Series(trained.index), 
+                pd.Series(valid.index)
+            ]).values,
+            'Actual': pd.concat([
+                trained[config.target_column], 
+                valid[config.target_column]
+            ]).values,
+            'Type': ['Train']*len(trained) + ['Test']*len(valid)
+        })
+    
+        # Set the time column as index
+        results_df.set_index(config.time_column, inplace=True)
+    
+        # Add forecast and confidence intervals
+        results_df['Forecast'] = np.nan
+        results_df.loc[valid.index, 'Forecast'] = forecasted.values
+    
+        results_df['Lower_CI'] = np.nan
+        results_df['Upper_CI'] = np.nan
+        results_df.loc[valid.index, ['Lower_CI', 'Upper_CI']] = conf_ints.values
+    
+        return results_df.sort_index()
 
-    def plot_results(results_df: pd.DataFrame, metrics: dict, config: ModelConfig):
+    def plot_results(self, results_df: pd.DataFrame, metrics: dict, config: ModelConfig):
         """Visualize model results with COVID period highlighting"""
         plt.figure(figsize=(14, 7))
 
-        # Convert time column to datetime if needed
+        # Ensure time column exists and is datetime
+        if config.time_column not in results_df.columns:
+            if results_df.index.name == config.time_column:
+                results_df = results_df.reset_index()
+            else:
+                raise KeyError(f"Time column '{config.time_column}' not found in DataFrame")
+    
         if not pd.api.types.is_datetime64_any_dtype(results_df[config.time_column]):
             results_df[config.time_column] = pd.to_datetime(results_df[config.time_column])
 
+        # Set time column as index for plotting
+        plot_df = results_df.set_index(config.time_column)
+
         # Plot training data
         plt.plot(
-            results_df[results_df['Type'] == 'Train'][config.time_column],
-            results_df[results_df['Type'] == 'Train']['Actual'],
+            plot_df[plot_df['Type'] == 'Train'].index,
+            plot_df[plot_df['Type'] == 'Train']['Actual'],
             'b-', linewidth=2, label='Training Data'
         )
 
         # Plot actual test values
         plt.plot(
-            results_df[results_df['Type'] == 'Test'][config.time_column],
-            results_df[results_df['Type'] == 'Test']['Actual'],
+            plot_df[plot_df['Type'] == 'Test'].index,
+            plot_df[plot_df['Type'] == 'Test']['Actual'],
             'go-', markersize=6, label='Actual Values'
         )
 
         # Plot forecasts
         plt.plot(
-            results_df[results_df['Type'] == 'Test'][config.time_column],
-            results_df[results_df['Type'] == 'Test']['Forecast'],
+            plot_df[plot_df['Type'] == 'Test'].index,
+            plot_df[plot_df['Type'] == 'Test']['Forecast'],
             'r--', linewidth=2, label='Forecast'
         )
 
         # Plot confidence interval
         plt.fill_between(
-            results_df[results_df['Type'] == 'Test'][config.time_column],
-            results_df[results_df['Type'] == 'Test']['Lower CI'],
-            results_df[results_df['Type'] == 'Test']['Upper CI'],
+            plot_df[plot_df['Type'] == 'Test'].index,
+            plot_df[plot_df['Type'] == 'Test']['Lower_CI'],
+            plot_df[plot_df['Type'] == 'Test']['Upper_CI'],
             color='gray', alpha=0.2, label='95% Confidence Interval'
         )
 
-        # Highlight COVID period (2020-2021)
+        # Highlight COVID period (2020-2021) if applicable
         covid_start = pd.to_datetime('2020-01-01')
         covid_end = pd.to_datetime('2021-12-31')
+        data_start = plot_df.index.min()
+        data_end = plot_df.index.max()
     
-        # Only highlight if COVID period is within our data range
-        data_start = results_df[config.time_column].min()
-        data_end = results_df[config.time_column].max()
-    
-        if (covid_start >= data_start) and (covid_end <= data_end):
-            plt.axvspan(
-                covid_start, 
-                covid_end, 
-                color='yellow', 
-                alpha=0.1, 
-                label='COVID Period'
-            )
-        elif (covid_start <= data_end) and (covid_end >= data_start):
-            # Partial overlap case
+        if (covid_start <= data_end) and (covid_end >= data_start):
             plt.axvspan(
                 max(covid_start, data_start),
                 min(covid_end, data_end),
                 color='yellow',
                 alpha=0.1,
-                label='COVID Period (Partial)'
+                label='COVID Period' if (covid_start >= data_start and covid_end <= data_end) 
+                     else 'COVID Period (Partial)'
             )
 
         # Add metrics to plot
@@ -140,8 +168,10 @@ class EvaluationTools:
         plt.tight_layout()
         plt.show()
 
-    def get_covid_metrics(results_df: pd.DataFrame, config: ModelConfig) -> dict:
+    def get_covid_metrics(self,results_df: pd.DataFrame, config: ModelConfig) -> dict:
         """Calculate performance metrics specifically for COVID period"""
+        from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
+
         if not pd.api.types.is_datetime64_any_dtype(results_df[config.time_column]):
             results_df[config.time_column] = pd.to_datetime(results_df[config.time_column])
     
