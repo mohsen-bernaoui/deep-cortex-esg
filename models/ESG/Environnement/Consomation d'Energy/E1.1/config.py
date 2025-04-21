@@ -11,9 +11,16 @@ class EnergyConsumationE11(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="energy_consumptionE11",
+            raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",
             target_column="Total_Energy_Consumption_Composite",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
-            lags=[1, 2, 3],
-            window_sizes=[3, 6]
+            lags=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+            dart_lags=12,
+            dart_input_chunk_length=6,
+            dart_output_chunk_length=1,
+            dart_n_epochs=30,
+            dart_regression_train_n_points=20,
+            window_sizes=[3, 6],
+            path="Environnement/Consomation_d_Energy/E1.1",
         )

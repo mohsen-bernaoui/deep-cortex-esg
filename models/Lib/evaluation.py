@@ -1,5 +1,5 @@
 """
-Auto-generated from Util\5_model_evaluation.ipynb
+Auto-generated from Util\6_model_evaluation.ipynb
 DO NOT EDIT MANUALLY
 """
 from Config.base_config import ModelConfig
@@ -357,4 +357,80 @@ class EvaluationTools:
             'COVID_Period_End': covid_end.strftime('%Y-%m-%d'),
             'Data_Points': len(covid_period)
         }
+
+    def evaluate_models(self, models, train_data, test_data, target_col, time_col):
+        """Evaluate models with comprehensive error handling"""
+        from darts import TimeSeries
+        from darts.metrics import mape, mae
+        import numpy as np
+    
+        results = {}
+        train_series = TimeSeries.from_dataframe(train_data, time_col, [target_col])
+        test_series = TimeSeries.from_dataframe(test_data, time_col, [target_col])
+    
+        for name, model in models.items():
+            try:
+                # Handle very short series
+                if len(test_series) < 2:
+                    forecast = model.predict(n=1)
+                    test_values = test_series.values()[-1]
+                    pred_values = forecast.values()[-1]
+                    error = np.abs(test_values - pred_values)[0]
+                    results[name] = {'mae': error, 'mape': error/test_values*100}
+                    continue
+                
+                # Standard evaluation
+                forecast = model.predict(len(test_series))
+                results[name] = {
+                    'mae': mae(test_series, forecast),
+                    'mape': mape(test_series, forecast)
+                }
+            
+            except Exception as e:
+                print(f"Error evaluating {name}: {str(e)}")
+                results[name] = {'mae': np.nan, 'mape': np.nan}
+    
+        return results
+
+    def generate_forecast(self, model, data, periods, target_col, time_col):
+            """Generate future forecasts"""
+            return model.predict(periods)
+
+    def plot_forecast(self, history, forecast, target_col, time_col, title):
+            """Visualize forecast against historical data"""
+            plt.figure(figsize=(12, 6))
+            plt.plot(history[time_col], history[target_col], label='Historical')
+            plt.plot(forecast[time_col], forecast[target_col], label='Forecast')
+            plt.title(title)
+            plt.legend()
+            plt.show()
+
+    def analyze_model(self, model, train_data, test_data, target_col, time_col):
+            """Generate detailed analysis for a single model"""
+            # Feature importance, residuals, etc.
+
+            feature_importance = model.feature_importances_
+
+            residuals = test_data[target_col] - model.predict(test_data)
+
+            residuals_df = pd.DataFrame({
+                'Date': test_data[time_col],
+                'Residuals': residuals
+            })
+            residuals_df.set_index('Date', inplace=True)
+            residuals_df.plot(title='Residuals Analysis')
+            plt.axhline(0, color='red', linestyle='--')
+            plt.show()
+        
+            print("Feature Importance:")
+            for feature, importance in zip(train_data.columns, feature_importance):
+                print(f"{feature}: {importance:.4f}")
+            print("\nResiduals Analysis:")
+            print(f"Mean Residual: {residuals.mean():.4f}")
+            print(f"Residual Std: {residuals.std():.4f}")
+            print(f"Max Residual: {residuals.max():.4f}")
+            print(f"Min Residual: {residuals.min():.4f}")
+            print(f"Mean Absolute Error: {mean_absolute_error(test_data[target_col], model.predict(test_data)):.4f}")
+            print(f"Mean Absolute Percentage Error: {mean_absolute_percentage_error(test_data[target_col], model.predict(test_data)):.4f}%")
+            print(f"Root Mean Squared Error: {np.sqrt(np.mean(residuals**2)):.4f}")
 

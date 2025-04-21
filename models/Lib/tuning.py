@@ -1,5 +1,5 @@
 """
-Auto-generated from Util\6_model_tuning.ipynb
+Auto-generated from Util\7_model_tuning.ipynb
 DO NOT EDIT MANUALLY
 """
 from Config.base_config import ModelConfig
@@ -157,4 +157,58 @@ class TuningTools:
                            dimensions=['p', 'd', 'q', 'P', 'D', 'Q', 'S'])
             plt.tight_layout()
             plt.show()
+
+    def optimize_models(self, models, train_data, target_col, time_col, param_spaces, n_trials=10):
+       # Reduced trials
+        """Optimize models with data-length-aware parameter spaces"""
+        from darts import TimeSeries
+        import optuna
+        from optuna.samplers import TPESampler
+    
+        tuned_models = {}
+        series = TimeSeries.from_dataframe(train_data, time_col=time_col, value_cols=target_col)
+        series_length = len(series)
+    
+        for name, model in models.items():
+            try:
+                if name not in param_spaces or series_length < 10:
+                    continue
+                
+                # Adjust parameter spaces based on data length
+                adjusted_params = {}
+                for param, values in param_spaces[name].items():
+                    if param == 'input_chunk_length':
+                        adjusted_params[param] = [min(v, series_length//2) for v in values if v <= series_length//2]
+                    elif param == 'n_epochs':
+                        adjusted_params[param] = [min(v, 50) for v in values]  # Cap at 50 epochs
+                    else:
+                        adjusted_params[param] = values
+            
+                if not adjusted_params:
+                    continue
+                
+                study = optuna.create_study(direction='minimize', sampler=TPESampler(seed=42))
+            
+                def objective(trial):
+                    params = {}
+                    for param, values in adjusted_params.items():
+                        params[param] = trial.suggest_categorical(param, values)
+                
+                    try:
+                        temp_model = type(model)(**params)
+                        temp_model.fit(series)
+                        pred = temp_model.predict(n=1)
+                        return np.mean((pred.values() - series[-1:].values())**2)
+                    except:
+                        return float('inf')
+            
+                study.optimize(objective, n_trials=min(n_trials, 5))  # Max 5 trials
+                best_model = type(model)(**study.best_params)
+                best_model.fit(series)
+                tuned_models[name] = best_model
+            
+            except Exception as e:
+                print(f"Error optimizing {name}: {str(e)}")
+    
+        return tuned_models
 

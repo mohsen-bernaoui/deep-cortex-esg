@@ -1,5 +1,5 @@
 """
-Auto-generated from Util\4_model_training.ipynb
+Auto-generated from Util\5_model_training.ipynb
 DO NOT EDIT MANUALLY
 """
 from Config.base_config import ModelConfig
@@ -232,4 +232,212 @@ class TrainingTools:
         }
     
         return results, forecast, conf_int, metrics
+
+    def get_model_config(self, config: ModelConfig) -> dict:
+        """Return model classes and parameter spaces for tuning."""
+        import typing_extensions
+        from darts.models import (
+            NBEATSModel, TCNModel, RNNModel, TransformerModel, TFTModel,
+            AutoARIMA, Prophet, RandomForest, LightGBMModel,
+            ExponentialSmoothing, Theta, ARIMA, LinearRegressionModel,
+            RegressionEnsembleModel
+        )
+
+        model_classes = {
+            "NBEATS": NBEATSModel,
+            "TCN": TCNModel,
+            "LSTM": RNNModel,
+            "Transformer": TransformerModel,
+            "TFT": TFTModel,
+            "AutoARIMA": AutoARIMA,
+            "Prophet": Prophet,
+            "BlockRNN": RNNModel,
+            "RandomForest": RandomForest,
+            "LightGBM": LightGBMModel
+        }
+
+        param_spaces = {
+            "NBEATS": {
+                "input_chunk_length": [12, 24, 36],
+                "output_chunk_length": [3, 6, 12],
+                "n_epochs": [50, 100],
+                "batch_size": [32, 64],
+                "random_state": [42]
+            },
+            "TCN": {
+                "input_chunk_length": [12, 24, 36],
+                "output_chunk_length": [3, 6, 12],
+                "kernel_size": [3, 5],
+                "num_filters": [3, 5],
+                "n_epochs": [50, 100],
+                "random_state": [42]
+            },
+            "LSTM": {
+                "input_chunk_length": [12, 24, 36],
+                "output_chunk_length": [3, 6, 12],
+                "n_rnn_layers": [1, 2],
+                "hidden_dim": [20, 50],
+                "n_epochs": [50, 100],
+                "dropout": [0.1, 0.2],
+                "random_state": [42],
+                "model": ["LSTM"]
+            },
+            "Transformer": {
+                "input_chunk_length": [12, 24, 36],
+                "output_chunk_length": [3, 6, 12],
+                "d_model": [16, 32],
+                "nhead": [2, 4],
+                "n_epochs": [50, 100],
+                "random_state": [42]
+            },
+            "TFT": {
+                "input_chunk_length": [12, 24, 36],
+                "output_chunk_length": [3, 6, 12],
+                "hidden_size": [16, 32],
+                "lstm_layers": [1, 2],
+                "n_epochs": [50, 100],
+                "random_state": [42]
+            },
+            "BlockRNN": {
+                "input_chunk_length": [12, 24, 36],
+                "output_chunk_length": [3, 6, 12],
+                "n_rnn_layers": [1, 2],
+                "hidden_dim": [20, 50],
+                "n_epochs": [50, 100],
+                "random_state": [42],
+                "model": ["LSTM"]
+            }
+        }
+
+        preconfigured_models = [
+            ("NBEATS_24_12", NBEATSModel(
+                input_chunk_length=config.dart_input_chunk_length,
+                output_chunk_length=config.dart_output_chunk_length,
+                n_epochs=config.dart_n_epochs
+            )),
+            ("Transformer_24_12", TransformerModel(
+                input_chunk_length=config.dart_input_chunk_length,
+                output_chunk_length=config.dart_output_chunk_length,
+                n_epochs=config.dart_n_epochs
+            )),
+            ("TFT_24_12", TFTModel(
+                input_chunk_length=config.dart_input_chunk_length,
+                output_chunk_length=config.dart_output_chunk_length,
+                n_epochs=config.dart_n_epochs
+            )),
+            ("BlockRNN_LSTM", RNNModel(
+                model='LSTM',
+                input_chunk_length=config.dart_input_chunk_length,
+                output_chunk_length=config.dart_output_chunk_length,
+                n_epochs=config.dart_n_epochs
+            ))
+        ]
+
+        classic_models = [
+            ("ExponentialSmoothing", ExponentialSmoothing()),
+            ("Theta", Theta()),
+            ("ARIMA", ARIMA()),
+            ("AutoARIMA", AutoARIMA()),
+            ("Prophet", Prophet()),
+            ("LinearRegression", LinearRegressionModel(lags=config.dart_lags)),
+            ("RandomForest", RandomForest(lags=config.dart_lags)),
+            ("LightGBM", LightGBMModel(lags=config.dart_lags)),
+            ("RegressionEnsemble", RegressionEnsembleModel(
+                forecasting_models=[
+                    ExponentialSmoothing(),
+                    Theta(),
+                    LinearRegressionModel(lags=config.dart_lags)
+                ],
+                regression_train_n_points=config.dart_regression_train_n_points,
+            ))
+        ]
+
+        return {
+            'model_classes': model_classes,
+            'param_spaces': param_spaces,
+            'preconfigured_models': preconfigured_models,
+            'classic_models': classic_models
+        }
+
+    def initialize_models(self, model_config, cfg: ModelConfig):
+        """Initialize models with robust error handling and data checks"""
+        from darts.models import RNNModel, TFTModel
+        from darts.utils.utils import ModelMode
+    
+        all_models = {}
+    
+        # Add preconfigured models with validation
+        for name, model in model_config['preconfigured_models']:
+            try:
+                if 'TFT' in name:
+                    model = TFTModel(
+                        input_chunk_length=min(12, cfg.dart_input_chunk_length),  # Reduced for short series
+                        output_chunk_length=1,  # TFT works best with 1
+                        n_epochs=min(50, cfg.dart_n_epochs),  # Reduced epochs
+                        add_relative_index=True,
+                        random_state=42
+                    )
+                all_models[name] = model
+            except Exception as e:
+                print(f"Error initializing {name}: {str(e)}")
+                continue
+    
+        # Add classic models with reduced requirements
+        for name, model in model_config['classic_models']:
+            try:
+                if 'ARIMA' in name:
+                    model = AutoARIMA(start_p=1, start_q=1, max_p=3, max_q=3, seasonal=False)
+                all_models[name] = model
+            except Exception as e:
+                print(f"Error initializing {name}: {str(e)}")
+                continue
+    
+        return all_models
+
+    def train_models(self, models, train_data, target_col, time_col):
+        """Train models with adaptive parameters based on data length"""
+        from darts import TimeSeries
+        import numpy as np
+    
+        trained = {}
+        series_length = len(train_data)
+    
+        try:
+            series = TimeSeries.from_dataframe(
+                train_data, 
+                time_col=time_col, 
+                value_cols=target_col
+            )
+        except Exception as e:
+            print(f"Data conversion error: {str(e)}")
+            return trained
+    
+        for name, model in models.items():
+            try:
+                # Adaptive model parameters based on data length
+                if hasattr(model, 'input_chunk_length'):
+                    model.input_chunk_length = min(
+                        model.input_chunk_length, 
+                        max(3, series_length // 3)  # At least 3, max 1/3 of series
+                    )
+            
+                # Special handling for short series
+                if series_length < 30:
+                    if 'ExponentialSmoothing' in name:
+                        model = ExponentialSmoothing(seasonal_periods=None)
+                    elif 'ARIMA' in name:
+                        model = AutoARIMA(start_p=0, start_q=0, max_p=1, max_q=1, seasonal=False)
+                    elif 'Prophet' in name:
+                        model.daily_seasonality = False
+                        model.weekly_seasonality = False
+                        model.yearly_seasonality = False
+            
+                model.fit(series)
+                trained[name] = model
+                print(f"Successfully trained {name}")
+            
+            except Exception as e:
+                print(f"Error training {name}: {str(e)}")
+    
+        return trained
 

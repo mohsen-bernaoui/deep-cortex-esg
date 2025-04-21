@@ -10,31 +10,37 @@ import numpy as np
 class PreparationTools:
     """Tools for preparation"""
 
-    def calculate_feature_stability(self,df: pd.DataFrame, target: str) -> pd.Series:
+    def calculate_feature_stability(self, df: pd.DataFrame, target: str) -> pd.Series:
         """
-        Calculate feature stability over time using rolling correlations
-    
+        Calculate feature stability over time using rolling correlations.
+
         Parameters:
             df: Input DataFrame
             target: Target column name for correlation calculation
-            window: Rolling window size (default 5)
-        
+
         Returns:
             Series of standard deviations of rolling correlations
         """
         corr_history = []
-        window=5
-        years = pd.to_numeric(df['Year']).unique()
+        window = 5
+
+        # Extract years as integers
+        df = df.copy()
+        df['Year_int'] = df['Year'].dt.year
+        years = df['Year_int'].sort_values().unique()
 
         for year in years[window:]:
-            window_data = df[df['Year'].between(year - window, year)]
+            window_data = df[df['Year_int'].between(year - window, year)]
             corr = window_data.select_dtypes(include=[np.number]).corr()[target].drop(target, errors='ignore')
             corr_history.append(corr)
 
-        return pd.concat(corr_history, axis=1).std(axis=1)
+        if corr_history:
+            return pd.concat(corr_history, axis=1).std(axis=1)
+        else:
+            return pd.Series(dtype=float)
 
     def prepare_model_data(self, df: pd.DataFrame, target: str, correlations: pd.Series, 
-                          window: int = 5, num_features: int = 15) -> tuple[pd.DataFrame,list[str]]:
+                          window: int = 5, num_features: int = 15) -> tuple[pd.DataFrame, list[str]]:
         """
         Prepare data for modeling by selecting stable, relevant features
     
@@ -46,42 +52,42 @@ class PreparationTools:
             num_features: Number of top features to select (default 15)
         
         Returns:
-            List of selected feature names
+            Tuple of model-ready DataFrame and list of selected feature names
         """
-        # Calculate feature stability
+        df = df.copy()
+        df['Year_int'] = df['Year'].dt.year  # Extract year from datetime
+
         corr_history = []
-        years = pd.to_numeric(df['Year']).unique()
+        years = df['Year_int'].sort_values().unique()
 
         for year in years[window:]:
-            window_data = df[df['Year'].between(year - window, year)]
+            window_data = df[df['Year_int'].between(year - window, year)]
             corr = window_data.select_dtypes(include=[np.number]).corr()[target].drop(target, errors='ignore')
             corr_history.append(corr)
 
-        # Calculate standard deviation of rolling correlations
-        corr_std = pd.concat(corr_history, axis=1).std(axis=1)
+        if corr_history:
+            corr_std = pd.concat(corr_history, axis=1).std(axis=1)
+        else:
+            corr_std = pd.Series(dtype=float)
 
-        # Select features based on correlation stability and strength
         selected_features = [
             f for f in correlations.index
-            if f != target and                   # Exclude target column
-               f in df.columns and               # Ensure feature exists in DataFrame
-               corr_std.get(f, 1) < 0.5 and      # Check stability (std < 0.5)
-               not np.isclose(abs(correlations[f]), 1.0, atol=1e-8)  # Exclude perfect correlations
-        ][:num_features]  # Select top N features
+            if f != target and
+               f in df.columns and
+               corr_std.get(f, 1) < 0.5 and
+               not np.isclose(abs(correlations[f]), 1.0, atol=1e-8)
+        ][:num_features]
 
         if 'Year' in selected_features:
             selected_features.remove('Year')
 
-        # Include target and selected features (excluding Year)
         columns_needed = [target] + selected_features
-        columns_needed = list(dict.fromkeys(columns_needed))  # ensure no duplicates
+        columns_needed = list(dict.fromkeys(columns_needed))
 
         model_data = df[columns_needed].copy()
+        model_data.index = pd.to_datetime(df['Year'])  # Preserve original datetime
 
-        # Convert and set datetime index
-        model_data.index = pd.to_datetime(df['Year'], format='%Y')
-
-        return model_data.dropna(),selected_features
+        return model_data.dropna(), selected_features
 
     def add_lag_target_variable(self, df: pd.DataFrame,config: ModelConfig, target: str, selected_features: list) -> pd.DataFrame:
         """
@@ -128,4 +134,58 @@ class PreparationTools:
         valid = model_data.loc['2018':]
     
         return train, valid
+
+    def prepare_model_data(self, df: pd.DataFrame, target: str, correlations: pd.Series, 
+                          num_features: int = 15) -> tuple[pd.DataFrame, list[str]]:
+        """
+        Prepare data for modeling by selecting relevant features.
+    
+        Parameters:
+            df: Input DataFrame containing the data
+            target: Name of the target variable column
+            correlations: Pre-calculated feature correlations with target
+            num_features: Number of top features to select (default 15)
+        
+        Returns:
+            Tuple of model-ready DataFrame and list of selected feature names
+        """
+        df = df.copy()
+        df_year = df["Year"]  # save year
+        df.drop(columns=["Year"], inplace=True, errors="ignore")
+
+        # select top features
+        selected_features = [
+            f for f in correlations.index
+            if f != target and
+               f in df.columns and
+               not np.isclose(abs(correlations[f]), 1.0, atol=1e-8)
+        ][:num_features]
+
+        # assemble final DataFrame with Year at the front
+        columns_needed = [target] + selected_features
+        model_data = df[columns_needed].copy()
+        model_data.insert(0, "Year", df_year)  
+
+        return model_data, selected_features
+
+    def time_series_split(self, df, time_col, test_size=0.2, year_split=None):
+            """Split data into train/test sets"""
+            if year_split:
+                train = df[df[time_col].dt.year < int(year_split)]
+                test = df[df[time_col].dt.year >= int(year_split)]
+            else:
+                split_idx = int(len(df) * (1 - test_size))
+                train, test = df.iloc[:split_idx], df.iloc[split_idx:]
+            return train, test
+
+    def scale_data(self, series):
+            """Scale time series data"""
+            scaler = Scaler()
+            return scaler.fit_transform(series), scaler
+
+    def prepare_darts_data(self, df, target_col, time_col):
+            """Convert pandas DataFrame to Darts TimeSeries"""
+            series = TimeSeries.from_dataframe(df, time_col=time_col, value_cols=target_col)
+            covariates = TimeSeries.from_dataframe(df.drop(target_col, axis=1), time_col=time_col)
+            return series, covariates
 
