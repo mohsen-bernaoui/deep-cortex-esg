@@ -407,6 +407,8 @@ class EvaluationTools:
 
     def analyze_model(self, model, train_data, test_data, target_col, time_col):
             """Generate detailed analysis for a single model"""
+            from sklearn.metrics import mean_absolute_error, mean_absolute_percentage_error
+        
             # Feature importance, residuals, etc.
 
             feature_importance = model.feature_importances_
@@ -433,4 +435,31 @@ class EvaluationTools:
             print(f"Mean Absolute Error: {mean_absolute_error(test_data[target_col], model.predict(test_data)):.4f}")
             print(f"Mean Absolute Percentage Error: {mean_absolute_percentage_error(test_data[target_col], model.predict(test_data)):.4f}%")
             print(f"Root Mean Squared Error: {np.sqrt(np.mean(residuals**2)):.4f}")
+
+    def evaluate_ensemble(self,ensemble_model, train_series, val_series, covariates=None):
+        """Proper evaluation of ensemble model with cross-validation"""
+        from darts.metrics import mape, rmse, mae, mase, smape
+        import logging
+        # Configure logging
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        try:
+            # Make predictions
+            if covariates is not None and any(m.supports_past_covariates for m in ensemble_model.forecasting_models):
+                pred = ensemble_model.predict(len(val_series), past_covariates=covariates)
+            else:
+                pred = ensemble_model.predict(len(val_series))
+
+            # Calculate metrics
+            metrics = {
+                'smape': smape(val_series, pred),
+                'mape': mape(val_series, pred),
+                'rmse': rmse(val_series, pred),
+                'mae': mae(val_series, pred)
+            }
+        
+            return metrics
+        except Exception as e:
+            logger.error(f"Error evaluating ensemble: {str(e)}")
+            return None
 

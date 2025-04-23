@@ -130,13 +130,13 @@ class PreparationTools:
         Returns:
             Tuple of (train_data, test_data)
         """
-        train = model_data.loc[:'2017']
-        valid = model_data.loc['2018':]
+        train = model_data.loc[:config.year_slip]
+        valid = model_data.loc[config.year_slip:]
     
         return train, valid
 
     def prepare_model_data(self, df: pd.DataFrame, target: str, correlations: pd.Series, 
-                          num_features: int = 15) -> tuple[pd.DataFrame, list[str]]:
+                          config: ModelConfig) -> tuple[pd.DataFrame, list[str]]:
         """
         Prepare data for modeling by selecting relevant features.
     
@@ -159,7 +159,7 @@ class PreparationTools:
             if f != target and
                f in df.columns and
                not np.isclose(abs(correlations[f]), 1.0, atol=1e-8)
-        ][:num_features]
+        ][:config.feature_numbers]
 
         # assemble final DataFrame with Year at the front
         columns_needed = [target] + selected_features
@@ -178,14 +178,147 @@ class PreparationTools:
                 train, test = df.iloc[:split_idx], df.iloc[split_idx:]
             return train, test
 
-    def scale_data(self, series):
-            """Scale time series data"""
+    from darts import TimeSeries
+    from typing import Optional
+    def scale_data(self,train: TimeSeries, val: TimeSeries, 
+                  train_cov: Optional[TimeSeries] = None, 
+                  val_cov: Optional[TimeSeries] = None, 
+                  Series: TimeSeries=None) -> tuple:
+        """Enhanced data scaling with validation"""
+    
+        from darts.dataprocessing.transformers import Scaler
+        import logging
+        # Configure logging
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        try:
+            # Scale target series
             scaler = Scaler()
-            return scaler.fit_transform(series), scaler
+            train_scaled = scaler.fit_transform(train)
+            val_scaled = scaler.transform(val)
+            series_scaled = scaler.transform(Series)
+        
+            # Scale covariates if provided
+            if train_cov is not None:
+                cov_scaler = Scaler()
+                train_cov_scaled = cov_scaler.fit_transform(train_cov)
+                val_cov_scaled = cov_scaler.transform(val_cov)
+            else:
+                train_cov_scaled, val_cov_scaled = None, None
+            
+            return (train_scaled, val_scaled, series_scaled, 
+                    train_cov_scaled, val_cov_scaled, scaler)
+                
+        except Exception as e:
+            logger.error(f"Error scaling data: {str(e)}")
+            raise
 
+    from darts import TimeSeries
     def prepare_darts_data(self, df, target_col, time_col):
             """Convert pandas DataFrame to Darts TimeSeries"""
+            from darts import TimeSeries 
             series = TimeSeries.from_dataframe(df, time_col=time_col, value_cols=target_col)
             covariates = TimeSeries.from_dataframe(df.drop(target_col, axis=1), time_col=time_col)
             return series, covariates
+
+    def prepare_time_series(self,df: pd.DataFrame, target_col: str) -> TimeSeries:
+        """Enhanced time series preparation with outlier handling and gap filling"""
+        from darts import TimeSeries
+        import logging
+        # Configure logging
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        try:
+            # Validate input
+            if target_col not in df.columns:
+                raise ValueError(f"Target column {target_col} not found in DataFrame")
+            
+            # Create copy to avoid modifying original
+            df = df.copy()
+        
+            # Enhanced missing value handling
+            if df[target_col].isnull().sum() > 0:
+                logger.info(f"Filling {df[target_col].isnull().sum()} missing values")
+                # Try multiple imputation methods
+                try:
+                    df[target_col] = df[target_col].interpolate(method='time', limit_direction='both')
+                    df[target_col] = df[target_col].ffill().bfill()
+                except Exception as e:
+                    logger.warning(f"Interpolation failed: {str(e)}")
+                    df[target_col] = df[target_col].ffill().bfill()
+        
+            # Advanced outlier detection using rolling statistics
+            rolling_mean = df[target_col].rolling(window=3, center=True).mean()
+            rolling_std = df[target_col].rolling(window=3, center=True).std()
+            df['z_score'] = (df[target_col] - rolling_mean) / rolling_std
+        
+            # Replace outliers with smoothed values
+            outlier_mask = (df['z_score'].abs() > 2.5) | (df[target_col].isnull())
+            df.loc[outlier_mask, target_col] = rolling_mean[outlier_mask]
+        
+            # Final fill for any remaining NaNs
+            df[target_col] = df[target_col].ffill().bfill()
+        
+            # Convert to TimeSeries with frequency validation
+            ts = TimeSeries.from_dataframe(
+                df.reset_index(),
+                time_col='Year',
+                value_cols=target_col,
+                fill_missing_dates=True,
+                freq='YS'  # Yearly frequency
+            )
+        
+            # Validate the series
+            if len(ts) < 10:
+                logger.warning(f"Short time series detected ({len(ts)} points). Results may be unreliable.")
+            
+            return ts
+        
+        except Exception as e:
+            logger.error(f"Error preparing time series: {str(e)}")
+            raise
+
+    from darts import TimeSeries
+    from typing import List
+    def create_covariates(self,ts: TimeSeries, df: pd.DataFrame, selected_features: List[str]) -> TimeSeries:
+        """Create enhanced covariates including external features"""
+        from darts import TimeSeries
+        from darts.utils.timeseries_generation import datetime_attribute_timeseries
+        import logging
+        # Configure logging
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        try:
+            time_index = ts.time_index
+        
+            # Create time-based covariates
+            year_series = datetime_attribute_timeseries(time_index, attribute='year').astype(np.float32)
+        
+            # Add other numeric features as covariates
+            covariate_list = [year_series]
+        
+            for feature in selected_features:
+                if feature in df.columns and feature != ts.components[0]:
+                    # Handle missing values in covariates
+                    feature_vals = df[feature].interpolate(method='time').ffill().bfill().values
+                    feature_series = TimeSeries.from_times_and_values(
+                        time_index,
+                        feature_vals,
+                        columns=[feature]
+                    ).astype(np.float32)
+                    covariate_list.append(feature_series)
+        
+            # Combine all covariates by stacking one by one
+            if len(covariate_list) > 1:
+                covariates = covariate_list[0]
+                for additional_series in covariate_list[1:]:
+                    covariates = covariates.stack(additional_series)
+            else:
+                covariates = covariate_list[0]
+            
+            return covariates
+        
+        except Exception as e:
+            logger.error(f"Error creating covariates: {str(e)}")
+            raise
 

@@ -235,7 +235,6 @@ class TrainingTools:
 
     def get_model_config(self, config: ModelConfig) -> dict:
         """Return model classes and parameter spaces for tuning."""
-        import typing_extensions
         from darts.models import (
             NBEATSModel, TCNModel, RNNModel, TransformerModel, TFTModel,
             AutoARIMA, Prophet, RandomForest, LightGBMModel,
@@ -361,9 +360,8 @@ class TrainingTools:
 
     def initialize_models(self, model_config, cfg: ModelConfig):
         """Initialize models with robust error handling and data checks"""
-        from darts.models import RNNModel, TFTModel
-        from darts.utils.utils import ModelMode
-    
+        from darts.models import TFTModel
+        from darts.models import AutoARIMA
         all_models = {}
     
         # Add preconfigured models with validation
@@ -397,7 +395,7 @@ class TrainingTools:
     def train_models(self, models, train_data, target_col, time_col):
         """Train models with adaptive parameters based on data length"""
         from darts import TimeSeries
-        import numpy as np
+        from darts.models import ExponentialSmoothing, AutoARIMA
     
         trained = {}
         series_length = len(train_data)
@@ -440,4 +438,60 @@ class TrainingTools:
                 print(f"Error training {name}: {str(e)}")
     
         return trained
+
+    from typing import Optional
+    from darts import TimeSeries
+    def train_test_split(self,series: TimeSeries, covariates: Optional[TimeSeries] = None, 
+                        cfg: ModelConfig=None) -> tuple:
+        """Enhanced train-test split with validation"""
+        import logging
+        # Configure logging
+        logging.basicConfig(level=logging.INFO)
+        logger = logging.getLogger(__name__)
+        try:
+            # Validate split ratio
+            if not 0.5 <= cfg.split_ratio <= 0.95:
+                raise ValueError("Split ratio should be between 0.5 and 0.95")
+            
+            # Split main series
+            train, val = series.split_before(cfg.split_ratio)
+        
+            # Split covariates if provided
+            if covariates is not None:
+                train_cov, val_cov = covariates.split_before(cfg.split_ratio)
+            else:
+                train_cov, val_cov = None, None
+            
+            # Validate splits
+            if len(train) < 5 or len(val) < 2:
+                raise ValueError("Insufficient data points in train or validation sets")
+            
+            return train, val, train_cov, val_cov
+        
+        except Exception as e:
+            logger.error(f"Error in train-test split: {str(e)}")
+            raise
+
+    from darts.metrics import mape
+    import matplotlib.pyplot as plt
+    def plot_model_comparison(self, train: TimeSeries, val: TimeSeries, 
+                                model, initial_pred: TimeSeries, 
+                                optimized_pred: TimeSeries, model_name: str):
+            """Visualizes the initial and optimized model performance"""
+            plt.figure(figsize=(15, 6))
+        
+            # Plot training and validation series
+            train.plot(label='Training')
+            val.plot(label='Validation')
+        
+            # Plot predictions
+            initial_pred.plot(label=f'Initial {model_name} Prediction', linestyle='--')
+            optimized_pred.plot(label=f'Optimized {model_name} Prediction', linestyle='--')
+        
+            plt.title(f'{model_name} Performance Comparison\n'
+                     f'Initial MAPE: {mape(val, initial_pred):.2f}% | '
+                     f'Optimized MAPE: {mape(val, optimized_pred):.2f}%')
+            plt.legend()
+            plt.grid(True)
+            plt.show()
 

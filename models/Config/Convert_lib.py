@@ -58,6 +58,7 @@ notebooks_to_convert = [
     ("5_model_training.ipynb", "training.py"),
     ("6_model_evaluation.ipynb", "evaluation.py"),
     ("7_model_tuning.ipynb", "tuning.py"),
+    ("8_data_forecast.ipynb", "forecast.py"),
 ]
 
 for nb_name, py_name in notebooks_to_convert:

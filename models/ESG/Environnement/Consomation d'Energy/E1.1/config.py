@@ -22,5 +22,9 @@ class EnergyConsumationE11(ModelConfig):
             dart_n_epochs=30,
             dart_regression_train_n_points=20,
             window_sizes=[3, 6],
+            feature_numbers=15,
+            split_ratio=0.8,
+            year_slip=2017,
+            n_top_models=3,
             path="Environnement/Consomation_d_Energy/E1.1",
         )

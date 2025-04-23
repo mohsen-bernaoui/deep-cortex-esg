@@ -15,13 +15,15 @@ class ModelConfig:
     drop_columns: Optional[list] = None
     lags: Optional[list] = None
     window_sizes: Optional[list] = None
-    test_size: float = 0.2
-    year_test_size: str = "2017"
+    feature_numbers: int = 15
+    split_ratio: float = 0.8
+    year_slip: int = 2017
     dart_lags: int = 12
     dart_input_chunk_length: int = 24
     dart_output_chunk_length: int = 12
     dart_n_epochs: int = 100
     dart_regression_train_n_points: int = 20
+    n_top_models: int = 3
     
     @property
     def data_paths(self):
