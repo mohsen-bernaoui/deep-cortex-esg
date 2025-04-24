@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserId } from "@/LocalStorageUtils/Local Storage Utils";
 import { useGetProfile } from "@/Hooks/Service/Owner/Use-User";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAppSelector } from "@/Redux/Store";
 
 const menuItems = [
   {
@@ -34,19 +35,21 @@ const menuItems = [
 export default function SideBarFooter() {
   const { mutate: logout } = useLogout();
   const userId = UserId() as string;
-  const { data: profileData, isLoading } = useGetProfile(userId);
-
+  const { isLoading } = useGetProfile(userId);
+  const userInformation = useAppSelector(
+    (state) => state.UserInformation.userInformation
+  );
+  const user = useAppSelector((state) => state.User.user);
   const handleLogout = () => {
     logout();
   };
 
   // Extract user information from the nested response
-  const userInfo = profileData?.UserInformation;
-  const userEmail = profileData?.User?.Email;
-  const firstName = userInfo?.Firstname;
-  const lastName = userInfo?.Lastname;
+  const userEmail = user?.Email;
+  const firstName = userInformation?.Firstname;
+  const lastName = userInformation?.Lastname;
 
-  const initials = `${firstName?.[0] || ""}${lastName?.[0] || ""}`;
+  const initials = `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`;
 
   if (isLoading) {
     return (
@@ -82,7 +85,7 @@ export default function SideBarFooter() {
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage
                     src={`https://api.dicebear.com/6.x/initials/svg?seed=${initials}&backgroundColor=00C000&radius=20`}
-                    alt={firstName || "User"}
+                    alt={firstName ?? "User"}
                   />
                   <AvatarFallback className="rounded-lg">
                     {initials}
@@ -90,7 +93,7 @@ export default function SideBarFooter() {
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">
-                    {firstName || "Utilisateur"}
+                    {firstName ?? "Utilisateur"}
                     {lastName && ` ${lastName}`}
                   </span>
                   <span className="truncate text-xs text-muted-foreground">

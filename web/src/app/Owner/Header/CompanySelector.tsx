@@ -8,10 +8,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DropdownMenu } from "@radix-ui/react-dropdown-menu";
-import { ChevronDown, UserPlus } from "lucide-react";
+import { Building2, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
 interface CompanySelectorProps {
   readonly companies: CompanyInformation[];
   readonly selectedCompanyId: string | null;
@@ -89,13 +90,15 @@ function CompanySelector({
         ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem className="py-2 cursor-pointer">
-          <Button
-            variant="ghost"
-            className="w-full justify-start p-0 h-auto font-normal text-blue-600 hover:text-blue-700  transition-colors duration-200"
-          >
-            <UserPlus className="mr-2 h-4 w-4" />
-            Ajouter une entreprise
-          </Button>
+          <Link to="/owner/management/add-company">
+            <Button
+              variant="ghost"
+              className="w-full justify-start p-0 h-auto font-normal text-blue-600 hover:text-blue-700  transition-colors duration-200"
+            >
+              <Building2 className="mr-2 h-4 w-4" />
+              Ajouter une entreprise
+            </Button>
+          </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

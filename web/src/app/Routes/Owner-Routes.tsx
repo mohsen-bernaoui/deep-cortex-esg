@@ -5,7 +5,7 @@ import { Route, Routes } from "react-router-dom";
 const Dashboard = lazy(() => import("../Owner/dashboard/page"));
 const Profile = lazy(() => import("../Owner/Profile/Profile"));
 const ManageEmployees = lazy(() => import("../Owner/Employees/employees"));
-const CompanyProfile = lazy(() => import("../Owner/Company/Company"));
+const CompanyProfile = lazy(() => import("../Owner/Company Profile/Company"));
 const DashboardOverview = lazy(() => import("../Owner/Overview/overview"));
 const EmployeesManagement = lazy(() => import("../Owner/Employees/employees"));
 const DocumentsManagement = lazy(
@@ -17,7 +17,24 @@ const CompanySettings = lazy(() => import("../Owner/Settings/Company/page"));
 const ESGDocuments = lazy(() => import("../Owner/ESG-documents/page"));
 const Rapports = lazy(() => import("../Owner/reports/page"));
 const Pricing = lazy(() => import("../Owner/Pricing/page"));
-
+const LeaveRequestsDashboard = lazy(
+  () => import("../Owner/Leave Request/leave-requests-dashboard")
+);
+const JoinRequestsDashboard = lazy(
+  () => import("../Owner/Join Request/join-requests-dashboard")
+);
+const PromotionRequestsDashboard = lazy(
+  () => import("../Owner/Promotion Request/promotion-requests-dashboard")
+);
+const OwnerManagement = lazy(
+  () => import("../Owner/Management/Owner/owner-management")
+);
+const AddCompany = lazy(
+  () => import("../Owner/Management/Company/add-company")
+);
+const PermissionsManagement = lazy(
+  () => import("../Owner/Management/Permissions/permissions-management")
+);
 interface RouteType {
   path: string;
   element: React.ReactNode;
@@ -76,6 +93,30 @@ const ownerRoutes: RouteType[] = [
   {
     path: "paramètres/propriétaire",
     element: <OwnerSettings />,
+  },
+  {
+    path: "dashboards/leave-requests",
+    element: <LeaveRequestsDashboard />,
+  },
+  {
+    path: "dashboards/join-requests",
+    element: <JoinRequestsDashboard />,
+  },
+  {
+    path: "dashboards/promotion-requests",
+    element: <PromotionRequestsDashboard />,
+  },
+  {
+    path: "management/owner-management",
+    element: <OwnerManagement />,
+  },
+  {
+    path: "management/add-company",
+    element: <AddCompany />,
+  },
+  {
+    path: "management/permissions-management",
+    element: <PermissionsManagement />,
   },
 ];
 

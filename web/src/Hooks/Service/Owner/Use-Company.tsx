@@ -1,13 +1,17 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
+import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
+import { setCompany } from "@/Redux/Company/Company Slice";
+import { setOwner } from "@/Redux/Company/Roles/Owner Slice";
 import { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
 import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
-
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 const URL = "http://localhost:3000/owner/company";
 
 export const useGetCompaniesDetails = (id: string) => {
   const { toast } = useToast();
-
+  const dispatch = useDispatch();
   return useQuery(
     ["getCompaniesDetails", id],
     async () => {
@@ -16,7 +20,11 @@ export const useGetCompaniesDetails = (id: string) => {
     },
     {
       enabled: !!id,
-
+      onSuccess(data) {
+        dispatch(setCompany(data.Company));
+        dispatch(setOwner(data.Owner));
+        dispatch(setCompanyInformation(data.CompanyInformation));
+      },
       onError: () => {
         toast({
           title: "Erreur",
@@ -54,7 +62,7 @@ export const useCompanySettings = (companyId: string | null) => {
 export const useUpdateCompanySettings = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-
+  const dispatch = useDispatch();
   return useMutation(
     async ({
       companyId,
@@ -68,6 +76,8 @@ export const useUpdateCompanySettings = () => {
     },
     {
       onSuccess: (data, variables) => {
+        const CompanyInformation = data.CompanyInformation;
+        dispatch(setCompanyInformation(CompanyInformation));
         queryClient.invalidateQueries(["companySettings", variables.companyId]);
         toast({
           title: "Succès",
@@ -80,6 +90,40 @@ export const useUpdateCompanySettings = () => {
           title: "Erreur",
           description:
             "Impossible de mettre à jour les paramètres de l'entreprise",
+          variant: "destructive",
+        });
+      },
+    }
+  );
+};
+export const useCreateCompany = () => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  return useMutation(
+    async (formData: any) => {
+      const response = await axios.post(`${URL}/createCompany`, formData);
+      return response.data;
+    },
+    {
+      onSuccess: (data) => {
+        const Company = data.Company;
+        const Owner = data.Owner;
+        dispatch(setCompany(Company));
+        dispatch(setOwner(Owner));
+        toast({
+          title: "Succès",
+          description: "Entreprise créée avec succès",
+          variant: "default",
+        });
+
+        navigate("/owner/aperçu");
+      },
+      onError: (error: any) => {
+        toast({
+          title: "Erreur",
+          description:
+            error.response?.data?.error || "Impossible de créer l'entreprise",
           variant: "destructive",
         });
       },

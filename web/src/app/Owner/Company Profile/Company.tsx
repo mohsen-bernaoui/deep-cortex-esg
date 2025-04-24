@@ -25,13 +25,13 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "@/Redux/Store";
 
 export default function CompanyProfilePage() {
-  const companyInfo = useSelector(
+  const companyInfo = useAppSelector(
     (state) => state.CompanyInformation.companyInformation
   );
-  const company = useSelector((state) => state.Company.company);
+  const company = useAppSelector((state) => state.Company.company);
 
   return (
     <div className="mx-auto py-8 px-4 md:px-6">

@@ -13,6 +13,9 @@ import {
   FileSearch,
   FileBarChart,
   ChevronRight,
+  UserPlus,
+  Clock,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   Sidebar,
@@ -24,20 +27,19 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-  SidebarRail,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 import SideBarFooter from "./Side-Bar-Footer";
 import { Link, useLocation } from "react-router-dom";
-import React from "react";
+import type React from "react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useAppSelector } from "@/Redux/Store";
-
 
 interface SidebarItem {
   title: string;
@@ -47,13 +49,13 @@ interface SidebarItem {
   items?: SidebarItem[];
 }
 
-interface SidebarGroup {
+interface SidebarSection {
   title: string;
   icon?: React.ComponentType<{ className?: string }>;
   items: SidebarItem[];
 }
 
-const sidebarGroups: SidebarGroup[] = [
+const sidebarGroups: SidebarSection[] = [
   {
     title: "Navigation Principale",
     items: [
@@ -61,6 +63,17 @@ const sidebarGroups: SidebarGroup[] = [
         title: "Aperçu",
         url: "/owner/aperçu",
         icon: ScanEye,
+      },
+    ],
+  },
+  {
+    title: "Gestion des Propriétaires",
+    icon: UserCog,
+    items: [
+      {
+        title: "Propriétaires",
+        url: "/owner/management/owner-management",
+        icon: UserCog,
       },
     ],
   },
@@ -75,8 +88,29 @@ const sidebarGroups: SidebarGroup[] = [
       },
       {
         title: "Permissions",
-        url: "/owner/permissions",
-        icon: UserCog,
+        url: "/owner/management/permissions-management",
+        icon: ShieldCheck,
+      },
+    ],
+  },
+  {
+    title: "Tableaux de bord",
+    icon: BarChart3,
+    items: [
+      {
+        title: "Demandes de congé",
+        url: "/owner/dashboards/leave-requests",
+        icon: Clock,
+      },
+      {
+        title: "Demandes d'adhésion",
+        url: "/owner/dashboards/join-requests",
+        icon: UserPlus,
+      },
+      {
+        title: "Demandes de promotion",
+        url: "/owner/dashboards/promotion-requests",
+        icon: ArrowUpRight,
       },
     ],
   },
@@ -162,7 +196,6 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const companyData = useAppSelector(
     (state) => state.CompanyInformation.companyInformation
   );
-
   const location = useLocation();
 
   const renderItem = (item: SidebarItem) => {
@@ -211,7 +244,8 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarMenuItem>
     );
   };
-  const renderGroup = (group: SidebarGroup) => (
+
+  const renderGroup = (group: SidebarSection) => (
     <SidebarGroup key={group.title}>
       <SidebarGroupLabel>
         {group.icon && <group.icon className="mr-2 size-4" />}
@@ -233,7 +267,7 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
                   <span className="font-semibold line-clamp-1">
-                    {companyData?.CompanyName || "Mon Entreprise"}
+                    {companyData?.CompanyName ?? "Mon Entreprise"}
                   </span>
                 </div>
               </Link>
