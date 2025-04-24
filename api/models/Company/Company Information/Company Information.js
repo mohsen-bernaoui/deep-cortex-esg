@@ -18,15 +18,14 @@ const CompanyInformationSchema = new mongoose.Schema(
       ],
     },
 
-    CompanyPhone: 
-      {
-        type: Number,
-        required: true,
-        unique: true,
-        index: true,
-        minlength: 8,
-        maxlength: 9,
-      },
+    CompanyPhone: {
+      type: Number,
+      required: true,
+      unique: true,
+      index: true,
+      minlength: 8,
+      maxlength: 9,
+    },
     CompanyWebsite: {
       type: String,
       required: true,
