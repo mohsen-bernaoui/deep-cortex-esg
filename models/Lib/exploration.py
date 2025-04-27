@@ -219,7 +219,7 @@ class ExplorationTools:
             df.get('Feature3', 0) * 2
         )
 
-    def plot_target_variable(df: pd.DataFrame, config: ModelConfig):
+    def plot_target_variable(self,df: pd.DataFrame, config: ModelConfig):
         """Plot target variable over time"""
         plt.figure(figsize=(10, 6))
         plt.plot(df[config.time_column], df[config.target_column], 

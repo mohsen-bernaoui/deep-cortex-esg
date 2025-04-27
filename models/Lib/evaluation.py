@@ -463,3 +463,37 @@ class EvaluationTools:
             logger.error(f"Error evaluating ensemble: {str(e)}")
             return None
 
+    def evaluate_model(self,y_true, y_pred, model_name, scaler=None):
+        from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+        if scaler:
+            y_true = scaler.inverse_transform(y_true.reshape(-1, 1)).flatten()
+            y_pred = scaler.inverse_transform(y_pred.reshape(-1, 1)).flatten()
+    
+        mse = mean_squared_error(y_true, y_pred)
+        mae = mean_absolute_error(y_true, y_pred)
+        rmse = np.sqrt(mse)
+        r2 = r2_score(y_true, y_pred)
+    
+        print(f"\n{model_name} Performance:")
+        print(f"MSE: {mse:.2f}")
+        print(f"MAE: {mae:.2f}")
+        print(f"RMSE: {rmse:.2f}")
+        print(f"R²: {r2:.2f}")
+        print("-"*50)
+    
+        return {'MSE': mse, 'MAE': mae, 'RMSE': rmse, 'R2': r2}
+
+    def plot_results(self,y_train,y_test,y_true, y_pred, model_name, ax, scaler=None, config: ModelConfig=None):
+        if scaler:
+            y_true = scaler.inverse_transform(y_true.reshape(-1, 1))
+            y_pred = scaler.inverse_transform(y_pred.reshape(-1, 1))
+    
+        ax.plot(y_train.index, y_train, label='Train Actual', color='blue')
+        ax.plot(y_test.index, y_true, label='Test Actual', color='green')
+        ax.plot(y_test.index, y_pred, label='Test Predicted', color='red', linestyle='--')
+        ax.set_title(f'{model_name} Forecast')
+        ax.set_xlabel('Year')
+        ax.set_ylabel(config.target_column)
+        ax.legend()
+        ax.grid(True)
+

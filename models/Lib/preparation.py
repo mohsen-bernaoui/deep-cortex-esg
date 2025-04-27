@@ -130,8 +130,8 @@ class PreparationTools:
         Returns:
             Tuple of (train_data, test_data)
         """
-        train = model_data.loc[:config.year_slip]
-        valid = model_data.loc[config.year_slip:]
+        train = model_data.loc[:"2012-01-01"]
+        valid = model_data.loc["2013-01-01":]
     
         return train, valid
 
@@ -167,6 +167,43 @@ class PreparationTools:
         model_data.insert(0, "Year", df_year)  
 
         return model_data, selected_features
+
+    def prepare_model_data_final(self,df: pd.DataFrame, target: str, correlations: pd.Series, 
+                           config: ModelConfig= 15) -> tuple[pd.DataFrame, list[str]]:
+        """
+        Prepares model-ready data including the target and top correlated features.
+        'Year' is preserved only as the index, not as a feature.
+
+        Parameters:
+            df: Input DataFrame
+            target: Target column name
+            correlations: Feature correlations with target
+            config.feature_numbers: Number of top features to include
+
+        Returns:
+            Tuple of (prepared DataFrame, list of selected feature names)
+        """
+        df = df.copy()
+
+        # Ensure 'Year' is in the DataFrame but not used as a feature
+        if 'Year' not in df.columns:
+            raise ValueError("'Year' column must be present in the DataFrame.")
+
+        # Remove 'Year' from correlation if present
+        correlations = correlations.drop(labels='Year', errors='ignore')
+
+        # Select top correlated features
+        selected_features = correlations.head(config.feature_numbers).index.tolist()
+
+        # Columns to keep: target + selected features + Year
+        columns_needed = ['Year', target] + selected_features
+        model_df = df[columns_needed].dropna().copy()
+
+        # Set 'Year' as datetime index
+        model_df['Year'] = pd.to_datetime(model_df['Year'])
+        model_df.set_index('Year', inplace=True)
+
+        return model_df, selected_features
 
     def time_series_split(self, df, time_col, test_size=0.2, year_split=None):
             """Split data into train/test sets"""

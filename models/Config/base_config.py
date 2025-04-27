@@ -18,12 +18,13 @@ class ModelConfig:
     feature_numbers: int = 15
     split_ratio: float = 0.8
     year_slip: int = 2017
-    dart_lags: int = 12
-    dart_input_chunk_length: int = 24
-    dart_output_chunk_length: int = 12
-    dart_n_epochs: int = 100
-    dart_regression_train_n_points: int = 20
     n_top_models: int = 3
+    forecast_horizon: int = 3
+    n_splits: int = 5
+    n_iter: int = 30
+    random_state: int = 42
+    epochs: int = 100
+    batch_size: int = 32
     
     @property
     def data_paths(self):

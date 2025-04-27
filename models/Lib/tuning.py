@@ -263,167 +263,83 @@ class TuningTools:
             return None
 
     def get_tunable_models(self, covariates: Optional[TimeSeries] = None, 
-                           enable_deep_learning: bool = False) -> List[Dict]:
-        """Returns enhanced model configurations with comprehensive parameter grids"""
+                          enable_deep_learning: bool = False) -> List[Dict]:
+        """Returns model configurations with seasonal components removed"""
         from darts.models import (
-        NBEATSModel, TCNModel, RNNModel, TransformerModel, TFTModel,
-        AutoARIMA, Prophet, RandomForest, LightGBMModel,
-        ExponentialSmoothing, Theta, ARIMA, LinearRegressionModel,
-        NaiveDrift, FFT, 
-        RegressionModel, AutoTheta, TBATS, StatsForecastModel,
-        VARIMA, AutoCES, AutoETS, AutoMFLES, AutoTBATS, FourTheta,
-        KalmanForecaster, Croston
-    )
-        from darts.utils.utils import ModelMode, SeasonalityMode
+            NBEATSModel, TCNModel, RNNModel, TransformerModel, TFTModel,
+            AutoARIMA, Prophet, RandomForest, LightGBMModel,
+            ExponentialSmoothing, ARIMA, LinearRegressionModel,
+            NaiveDrift, RegressionModel, KalmanForecaster,XGBModel
+        )
+        from darts.utils.utils import ModelMode
         from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
         from sklearn.linear_model import Ridge 
     
         base_config = [
+            # Non-seasonal ARIMA variants
             {
                 'model': AutoARIMA,
                 'params': [
                     {'start_p': [1, 2], 'd': [0, 1], 'start_q': [1, 2],
-                    'max_p': [3, 5], 'max_q': [3, 5], 'seasonal': [False],
-                    'stepwise': [True, False], 'information_criterion': ['aic', 'bic']},
-                    {'start_p': [1], 'd': [0], 'start_q': [1], 'max_p': [3],
-                    'max_q': [3], 'seasonal': [False], 'stepwise': [True]}
+                     'max_p': [3, 5], 'max_q': [3, 5], 'seasonal': [False],
+                     'stepwise': [True, False]}
                 ],
                 'metadata': {'handles_covariates': False}
             },
-
-            # ARIMA
             {
                 'model': ARIMA,
                 'params': [
                     {'p': [1, 2, 3], 'd': [0, 1], 'q': [1, 2, 3],
-                    'trend': [None, 'c', 't', 'ct']}
+                     'trend': [None, 'c', 't', 'ct']}
                 ],
                 'metadata': {'handles_covariates': False}
             },
 
-            # VARIMA
-            {
-                'model': VARIMA,
-                'params': [
-                    {'p': [1, 2], 'd': [0, 1], 'q': [1, 2],
-                    'trend': [None, 'c'], 'seasonal': [False]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
+            # # Non-seasonal Exponential Smoothing
+            # {
+            #     'model': ExponentialSmoothing,
+            #     'params': [
+            #         {'trend': [ModelMode.ADDITIVE, ModelMode.MULTIPLICATIVE],
+            #          'seasonal': [None],  # Explicitly remove seasonality
+            #          'damped': [True, False]}
+            #     ],
+            #     'metadata': {'handles_covariates': False}
+            # },
 
-            # ExponentialSmoothing
-            {
-                'model': ExponentialSmoothing,
-                'params': [
-                    {'trend': [ModelMode.ADDITIVE, ModelMode.MULTIPLICATIVE],
-                    'seasonal': [SeasonalityMode.ADDITIVE, SeasonalityMode.MULTIPLICATIVE],
-                    'seasonal_periods': [4, 7, 12],
-                    'damped': [True, False]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
+            # # Prophet without seasonality
+            # {
+            #     'model': Prophet,
+            #     'params': [
+            #         {'yearly_seasonality': [False],
+            #          'weekly_seasonality': [False],
+            #          'daily_seasonality': [False],
+            #          'changepoint_prior_scale': [0.01, 0.1, 0.5]}
+            #     ],
+            #     'metadata': {'handles_covariates': False}
+            # },
 
-            # StatsForecast Models
-            {
-                'model': StatsForecastModel,
-                'params': [
-                    {'model': [AutoETS], 
-                     'season_length': [4, 7, 12],
-                     'model_args': [{'damped': True}, {'damped': False}]},
-                    {'model': [AutoCES], 
-                     'season_length': [4, 7, 12]},
-                    {'model': [AutoMFLES], 
-                     'season_length': [4, 7, 12]},
-                    {'model': [TBATS], 
-                     'use_box_cox': [True, False],
-                     'use_trend': [True, False],
-                     'use_damped_trend': [True, False],
-                     'seasonal_periods': [[4], [7], [12]]},
-                    {'model': [AutoTBATS], 
-                     'use_box_cox': [True, False]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
-
-            # Theta Family
-            {
-                'model': StatsForecastModel,
-                'params': [
-                    {'model': [Theta], 
-                     'seasonal_periods': [4, 7, 12],
-                     'decomposition_type': ['multiplicative', 'additive']},
-                    {'model': [FourTheta], 
-                     'theta_values': [[1, 1.5, 2]],
-                     'seasonal_periods': [4, 7, 12]},
-                    {'model': [AutoTheta], 
-                     'seasonal_periods': [4, 7, 12]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
-
-            # Prophet
-            {
-                'model': Prophet,
-                'params': [
-                    {'seasonality_mode': ['additive', 'multiplicative'],
-                    'yearly_seasonality': [True, False],
-                    'weekly_seasonality': [True, False],
-                    'daily_seasonality': [True, False],
-                    'changepoint_prior_scale': [0.01, 0.1, 0.5],
-                    'seasonality_prior_scale': [0.1, 1.0, 10.0]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
-
-            # FFT
-            {
-                'model': FFT,
-                'params': [
-                    {'nr_freqs_to_keep': [5, 10, 20],
-                    'trend': ['poly', 'exp', None],
-                    'required_matches': [None, {'dayofweek': 1}]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
-
-            # NaiveDrift
+            # Simple models
             {
                 'model': NaiveDrift,
-                'params': [
-                    {}
-                ],
+                'params': [{}],
                 'metadata': {'handles_covariates': False}
             },
-
-            # KalmanForecaster
             {
                 'model': KalmanForecaster,
                 'params': [
                     {'dim_x': [1, 2],
-                    'dim_z': [1],
-                    'initial_state_mean': [None, 0],
-                    'initial_state_covariance': [1.0, 0.1]}
+                     'dim_z': [1],
+                     'initial_state_mean': [None, 0]}
                 ],
                 'metadata': {'handles_covariates': False}
             },
 
-            # Croston
-            {
-                'model': Croston,
-                'params': [
-                    {'version': ['classic', 'sba', 'sbj'],
-                    'alpha': [0.1, 0.2, 0.3]}
-                ],
-                'metadata': {'handles_covariates': False}
-            },
-
-            # Regression Models
+            # Regression-based models
             {
                 'model': RegressionModel,
                 'params': [
-                    {'lags': [6, 12, 24],
-                    'lags_past_covariates': [None, 6],
-                    'model': [
+                    {'lags': [1, 2],  # Reduced lag range for yearly data
+                     'model': [
                         Ridge(random_state=42),
                         RandomForestRegressor(n_estimators=100, random_state=42),
                         GradientBoostingRegressor(random_state=42)
@@ -431,86 +347,65 @@ class TuningTools:
                 ],
                 'metadata': {'handles_covariates': True}
             },
-
-            # LightGBM
             {
                 'model': LightGBMModel,
                 'params': [
-                    {'lags': [6, 12],
-                    'lags_past_covariates': [None],
-                    'lgbm_kwargs': [{
+                    {'lags': [1, 2],  # Reduced lag range
+                     'lgbm_kwargs': [{
                         'n_estimators': 100,
                         'learning_rate': 0.1,
-                        'num_leaves': 31,
-                        'min_data_in_leaf': 20
+                        'num_leaves': 31
                     }]}
+                ],
+                'metadata': {'handles_covariates': True}
+            },{
+                'model': XGBModel,
+                'params': [
+                    {'lags': [1, 2],  # Reduced lag range
+                     'xgb_kwargs': [{
+                        'n_estimators': 100,
+                        'learning_rate': 0.1,
+                        'max_depth': 6
+                    }]}
+                ],
+                'metadata': {'handles_covariates': True}
+            },{
+                'model': LinearRegressionModel,
+                'params': [
+                    {'lags': [1, 2],  # Reduced lag range
+                     'model_kwargs': [{}]}
                 ],
                 'metadata': {'handles_covariates': True}
             }
         ]
     
-
         if enable_deep_learning:
             base_config.extend([
-                # NBEATSModel
+                # NBEATSModel (generic architecture only)
                 {
                     'model': NBEATSModel,
                     'params': [
-                        {'input_chunk_length': [5, 10, 12], 'output_chunk_length': [1, 3],
-                         'num_stacks': [2, 3], 'num_blocks': [2, 3], 'num_layers': [2, 4],
-                         'layer_widths': [32, 64], 'n_epochs': [50, 100], 'batch_size': [16, 32],
-                         'dropout': [0.0, 0.1], 'activation': ['ReLU', 'LeakyReLU']},
-                        {'input_chunk_length': [12], 'output_chunk_length': [1],
-                         'num_stacks': [3], 'num_blocks': [3], 'num_layers': [4],
-                         'layer_widths': [64], 'n_epochs': [100], 'batch_size': [32]}
+                        {'input_chunk_length': [3, 5],  # Shorter chunks for yearly data
+                         'output_chunk_length': [1],
+                         'generic_architecture': [True],  # Disable seasonal architecture
+                         'num_stacks': [2, 3],
+                         'num_layers': [2, 4],
+                         'n_epochs': [50, 100]}
                     ],
                     'metadata': {'handles_covariates': False}
                 },
-
+            
                 # TFTModel
                 {
                     'model': TFTModel,
                     'params': [
-                        {'input_chunk_length': [12], 'output_chunk_length': [1],
-                         'hidden_size': [16, 32], 'lstm_layers': [1, 2],
-                         'num_attention_heads': [2, 4], 'dropout': [0.1, 0.2],
-                         'n_epochs': [50, 100], 'batch_size': [16, 32]}
+                        {'input_chunk_length': [3, 5],
+                         'output_chunk_length': [1],
+                         'hidden_size': [16, 32],
+                         'n_epochs': [50, 100]}
                     ],
                     'metadata': {'handles_covariates': True}
-                },
-
-                # RNNModel
-                {
-                    'model': RNNModel,
-                    'params': [
-                        {'input_chunk_length': [12], 'output_chunk_length': [1],
-                         'hidden_dim': [25, 50], 'n_rnn_layers': [1, 2],
-                         'training_length': [20], 'n_epochs': [50], 'batch_size': [32]}
-                    ],
-                    'metadata': {'handles_covariates': False}
-                },
-
-                # TCNModel
-                {
-                    'model': TCNModel,
-                    'params': [
-                        {'input_chunk_length': [12], 'output_chunk_length': [1],
-                         'kernel_size': [3, 5], 'num_filters': [4, 8],
-                         'dropout': [0.0, 0.1], 'n_epochs': [50], 'batch_size': [32]}
-                    ],
-                    'metadata': {'handles_covariates': False}
-                },
-
-                # TransformerModel
-                {
-                    'model': TransformerModel,
-                    'params': [
-                        {'input_chunk_length': [12], 'output_chunk_length': [1],
-                         'd_model': [16, 32], 'nhead': [2, 4], 'num_encoder_layers': [2],
-                         'num_decoder_layers': [1], 'dropout': [0.1], 'n_epochs': [50], 'batch_size': [32]}
-                    ],
-                    'metadata': {'handles_covariates': True}
-                },
+                }
             ])
 
         return base_config
@@ -554,19 +449,19 @@ class TuningTools:
             
         return best_model, best_score, best_params
 
-    def tune_all_models(self,train_series: TimeSeries, val_series: TimeSeries, 
+    def tune_all_models(self, train_series: TimeSeries, val_series: TimeSeries, 
                        covariates: Optional[TimeSeries] = None,
                        enable_deep_learning: bool = False,
-                       cfg:ModelConfig=3) -> List[tuple]:
+                       cfg: ModelConfig = 3) -> List[tuple]:
         """
-        Enhanced model tuning that returns top performing models
+        Enhanced model tuning with cross-validation that returns top performing models
     
         Args:
             train_series: Training time series
             val_series: Validation time series
             covariates: Optional covariates
             enable_deep_learning: Whether to include DL models
-            n_top_models: Number of top models to return
+            cfg: Model configuration object with n_top_models and cv_folds
         
         Returns:
             List of tuples with (model, score, params) for top models
@@ -583,7 +478,7 @@ class TuningTools:
                 train_series,
                 val_series,
                 param_grids,
-                covariates
+                covariates,
             )
         
             if best_model:
@@ -623,9 +518,20 @@ class TuningTools:
         return selected_models
 
     def create_proper_ensemble(self, top_models, train_series, val_series, 
-                             train_covariates=None, val_covariates=None):
+                             train_covariates=None, val_covariates=None, scaler=None):
         """
-        Creates and evaluates an ensemble model with proper handling of covariates
+        Creates and evaluates an ensemble model with proper handling of covariates and unscaling
+    
+        Args:
+            top_models: List of top performing models (model, score, params)
+            train_series: Scaled training time series
+            val_series: Scaled validation time series
+            train_covariates: Optional scaled training covariates
+            val_covariates: Optional scaled validation covariates
+            scaler: Scaler object for inverse transformation
+        
+        Returns:
+            Tuple of (ensemble model, metrics dictionary)
         """
         from darts.models import NaiveEnsembleModel
         from darts.metrics import smape, mape, rmse, mae
@@ -634,30 +540,26 @@ class TuningTools:
         import matplotlib.patches as patches
         from matplotlib import dates as mdates
         import pandas as pd
+        from sklearn.base import clone
+        from darts.models import RegressionModel
     
         # Configure logging
         logging.basicConfig(level=logging.INFO)
         logger = logging.getLogger(__name__)
-        from sklearn.base import clone
-        from darts.models import RegressionModel
     
         try:
             # 1. Prepare fresh UNFITTED model instances
             ensemble_models = []
             for model, _, params in top_models:
                 try:
-                    # Create new UNFITTED instance with proper parameters
                     if isinstance(model, RegressionModel):
-                        # For RegressionModel, we need to handle the sklearn model carefully
                         new_model = RegressionModel(
                             lags=params.get('lags'),
-                            model=clone(params['model']),  # Use sklearn's clone
+                            model=clone(params['model']),
                             lags_past_covariates=params.get('lags_past_covariates')
                         )
                     else:
-                        # For other models, create new instance with the same parameters
                         new_model = model.__class__(**params)
-                
                     ensemble_models.append(new_model)
                 except Exception as e:
                     logger.warning(f"Couldn't prepare {model.__class__.__name__}: {str(e)}")
@@ -667,14 +569,14 @@ class TuningTools:
                 logger.error("Need at least 2 models for ensemble")
                 return None, None
 
-            # 2. Create ensemble with train_forecasting_models=True
+            # 2. Create ensemble
             ensemble = NaiveEnsembleModel(
                 forecasting_models=ensemble_models,
                 train_forecasting_models=True,
-                show_warnings=False  # Suppress covariate warnings
+                show_warnings=False
             )
 
-            # 3. Fit ensemble with proper covariates handling
+            # 3. Fit ensemble
             logger.info("Fitting ensemble...")
             try:
                 if train_covariates is not None and any(m.supports_past_covariates for m in ensemble_models):
@@ -685,7 +587,7 @@ class TuningTools:
                 logger.error(f"Error fitting ensemble: {str(e)}")
                 return None, None
 
-            # 4. Make predictions with proper covariates handling
+            # 4. Make predictions
             logger.info("Making predictions...")
             try:
                 if val_covariates is not None and any(m.supports_past_covariates for m in ensemble_models):
@@ -696,38 +598,50 @@ class TuningTools:
                 logger.error(f"Error making predictions: {str(e)}")
                 return None, None
 
-            # 5. Evaluate the predictions
+            # 5. Unscale predictions and series if scaler is provided
+            if scaler is not None:
+                try:
+                    pred = scaler.inverse_transform(pred)
+                    unscaled_train = scaler.inverse_transform(train_series)
+                    unscaled_val = scaler.inverse_transform(val_series)
+                except Exception as e:
+                    logger.error(f"Error during unscaling: {str(e)}")
+                    return None, None
+            else:
+                unscaled_train = train_series
+                unscaled_val = val_series
+
+            # 6. Evaluate the predictions
             try:
                 metrics = {
-                    'smape': smape(val_series, pred),
-                    'mape': mape(val_series, pred),
-                    'rmse': rmse(val_series, pred),
-                    'mae': mae(val_series, pred)
+                    'smape': smape(unscaled_val, pred),
+                    'mape': mape(unscaled_val, pred),
+                    'rmse': rmse(unscaled_val, pred),
+                    'mae': mae(unscaled_val, pred)
                 }
             except Exception as e:
                 logger.error(f"Error calculating metrics: {str(e)}")
                 return None, None
 
-            # 6. Enhanced Plotting with COVID period highlighting (while keeping original logic)
+            # 7. Enhanced Plotting with unscaled data
             try:
                 # Main plot with all series
                 plt.figure(figsize=(16, 8))
                 ax = plt.gca()
             
-                # Original plotting logic
-                train_series.plot(label='Training', color='tab:blue', linewidth=1.5)
-                val_series.plot(label='Validation', color='tab:orange', linewidth=1.5)
-                pred.plot(label='Ensemble Forecast', color='tab:green', linewidth=2, linestyle='--')
+                unscaled_train.plot(label='Training', color='tab:blue', linewidth=1.5)
+                unscaled_val.plot(label='Validation', color='tab:orange', linewidth=1.5)
+                pred.plot(label=f'Ensemble Forecast (SMAPE: {metrics["smape"]:.2f}%)', 
+                         color='tab:green', linewidth=2, linestyle='--')
             
-                # Add COVID highlighting (new enhancement)
-                if hasattr(train_series, 'time_index') and len(train_series.time_index) > 0:
+                # Add COVID highlighting if applicable
+                if hasattr(unscaled_train, 'time_index') and len(unscaled_train.time_index) > 0:
                     try:
                         covid_start = pd.Timestamp('2020-03-01')
                         covid_end = pd.Timestamp('2021-12-31')
                     
-                        # Only add COVID shading if it falls within our time range
-                        series_start = train_series.time_index[0]
-                        series_end = val_series.time_index[-1]
+                        series_start = unscaled_train.time_index[0]
+                        series_end = unscaled_val.time_index[-1]
                     
                         if series_start <= covid_end and series_end >= covid_start:
                             ax.axvspan(max(covid_start, series_start), 
@@ -744,24 +658,19 @@ class TuningTools:
                     except Exception as e:
                         logger.warning(f"Couldn't add COVID highlighting: {str(e)}")
 
-                # Original title logic with metrics
-                plt.title(f"Ensemble Forecast\nSMAPE: {metrics['smape']:.2f}% | RMSE: {metrics['rmse']:.2f}", fontsize=12)
-            
-                # Original legend
-                plt.legend()
-            
-                # New enhancements that don't affect original logic
+                plt.title(f"Ensemble Forecast (Unscaled)\nSMAPE: {metrics['smape']:.2f}% | RMSE: {metrics['rmse']:.2f}", fontsize=12)
+                plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
                 plt.grid(True, which='both', linestyle='--', linewidth=0.5, alpha=0.7)
                 ax.xaxis.set_major_locator(mdates.YearLocator())
                 ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
                 plt.tight_layout()
                 plt.show()
 
-                # Original plotting logic for zoomed-in view
+                # Zoomed-in view of validation period
                 plt.figure(figsize=(12, 4))
-                val_series.plot(label='Validation')
-                pred.plot(label='Forecast')
-                plt.title("Forecast vs Actual (Validation Period)")
+                unscaled_val.plot(label='Validation')
+                pred.plot(label='Ensemble Forecast')
+                plt.title(f"Forecast vs Actual (Validation Period)\nSMAPE: {metrics['smape']:.2f}%")
                 plt.legend()
                 plt.grid(True)
                 plt.show()
@@ -776,27 +685,37 @@ class TuningTools:
             return None, None
 
     def create_optimized_ensemble(self, top_models, train_series, val_series, 
-                                train_covariates=None, val_covariates=None):
+                                train_covariates=None, val_covariates=None, scaler=None):
         """
-        Creates an optimized ensemble with weighted predictions based on validation performance
-        while maintaining the original plotting functionality
+        Creates an optimized ensemble with weighted predictions based on validation performance.
+        Handles scaled inputs and returns unscaled outputs if scaler is provided.
+    
+        Args:
+            top_models: List of (model, score, params) - models trained on scaled data
+            train_series: Scaled training time series
+            val_series: Scaled validation time series
+            train_covariates: Optional scaled training covariates
+            val_covariates: Optional scaled validation covariates
+            scaler: Scaler object for inverse transformation (required for unscaling)
+        
+        Returns:
+            tuple: (ensemble_info dict, metrics dict) with unscaled values if scaler provided
         """
         from darts import TimeSeries
         import numpy as np
         import matplotlib.pyplot as plt
-        import matplotlib.patches as patches
         from matplotlib import dates as mdates
         import pandas as pd
         import logging
         from darts.metrics import smape, mape, rmse, mae
     
-        # Configure logging
         logging.basicConfig(level=logging.INFO)
         logger = logging.getLogger(__name__)
     
         try:
-            # Get predictions from all models with proper covariates handling
+            # Get predictions from all scaled models
             all_predictions = []
+            all_models = []
             model_weights = []
             model_names = []
         
@@ -808,9 +727,9 @@ class TuningTools:
                         pred = model.predict(len(val_series))
                     
                     all_predictions.append(pred)
+                    all_models.append(model)
                     model_names.append(model.__class__.__name__)
-                    # Inverse weighting since lower SMAPE is better
-                    model_weights.append(1/(score + 1e-6))  # Add small constant to avoid division by zero
+                    model_weights.append(1 / (score + 1e-6))  # Inverse weighting
                 except Exception as e:
                     logger.warning(f"Error getting prediction from {model.__class__.__name__}: {str(e)}")
                     continue
@@ -819,88 +738,117 @@ class TuningTools:
                 logger.error("Need at least 2 models for ensemble")
                 return None, None
         
-            # Normalize weights
+            # Calculate weighted prediction (still scaled at this point)
             model_weights = np.array(model_weights)
             model_weights /= model_weights.sum()
-        
-            # Create weighted ensemble prediction
             weighted_pred = all_predictions[0] * model_weights[0]
             for pred, weight in zip(all_predictions[1:], model_weights[1:]):
-                weighted_pred = weighted_pred + pred * weight
-        
-            # Evaluate the ensemble
-            metrics = {
-                'smape': smape(val_series, weighted_pred),
-                'mape': mape(val_series, weighted_pred),
-                'rmse': rmse(val_series, weighted_pred),
-                'mae': mae(val_series, weighted_pred)
-            }
-        
-            # Enhanced Plotting with COVID period highlighting and model weights
-            plt.figure(figsize=(16, 8))
-            ax = plt.gca()
-        
-            # Plot original series
-            train_series.plot(label='Training', color='tab:blue', linewidth=1.5)
-            val_series.plot(label='Validation', color='tab:orange', linewidth=1.5)
-            weighted_pred.plot(label=f'Optimized Ensemble Forecast (SMAPE: {metrics["smape"]:.2f}%)', 
-                             color='tab:green', linewidth=2, linestyle='--')
-        
-            # Plot individual model predictions with lower opacity
-            for pred, name, weight in zip(all_predictions, model_names, model_weights):
-                pred.plot(label=f'{name} (weight: {weight:.2f})', alpha=0.3, linewidth=1)
-        
-            # Add COVID highlighting if applicable
-            if hasattr(train_series, 'time_index') and len(train_series.time_index) > 0:
+                weighted_pred += pred * weight
+
+            # Unscale predictions and series if scaler provided
+            if scaler is not None:
                 try:
-                    covid_start = pd.Timestamp('2020-03-01')
-                    covid_end = pd.Timestamp('2021-12-31')
-                
-                    series_start = train_series.time_index[0]
-                    series_end = val_series.time_index[-1]
-                
-                    if series_start <= covid_end and series_end >= covid_start:
-                        ax.axvspan(max(covid_start, series_start), 
-                                 min(covid_end, series_end), 
-                                 color='red', alpha=0.1, label='COVID Period')
-                        ax.axvline(covid_start, color='red', linestyle=':', alpha=0.7, linewidth=1)
-                        ax.axvline(covid_end, color='red', linestyle=':', alpha=0.7, linewidth=1)
-                        ax.text(covid_start + pd.Timedelta(days=30), 
-                               ax.get_ylim()[1] * 0.95, 
-                               'COVID Period', 
-                               color='red', 
-                               fontsize=10,
-                               bbox=dict(facecolor='white', alpha=0.8, edgecolor='none'))
+                    unscaled_train = scaler.inverse_transform(train_series)
+                    unscaled_val = scaler.inverse_transform(val_series)
+                    unscaled_pred = scaler.inverse_transform(weighted_pred)
+                    unscaled_all_preds = [scaler.inverse_transform(p) for p in all_predictions]
                 except Exception as e:
-                    logger.warning(f"Couldn't add COVID highlighting: {str(e)}")
+                    logger.error(f"Error during unscaling: {str(e)}")
+                    return None, None
+            else:
+                logger.warning("No scaler provided - returning scaled outputs")
+                unscaled_train = train_series
+                unscaled_val = val_series
+                unscaled_pred = weighted_pred
+                unscaled_all_preds = all_predictions
 
-            plt.title(f"Optimized Weighted Ensemble Forecast\nSMAPE: {metrics['smape']:.2f}% | RMSE: {metrics['rmse']:.2f}", fontsize=12)
-            plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
-            plt.grid(True, which='both', linestyle='--', linewidth=0.5, alpha=0.7)
-            ax.xaxis.set_major_locator(mdates.YearLocator())
-            ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
-            plt.tight_layout()
-            plt.show()
+            # Calculate metrics on unscaled data
+            metrics = {
+                'smape': smape(unscaled_val, unscaled_pred),
+                'mape': mape(unscaled_val, unscaled_pred),
+                'rmse': rmse(unscaled_val, unscaled_pred),
+                'mae': mae(unscaled_val, unscaled_pred)
+            }
 
-            # Zoomed-in view of validation period
-            plt.figure(figsize=(12, 4))
-            val_series.plot(label='Validation')
-            weighted_pred.plot(label='Optimized Ensemble Forecast')
+            # Create ensemble info dictionary
+            ensemble_info = {
+                'weighted_prediction': unscaled_pred,
+                'component_predictions': unscaled_all_preds,
+                'component_models': all_models,
+                'model_weights': model_weights,
+                'model_names': model_names,
+                'metrics': metrics,
+                'scaler_used': scaler is not None
+            }
+
+            # Plotting with unscaled data
+            self._plot_ensemble_results(unscaled_train, unscaled_val, unscaled_pred,
+                                      unscaled_all_preds, model_names, model_weights, metrics)
         
-            # Add individual model predictions
-            for pred, name in zip(all_predictions, model_names):
-                pred.plot(label=name, alpha=0.3)
-            
-            plt.title(f"Forecast vs Actual (Validation Period)\nSMAPE: {metrics['smape']:.2f}%")
-            plt.legend()
-            plt.grid(True)
-            plt.show()
-        
-            return weighted_pred, metrics
+            return ensemble_info, metrics
 
         except Exception as e:
             logger.error(f"Error in optimized ensemble creation: {str(e)}")
             return None, None
+
+    def _plot_ensemble_results(self, train_series, val_series, ensemble_pred,
+                             component_preds, model_names, model_weights, metrics):
+        """Helper function for plotting ensemble results"""
+        import matplotlib.pyplot as plt
+        from matplotlib import dates as mdates
+        import pandas as pd
+    
+        # Main plot
+        plt.figure(figsize=(16, 8))
+        ax = plt.gca()
+        train_series.plot(label='Training', color='tab:blue', linewidth=1.5)
+        val_series.plot(label='Validation', color='tab:orange', linewidth=1.5)
+        ensemble_pred.plot(label=f'Ensemble Forecast (SMAPE: {metrics["smape"]:.2f}%)',
+                         color='tab:green', linewidth=2, linestyle='--')
+    
+        for pred, name, weight in zip(component_preds, model_names, model_weights):
+            pred.plot(label=f'{name} (weight: {weight:.2f})', alpha=0.3, linewidth=1)
+    
+        # COVID period highlighting
+        if hasattr(train_series, 'time_index') and len(train_series.time_index) > 0:
+            try:
+                covid_start = pd.Timestamp('2020-03-01')
+                covid_end = pd.Timestamp('2021-12-31')
+                series_start = train_series.time_index[0]
+                series_end = val_series.time_index[-1]
+                if series_start <= covid_end and series_end >= covid_start:
+                    ax.axvspan(max(covid_start, series_start), 
+                             min(covid_end, series_end), 
+                             color='red', alpha=0.1, label='COVID Period')
+                    ax.axvline(covid_start, color='red', linestyle=':', alpha=0.7, linewidth=1)
+                    ax.axvline(covid_end, color='red', linestyle=':', alpha=0.7, linewidth=1)
+                    ax.text(covid_start + pd.Timedelta(days=30), 
+                           ax.get_ylim()[1] * 0.95, 
+                           'COVID Period', 
+                           color='red', 
+                           fontsize=10,
+                           bbox=dict(facecolor='white', alpha=0.8, edgecolor='none'))
+            except Exception as e:
+                pass
+
+        plt.title(f"Optimized Ensemble Forecast\nSMAPE: {metrics['smape']:.2f}% | RMSE: {metrics['rmse']:.2f}")
+        plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+        plt.grid(True, which='both', linestyle='--', linewidth=0.5, alpha=0.7)
+        ax.xaxis.set_major_locator(mdates.YearLocator())
+        ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y'))
+        plt.tight_layout()
+        plt.show()
+
+        # Zoomed validation plot
+        plt.figure(figsize=(12, 4))
+        val_series.plot(label='Validation')
+        ensemble_pred.plot(label='Ensemble Forecast')
+        for pred, name in zip(component_preds, model_names):
+            pred.plot(label=name, alpha=0.3)
+        plt.title(f"Validation Period Forecast\nSMAPE: {metrics['smape']:.2f}%")
+        plt.legend()
+        plt.grid(True)
+        plt.show()
 
     def evaluate_ensemble(self,ensemble_model, train_series, val_series, covariates=None):
         """Proper evaluation of ensemble model with cross-validation"""

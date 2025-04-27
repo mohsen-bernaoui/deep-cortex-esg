@@ -441,7 +441,7 @@ class TrainingTools:
 
     from typing import Optional
     from darts import TimeSeries
-    def train_test_split(self,series: TimeSeries, covariates: Optional[TimeSeries] = None, 
+    def dart_train_test_split(self,series: TimeSeries, covariates: Optional[TimeSeries] = None, 
                         cfg: ModelConfig=None) -> tuple:
         """Enhanced train-test split with validation"""
         import logging
@@ -494,4 +494,30 @@ class TrainingTools:
             plt.legend()
             plt.grid(True)
             plt.show()
+
+    def build_lstm_model(self,X_train_scaled):
+        from tensorflow.keras.models import Sequential
+        from tensorflow.keras.layers import LSTM, Dense, Dropout
+        from tensorflow.keras.optimizers import Adam
+        model = Sequential()
+        model.add(LSTM(64, input_shape=(1, X_train_scaled.shape[1]), return_sequences=True))
+        model.add(Dropout(0.2))
+        model.add(LSTM(32))
+        model.add(Dropout(0.2))
+        model.add(Dense(1))
+        model.compile(optimizer=Adam(learning_rate=0.001), loss='mse')
+        return model
+
+    def build_gru_model(self,X_train_scaled):
+        from tensorflow.keras.models import Sequential
+        from tensorflow.keras.layers import GRU, Dense, Dropout
+        from tensorflow.keras.optimizers import Adam
+        model = Sequential()
+        model.add(GRU(64, input_shape=(1, X_train_scaled.shape[1]), return_sequences=True))
+        model.add(Dropout(0.2))
+        model.add(GRU(32))
+        model.add(Dropout(0.2))
+        model.add(Dense(1))
+        model.compile(optimizer=Adam(learning_rate=0.001), loss='mse')
+        return model
 

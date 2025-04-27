@@ -13,7 +13,7 @@ class ForecastTools:
     from typing import Optional, Dict, Any
     from darts import TimeSeries
     def make_final_forecast(self,model, series: TimeSeries, covariates: Optional[TimeSeries] = None,
-                           forecast_horizon: int = 5, show_plot: bool = True) -> TimeSeries:
+                           forecast_horizon: int = 3, show_plot: bool = True) -> TimeSeries:
         """Make final forecast with enhanced visualization"""
         import logging
         logging.basicConfig(level=logging.INFO)
