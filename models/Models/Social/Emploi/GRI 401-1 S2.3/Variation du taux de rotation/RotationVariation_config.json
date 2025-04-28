@@ -1,0 +1,11 @@
+{
+    "target_name": "RotationVariation",
+    "original_target": "Turnover_Proxy_female",
+    "created_at": "2025-04-28T06:36:06.958634",
+    "model_types": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Social\\Emploi\\GRI 401-1 S2.3\\Variation du taux de rotation"
+}

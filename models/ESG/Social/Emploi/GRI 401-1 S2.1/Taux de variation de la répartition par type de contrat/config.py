@@ -11,7 +11,7 @@ class JobContractsVariation(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="JobContractsVariation",
-            target_column="",
+            target_column="YoY Change - Formal Employment (%)",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(3)",
