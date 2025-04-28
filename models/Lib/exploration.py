@@ -210,6 +210,11 @@ class ExplorationTools:
     
         return df
 
+    def clean_data_general(self,df: pd.DataFrame) -> pd.DataFrame:
+        """Fill missing values using forward and backward fill."""
+        df = df.bfill().ffill()
+        return df
+
     def calculate_target_variable(df: pd.DataFrame) -> pd.Series:
         """Example implementation for target variable calculation"""
         # Replace with your actual target calculation logic

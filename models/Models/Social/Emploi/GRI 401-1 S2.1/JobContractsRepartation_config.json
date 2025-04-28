@@ -1,0 +1,11 @@
+{
+    "target_name": "JobContractsRepartation",
+    "original_target": "Permanent_contract_pct",
+    "created_at": "2025-04-28T05:29:58.751972",
+    "model_types": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Social\\Emploi\\GRI 401-1 S2.1"
+}
