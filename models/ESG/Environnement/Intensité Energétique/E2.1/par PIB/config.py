@@ -14,6 +14,16 @@ class EnergyIntensityE211(ModelConfig):
             target_column="Energy Intensity per GDP (kWh/USD)",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
+            raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",
             lags=[1, 2, 3],
-            window_sizes=[3, 6]
+            feature_numbers=50,
+            split_ratio=0.8,
+            year_slip=2017,
+            n_top_models=3,
+            n_splits=5,
+            n_iter=20,
+            random_state=42,
+            epochs=100,
+            batch_size=32,
+            path="Environnement/Intensité_Energétique/E2.1/par_PIB",
         )

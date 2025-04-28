@@ -1,0 +1,11 @@
+{
+    "target_name": "energy_reductionE22",
+    "original_target": "reduction_in_energy_consumption",
+    "created_at": "2025-04-28T03:55:06.022363",
+    "model_types": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Environnement\\Intensit\u00e9_Energ\u00e9tique\\E2.2"
+}

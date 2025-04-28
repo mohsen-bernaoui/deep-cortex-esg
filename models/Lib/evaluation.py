@@ -483,11 +483,30 @@ class EvaluationTools:
     
         return {'MSE': mse, 'MAE': mae, 'RMSE': rmse, 'R2': r2}
 
-    def plot_results(self,y_train,y_test,y_true, y_pred, model_name, ax, scaler=None, config: ModelConfig=None):
-        if scaler:
-            y_true = scaler.inverse_transform(y_true.reshape(-1, 1))
-            y_pred = scaler.inverse_transform(y_pred.reshape(-1, 1))
+    def plot_results(self, y_train, y_test, y_true, y_pred, model_name, ax, scaler=None, config: ModelConfig=None):
+        # Ensure all inputs are numpy arrays
+        y_true = np.asarray(y_true)
+        y_pred = np.asarray(y_pred)
     
+        # Handle different prediction formats
+        if y_pred.ndim > 1:
+            if y_pred.shape[1] > 1:  # For multivariate outputs, take first column
+                y_pred = y_pred[:, 0]
+            else:
+                y_pred = y_pred.flatten()
+    
+        if y_true.ndim > 1:
+            if y_true.shape[1] > 1:
+                y_true = y_true[:, 0]
+            else:
+                y_true = y_true.flatten()
+    
+        # Inverse scaling if needed
+        if scaler:
+            y_true = scaler.inverse_transform(y_true.reshape(-1, 1)).flatten()
+            y_pred = scaler.inverse_transform(y_pred.reshape(-1, 1)).flatten()
+    
+        # Plotting
         ax.plot(y_train.index, y_train, label='Train Actual', color='blue')
         ax.plot(y_test.index, y_true, label='Test Actual', color='green')
         ax.plot(y_test.index, y_pred, label='Test Predicted', color='red', linestyle='--')

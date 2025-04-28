@@ -1,0 +1,11 @@
+{
+    "target_name": "shared_power",
+    "original_target": "share_power_industry",
+    "created_at": "2025-04-28T02:54:57.887632",
+    "model_types": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Environnement\\Mix_\u00e9nerg\u00e9tique"
+}

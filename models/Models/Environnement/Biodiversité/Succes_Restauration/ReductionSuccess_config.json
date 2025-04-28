@@ -1,0 +1,11 @@
+{
+    "target_name": "ReductionSuccess",
+    "original_target": "Succes_restauration",
+    "created_at": "2025-04-28T03:26:42.824047",
+    "model_types": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Environnement\\Biodiversit\u00e9\\Succes_Restauration"
+}

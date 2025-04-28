@@ -14,6 +14,16 @@ class WasterTonnePerYear(ModelConfig):
             target_column="Poids_total_dechets_geres_par_an",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
+            raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",
             lags=[1, 2, 3],
-            window_sizes=[3, 6]
+            feature_numbers=50,
+            split_ratio=0.8,
+            year_slip=2017,
+            n_top_models=3,
+            n_splits=5,
+            n_iter=20,
+            random_state=42,
+            epochs=100,
+            batch_size=32,
+            path="Environnement/Effluents_et_Déchets/Tonnes_per_year",
         )

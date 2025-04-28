@@ -1,0 +1,10 @@
+{
+    "target_name": "energy_consumptionE12",
+    "original_target": "Indirect_Energy_Consumption_Composite",
+    "created_at": "2025-04-28T01:29:22.514292",
+    "model_types": [
+        "XGBoost",
+        "SVR"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Environnement\\Consomation_d_Energy\\E1.2"
+}

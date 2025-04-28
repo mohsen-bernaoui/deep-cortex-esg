@@ -25,5 +25,5 @@ class EnergyConsumationE11(ModelConfig):
             random_state=42,
             epochs=100,
             batch_size=32,
-            path="Environnement/Consomation_d_Energy/E1.1",
+            path="/Environnement/Consomation_d_Energy/E1.1",
         )
