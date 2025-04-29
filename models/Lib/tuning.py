@@ -877,3 +877,70 @@ class TuningTools:
             logger.error(f"Error evaluating ensemble: {str(e)}")
             return None
 
+    def create_ensemble(self, models_dict, weights=None, X_test_scaled=None, y_test_scaled=None, target_scaler=None, evaluator=None):
+        """
+        Creates an ensemble model from multiple individual models.
+    
+        Args:
+            models_dict: Dictionary of model information including:
+                - 'model': The trained model object
+                - 'test_pred_unscaled': Unscaled test predictions
+                - 'future_pred_unscaled': Unscaled future predictions
+                - 'name': Model name
+            weights: Dictionary of weights for each model
+            X_test_scaled: Scaled test features
+            y_test_scaled: Scaled test target
+            target_scaler: Target scaler object
+            evaluator: Evaluator object
+        
+        Returns:
+            Dictionary containing ensemble results
+        """
+        if weights is None:
+            # Default to equal weights if none provided
+            weights = {name: 1/len(models_dict) for name in models_dict.keys()}
+        else:
+            # Normalize weights to sum to 1
+            total_weight = sum(weights.values())
+            weights = {name: w/total_weight for name, w in weights.items()}
+    
+        print("\nCreating ensemble with weights:")
+        for name, weight in weights.items():
+            print(f"{name}: {weight:.2f}")
+    
+        # Collect all test predictions (already unscaled)
+        all_test_preds = {}
+        all_future_preds = {}
+    
+        for name, model_info in models_dict.items():
+            all_test_preds[name] = model_info['test_pred_unscaled']
+            all_future_preds[name] = model_info['future_pred_unscaled']
+    
+        # Create weighted ensemble predictions
+        ensemble_test_pred = np.zeros_like(y_test_scaled)
+        ensemble_future_pred = np.zeros_like(model_info['future_pred_unscaled'])  # Use any model's future pred as template
+    
+        for name in all_test_preds.keys():
+            ensemble_test_pred += all_test_preds[name] * weights[name]
+            ensemble_future_pred += all_future_preds[name] * weights[name]
+    
+        # Evaluate ensemble
+        y_test_unscaled = target_scaler.inverse_transform(y_test_scaled.reshape(-1, 1)).flatten()
+    
+        # Make sure evaluator is properly passed to evaluate_model
+        unscaled_metrics = evaluator.evaluate_model(
+            y_test_unscaled, 
+            ensemble_test_pred, 
+            "Ensemble", 
+            target_scaler  # Pass the scaler here
+        )
+    
+        return {
+            'unscaled_predictions': ensemble_test_pred,
+            'future_predictions': ensemble_future_pred,
+            'unscaled_metrics': unscaled_metrics,
+            'weights': weights,
+            'individual_test_preds': all_test_preds,
+            'individual_future_preds': all_future_preds
+        }
+

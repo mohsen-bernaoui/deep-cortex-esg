@@ -463,7 +463,7 @@ class EvaluationTools:
             logger.error(f"Error evaluating ensemble: {str(e)}")
             return None
 
-    def evaluate_model(self,y_true, y_pred, model_name, scaler=None):
+    def evaluate_model(self,y_true, y_pred, model_name, scaler=True):
         from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
         if scaler:
             y_true = scaler.inverse_transform(y_true.reshape(-1, 1)).flatten()
@@ -483,7 +483,8 @@ class EvaluationTools:
     
         return {'MSE': mse, 'MAE': mae, 'RMSE': rmse, 'R2': r2}
 
-    def plot_results(self, y_train, y_test, y_true, y_pred, model_name, ax, scaler=None, config: ModelConfig=None):
+    def plot_results(self, y_train, y_test, y_true, y_pred, model_name, ax, scaler=True, config: ModelConfig=None,
+                     future_index=None, future_pred=None):
         # Ensure all inputs are numpy arrays
         y_true = np.asarray(y_true)
         y_pred = np.asarray(y_pred)
@@ -510,6 +511,10 @@ class EvaluationTools:
         ax.plot(y_train.index, y_train, label='Train Actual', color='blue')
         ax.plot(y_test.index, y_true, label='Test Actual', color='green')
         ax.plot(y_test.index, y_pred, label='Test Predicted', color='red', linestyle='--')
+    
+        if future_index is not None and future_pred is not None:
+            ax.plot(future_index, future_pred, label='Future Forecast', color='purple', linestyle=':')
+
         ax.set_title(f'{model_name} Forecast')
         ax.set_xlabel('Year')
         ax.set_ylabel(config.target_column)

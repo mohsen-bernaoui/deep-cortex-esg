@@ -26,6 +26,9 @@ class ModelConfig:
     epochs: int = 100
     batch_size: int = 32
     train_end: str = "2017-12-31"
+    test_end: str = "2023-12-31"
+    years_forecast: int = 5
+    forecast_steps: int = 5
 
     @property
     def data_paths(self):
