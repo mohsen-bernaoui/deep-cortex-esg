@@ -168,7 +168,7 @@ class DeploymentTools:
 
             # Save model
             model_filename = save_dir / f"{cfg.model_name}.pkl"
-            joblib.dump(model_components, model_filename)
+            joblib.dump(model_components, model_filename,protocol=4, compress=('zlib', 3))
             print(f"Ensemble model saved to {model_filename}")
 
             # Save report

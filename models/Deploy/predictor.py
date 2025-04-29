@@ -121,7 +121,7 @@ async def list_available_models():
     
     for root, _, files in os.walk(MODELS_BASE):
         rel_path = Path(root).relative_to(MODELS_BASE)
-        joblib_files = [f[:-7] for f in files if f.endswith('.joblib')]
+        joblib_files = [f[:-7] for f in files if f.endswith('.pkl')]
         if joblib_files:
             available_models[str(rel_path)] = joblib_files
     
