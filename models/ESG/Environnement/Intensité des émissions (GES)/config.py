@@ -18,7 +18,7 @@ class GHGIntensity(ModelConfig):
             lags=[1, 2, 3],
             feature_numbers=50,
             split_ratio=0.8,
-            year_slip=2017,
+            year_slip=2017,train_end="2017-12-31",
             n_top_models=3,
             n_splits=5,
             n_iter=20,
