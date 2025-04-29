@@ -12,7 +12,8 @@ class DeploymentTools:
 
     def save_ensemble_model_with_forecast(self, target, models_for_ensemble, ensemble_weights, 
                                         feature_scaler, target_scaler, X_train, y_train, 
-                                        forecasts_df, feature_columns, y_test, final_results, cfg):
+                                        forecasts_df, feature_columns, y_test, final_results, 
+                                        ensemble_results, cfg):
         """
         Save ensemble model with forecast data in original (unscaled) units
     
@@ -32,148 +33,171 @@ class DeploymentTools:
             feature_columns: List of feature names
             y_test: Test target values (unscaled)
             final_results: Final ensemble predictions (unscaled)
+            ensemble_results: Dictionary containing ensemble metrics and predictions
             cfg: Configuration object
         """
         import os
         import joblib
         import json
         import numpy as np
+        import pandas as pd
         from datetime import datetime
         from pathlib import Path
     
-        # Prepare save directory
-        project_root = Path("C:/Users/PC/Desktop/DeepCortex BETA/ESG Data New")
-        save_dir = project_root / "Models" / cfg.path.lstrip("/")
-        os.makedirs(save_dir, exist_ok=True)
-    
-        # Get unscaled last training features if needed
         try:
-            if feature_scaler is not None:
-                last_train_features_unscaled = feature_scaler.inverse_transform(
-                    X_train[-1:].reshape(1, -1) if isinstance(X_train, np.ndarray) else X_train.iloc[-1:].values.reshape(1, -1)
-                )
-            else:
-                last_train_features_unscaled = (
-                    X_train[-1:].tolist() if isinstance(X_train, np.ndarray) else X_train.iloc[-1:].values.tolist()
-                )
-        except Exception as e:
-            print(f"Error inverse transforming features: {str(e)}")
+            # Prepare save directory
+            project_root = Path("C:/Users/PC/Desktop/DeepCortex BETA/ESG Data New")
+            save_dir = project_root / "Models" / cfg.path.lstrip("/")
+            os.makedirs(save_dir, exist_ok=True)
+
+            # Convert inputs to proper formats
+            y_train = np.array(y_train) if not isinstance(y_train, (pd.Series, np.ndarray)) else y_train
+            y_test = np.array(y_test) if not isinstance(y_test, (pd.Series, np.ndarray)) else y_test
+            final_results = np.array(final_results) if not isinstance(final_results, (pd.Series, np.ndarray)) else final_results
+
+            # Get unscaled last training features
             last_train_features_unscaled = None
-    
-        # Safely prepare model information
-        model_info_dict = {}
-        for name, model_info in models_for_ensemble.items():
-            try:
-                model_obj = model_info['model']
-                model_type = type(model_obj).__name__
-            
-                # Handle different model types
-                if model_type == 'str':  # For Naive model
+            if feature_scaler is not None:
+                try:
+                    if isinstance(X_train, np.ndarray):
+                        last_train_features_unscaled = feature_scaler.inverse_transform(X_train[-1:].reshape(1, -1))
+                    elif hasattr(X_train, 'iloc'):
+                        last_train_features_unscaled = feature_scaler.inverse_transform(X_train.iloc[-1:].values.reshape(1, -1))
+                except Exception as e:
+                    print(f"Warning: Could not inverse transform features - {str(e)}")
+
+            # Safely prepare model information
+            model_info_dict = {}
+            for name, model_info in models_for_ensemble.items():
+                try:
+                    model_obj = model_info['model']
+                    model_type = type(model_obj).__name__
                     params = {}
-                elif hasattr(model_obj, 'get_params'):
-                    params = model_obj.get_params()
-                elif hasattr(model_obj, 'params'):  # For statsmodels
-                    params = model_obj.params.to_dict() if hasattr(model_obj.params, 'to_dict') else str(model_obj.params)
-                else:
-                    params = {}
-            
-                model_info_dict[name] = {
-                    'type': model_type,
-                    'name': model_info.get('name', name),
-                    'parameters': params
-                }
-            except Exception as e:
-                print(f"Error processing model {name}: {str(e)}")
-                model_info_dict[name] = {
-                    'type': 'Unknown',
-                    'name': name,
-                    'parameters': {}
-                }
-    
-        # Prepare model components with all unscaled data
-        model_components = {
-            'metadata': {
-                'target_name': cfg.target_column,
-                'model_name': cfg.model_name,
-                'created_at': datetime.now().isoformat(),
-                'version': '1.0',
-                'units': 'original_scale'
-            },
-            'models': model_info_dict,
-            'weights': {k: float(v) for k, v in ensemble_weights.items()},  # Ensure JSON serializable
-            'scalers': {
-                'feature_scaler': feature_scaler,
-                'target_scaler': target_scaler
-            },
-            'training_data': {
-                'last_features': last_train_features_unscaled.tolist()[0] if last_train_features_unscaled is not None else None,
-                'feature_columns': feature_columns,
-                'target': {
-                    'dates': y_train.index.astype(str).tolist() if hasattr(y_train, 'index') else list(range(len(y_train))),
-                    'values': y_train.tolist() if hasattr(y_train, 'tolist') else list(y_train)
-                }
-            },
-            'test_data': {
-                'actual': {
-                    'dates': y_test.index.astype(str).tolist() if hasattr(y_test, 'index') else list(range(len(y_test))),
-                    'values': y_test.tolist() if hasattr(y_test, 'tolist') else list(y_test)
+
+                    if model_type != 'str':  # Skip for Naive model
+                        if hasattr(model_obj, 'get_params'):
+                            params = model_obj.get_params()
+                        elif hasattr(model_obj, 'params'):
+                            params = getattr(model_obj.params, 'to_dict', lambda: str(model_obj.params))()
+
+                    model_info_dict[name] = {
+                        'type': model_type,
+                        'name': model_info.get('name', name),
+                        'parameters': params,
+                        'test_predictions': np.array(model_info.get('test_pred_unscaled', [])).tolist(),
+                        'future_predictions': np.array(model_info.get('future_pred_unscaled', [])).tolist()
+                    }
+                except Exception as e:
+                    print(f"Warning: Error processing model {name} - {str(e)}")
+                    model_info_dict[name] = {
+                        'type': 'Unknown',
+                        'name': name,
+                        'parameters': {},
+                        'test_predictions': [],
+                        'future_predictions': []
+                    }
+
+            # Get performance metrics ensuring all values are JSON serializable
+            performance_metrics = {}
+            if 'unscaled_metrics' in ensemble_results:
+                for k, v in ensemble_results['unscaled_metrics'].items():
+                    if isinstance(v, (np.generic)):
+                        performance_metrics[k] = float(v)
+                    else:
+                        performance_metrics[k] = v
+
+            # Prepare dates handling
+            def get_dates(data):
+                if hasattr(data, 'index') and hasattr(data.index, 'astype'):
+                    return data.index.astype(str).tolist()
+                return list(range(len(data)))
+
+            # Prepare model components
+            model_components = {
+                'metadata': {
+                    'target_name': cfg.target_column,
+                    'model_name': cfg.model_name,
+                    'created_at': datetime.now().isoformat(),
+                    'version': '1.0',
+                    'performance_metrics': performance_metrics
                 },
-                'predicted': {
-                    'dates': y_test.index.astype(str).tolist() if hasattr(y_test, 'index') else list(range(len(final_results))),
-                    'values': final_results.tolist() if hasattr(final_results, 'tolist') else list(final_results)
+                'ensemble_details': {
+                    'weights': {k: float(v) for k, v in ensemble_weights.items()},
+                    'performance_metrics': performance_metrics,
+                    'combined_predictions': {
+                        'test': np.array(final_results).tolist(),
+                        'future': forecasts_df['Forecast'].tolist()
+                    }
+                },
+                'models': model_info_dict,
+                'data': {
+                    'training': {
+                        'features': {
+                            'last_values': last_train_features_unscaled[0].tolist() if last_train_features_unscaled is not None else None,
+                            'columns': feature_columns
+                        },
+                        'target': {
+                            'dates': get_dates(y_train),
+                            'values': np.array(y_train).tolist()
+                        }
+                    },
+                    'testing': {
+                        'actual': {
+                            'dates': get_dates(y_test),
+                            'values': np.array(y_test).tolist()
+                        },
+                        'predicted': {
+                            'dates': get_dates(y_test),
+                            'values': np.array(final_results).tolist()
+                        }
+                    }
+                },
+                'forecasts': {
+                    'dates': forecasts_df.index.astype(str).tolist(),
+                    'values': forecasts_df['Forecast'].tolist(),
+                    'dataframe': forecasts_df.to_dict('list')
+                },
+                'configuration': {
+                    'target_column': cfg.target_column,
+                    'time_column': cfg.time_column,
+                    'feature_columns': feature_columns,
+                    'forecast_period': f"{cfg.years_forecast} years",
+                    'forecast_steps': cfg.forecast_steps
                 }
-            },
-            'forecasts': {
-                'dates': [str(date) for date in forecasts_df.index],
-                'values': forecasts_df['Forecast'].tolist(),
-                'dataframe': forecasts_df.to_dict('list')
-            },
-            'configuration': {
-                'target_column': cfg.target_column,
-                'time_column': cfg.time_column,
-                'feature_columns': feature_columns,
-                'forecast_period': f"{cfg.years_forecast} years",
-                'forecast_steps': cfg.forecast_steps,
-                'model_types': list(models_for_ensemble.keys())
             }
-        }
-    
-        # Save model
-        model_filename = save_dir / f"{cfg.model_name}.pkl"
-        try:
+
+            # Save model
+            model_filename = save_dir / f"{cfg.model_name}.pkl"
             joblib.dump(model_components, model_filename)
-            print(f"Unscaled ensemble model saved to {model_filename}")
-        except Exception as e:
-            print(f"Error saving model: {str(e)}")
-            return None
-    
-        # Save human-readable report
-        report_filename = save_dir / f"{cfg.model_name}_report.json"
-        try:
+            print(f"Ensemble model saved to {model_filename}")
+
+            # Save report
+            report_filename = save_dir / f"{cfg.model_name}_report.json"
             with open(report_filename, 'w') as f:
                 json.dump({
                     'model_name': cfg.model_name,
-                    'target_variable': cfg.target_column,
-                    'creation_date': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    'model_components': list(models_for_ensemble.keys()),
-                    'ensemble_weights': {k: round(float(v), 4) for k, v in ensemble_weights.items()},
-                    'forecast_summary': {
+                    'target': cfg.target_column,
+                    'created': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    'models': list(models_for_ensemble.keys()),
+                    'weights': {k: round(float(v), 4) for k, v in ensemble_weights.items()},
+                    'performance': performance_metrics,
+                    'forecast': {
                         'period': f"{cfg.years_forecast} years",
                         'steps': cfg.forecast_steps,
                         'values': forecasts_df['Forecast'].tolist(),
-                        'dates': [str(date) for date in forecasts_df.index]
-                    },
-                    'performance_metrics': final_results.get('metrics', {}) if hasattr(final_results, 'get') else {}
+                        'dates': forecasts_df.index.astype(str).tolist()
+                    }
                 }, f, indent=4)
             print(f"Report saved to {report_filename}")
+
+            return {
+                'model_path': str(model_filename),
+                'report_path': str(report_filename),
+                'forecast': forecasts_df.to_dict('list'),
+                'performance': performance_metrics
+            }
+
         except Exception as e:
-            print(f"Error saving report: {str(e)}")
-            return None
-    
-        return {
-            'model_path': str(model_filename),
-            'report_path': str(report_filename),
-            'forecast_values': forecasts_df['Forecast'].tolist(),
-            'forecast_dates': [str(date) for date in forecasts_df.index]
-        }
+            print(f"Critical error in save_ensemble_model_with_forecast: {str(e)}")
+            raise
 

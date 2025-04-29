@@ -1,18 +1,24 @@
 {
     "model_name": "shared_power",
-    "target_variable": "R\u00e9partition_\u00e9nergie_Building",
-    "creation_date": "2025-04-29 15:34:36",
-    "model_components": [
+    "target": "R\u00e9partition_\u00e9nergie_Building",
+    "created": "2025-04-29 22:44:51",
+    "models": [
         "ARIMA",
         "LinearRegression",
         "ElasticNet"
     ],
-    "ensemble_weights": {
+    "weights": {
         "ARIMA": 0.3914,
         "LinearRegression": 0.3914,
         "ElasticNet": 0.2171
     },
-    "forecast_summary": {
+    "performance": {
+        "MSE": 0.10538509510465148,
+        "MAE": 0.29155181798834445,
+        "RMSE": 0.3246307057329166,
+        "R2": 0.9637025413510828
+    },
+    "forecast": {
         "period": "5 years",
         "steps": 5,
         "values": [
@@ -23,12 +29,11 @@
             32.281853163926044
         ],
         "dates": [
-            "2024-12-31 00:00:00",
-            "2025-12-31 00:00:00",
-            "2026-12-31 00:00:00",
-            "2027-12-31 00:00:00",
-            "2028-12-31 00:00:00"
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
         ]
-    },
-    "performance_metrics": {}
+    }
 }

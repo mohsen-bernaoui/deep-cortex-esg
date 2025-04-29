@@ -59,7 +59,7 @@ def load_ensemble(model_path: Path, target_name: str):
 @app.get("/ensemble")
 async def get_ensemble_results(
     model_path: str = Query(..., description="Relative path to model from Models directory"),
-    target_name: str = Query(..., description="Target variable name (without .joblib extension)")
+    target_name: str = Query(..., description="Target variable name (without .pkl extension)")
 ):
     """Return model results for specified target"""
     try:
@@ -70,22 +70,49 @@ async def get_ensemble_results(
         if not full_path.exists():
             raise HTTPException(status_code=404, detail=f"Model path not found: {rel_path}")
         
-        model_data = load_ensemble(full_path, target_name)
+        # Load the model data
+        model_data = joblib.load(full_path / f"{target_name}.pkl")
         
-        return {
-            "train": model_data['training_data'],
-            "test_actual": model_data['test_data']['actual'],
-            "test_predicted": model_data['test_data']['predicted'],
-            "forecasts": model_data['forecasts'],
-            "weights": model_data['weights'],
-            "models": model_data['models'],
-            "metadata": model_data['metadata'],
-            "config": model_data['configuration']
+        # Structure the response to match your saved format
+        response = {
+            "metadata": model_data.get('metadata', {}),
+            "weights": model_data.get('weights', {}),
+            "models": model_data.get('models', {}),
+            "training_data": {
+                "last_features": model_data.get('data', {}).get('training', {}).get('features', {}).get('last_values'),
+                "feature_columns": model_data.get('data', {}).get('training', {}).get('features', {}).get('columns'),
+                "target": model_data.get('data', {}).get('training', {}).get('target', {})
+            },
+            "test_data": {
+                "actual": model_data.get('data', {}).get('testing', {}).get('actual', {}),
+                "predicted": model_data.get('data', {}).get('testing', {}).get('predicted', {})
+            },
+            "forecasts": model_data.get('forecasts', {}),
+            "configuration": model_data.get('configuration', {}),
+            "scalers": model_data.get('scalers', {}),
+            "performance_metrics": model_data.get('metadata', {}).get('performance_metrics', {})
         }
+        
+        # Add ensemble details if they exist
+        if 'ensemble_details' in model_data:
+            response.update({
+                "ensemble_details": {
+                    "weights": model_data['ensemble_details'].get('weights', {}),
+                    "combined_predictions": model_data['ensemble_details'].get('combined_predictions', {})
+                }
+            })
+        
+        return response
+        
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Model file '{target_name}.pkl' not found in path '{rel_path}'"
+        )
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Error loading model data: {str(e)}")
 
 @app.get("/models")
 async def list_available_models():
