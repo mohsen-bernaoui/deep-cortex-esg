@@ -25,7 +25,8 @@ class ModelConfig:
     random_state: int = 42
     epochs: int = 100
     batch_size: int = 32
-    
+    train_end: str = "2017-12-31"
+
     @property
     def data_paths(self):
         base_dir = Path(__file__).parent.parent  # Goes up to ESG Data New directory

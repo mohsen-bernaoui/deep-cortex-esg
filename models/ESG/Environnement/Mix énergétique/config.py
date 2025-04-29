@@ -11,7 +11,7 @@ class SharedPower(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="shared_power",
-            target_column="share_power_industry",
+            target_column="Répartition_énergie_Building",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",
@@ -19,6 +19,7 @@ class SharedPower(ModelConfig):
             feature_numbers=50,
             split_ratio=0.8,
             year_slip=2017,
+            train_end="2017-12-31",
             n_top_models=3,
             n_splits=5,
             n_iter=20,
