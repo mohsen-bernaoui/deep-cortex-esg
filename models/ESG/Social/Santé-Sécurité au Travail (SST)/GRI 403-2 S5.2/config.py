@@ -18,7 +18,8 @@ class WorkAccidentRatePerMillionHours(ModelConfig):
             lags=[1, 2, 3],
             feature_numbers=50,
             split_ratio=0.8,
-            year_slip=2017,train_end="2017-12-31",
+            year_slip=2017,
+            train_end="2017-12-31",
             test_end="2023-12-31",
             n_top_models=3,
             n_splits=5,
@@ -26,5 +27,7 @@ class WorkAccidentRatePerMillionHours(ModelConfig):
             random_state=42,
             epochs=100,
             batch_size=32,
+            years_forecast=5,
+            forecast_steps=5,
             path="Social/Santé-Sécurité au Travail (SST)/GRI 403-2 S5.2",
         )

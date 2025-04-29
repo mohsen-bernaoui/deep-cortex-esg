@@ -1,9 +1,0 @@
-{
-    "target_name": "CommunityNeedsAddressed",
-    "original_target": "Community_Needs_Addressed",
-    "created_at": "2025-04-28T08:26:37.168953",
-    "model_types": [
-        "GRU"
-    ],
-    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Social\\Communaut\u00e9slocales\\GRI 413-1 S10.2\\Community Needs"
-}
