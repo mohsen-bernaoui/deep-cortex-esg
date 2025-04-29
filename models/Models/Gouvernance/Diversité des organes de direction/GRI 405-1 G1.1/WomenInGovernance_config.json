@@ -1,0 +1,11 @@
+{
+    "target_name": "WomenInGovernance",
+    "original_target": "Percentage_Women_Governance",
+    "created_at": "2025-04-28T10:18:07.251775",
+    "model_types": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "save_path": "C:\\Users\\PC\\Desktop\\DeepCortex BETA\\ESG Data New\\Models\\Gouvernance\\Diversit\u00e9 des organes de direction\\GRI 405-1 G1.1"
+}
