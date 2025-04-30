@@ -1,0 +1,39 @@
+{
+    "model_name": "JobContractsRepartation",
+    "target": "Permanent_contract_pct",
+    "created": "2025-04-30 11:26:04",
+    "models": [
+        "Random Forest",
+        "XGBoost",
+        "ElasticNet"
+    ],
+    "weights": {
+        "XGBoost": 0.3988,
+        "Random Forest": 0.3107,
+        "ElasticNet": 0.2905
+    },
+    "performance": {
+        "MSE": 0.1481334104759016,
+        "MAE": 0.339030791472721,
+        "RMSE": 0.38488103418576186,
+        "R2": 0.7522744156209693
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            74.31487587071796,
+            74.32117303510692,
+            74.32616014178265,
+            74.33151501814179,
+            74.33564386526814
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

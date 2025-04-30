@@ -1,7 +1,7 @@
 {
     "model_name": "Reversibily",
     "target": "Caracter_reversible",
-    "created": "2025-04-29 23:21:32",
+    "created": "2025-04-30 08:50:10",
     "models": [
         "SVR",
         "XGBoost",

@@ -11,12 +11,12 @@ class NonRenewableMaterial(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="NonRenewableMaterial",
-            target_column="Non_Renewable_Materials_Used",
+            target_column="Non-Renewable Materials Ratio",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",
             lags=[1, 2, 3],
-            feature_numbers=50,
+            feature_numbers=30,
             split_ratio=0.8,
             year_slip=2017,
             train_end="2017-12-31",
@@ -25,7 +25,7 @@ class NonRenewableMaterial(ModelConfig):
             n_splits=5,
             n_iter=20,
             random_state=42,
-            epochs=100,
+            epochs=200,
             batch_size=32,
             years_forecast=5,
             path="Environnement/Matières/Non_Renewable_Materials_Used",

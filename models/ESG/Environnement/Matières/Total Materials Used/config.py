@@ -11,7 +11,7 @@ class TotalMaterialUsed(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="TotalMaterialUsed",
-            target_column="Total_Materials_Used_Proxy",
+            target_column="Total Materials Used (tonnes)",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",

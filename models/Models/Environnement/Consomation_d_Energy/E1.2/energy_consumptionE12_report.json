@@ -1,0 +1,39 @@
+{
+    "model_name": "energy_consumptionE12",
+    "target": "Indirect_Energy_Consumption_Composite",
+    "created": "2025-04-30 09:13:57",
+    "models": [
+        "Random Forest",
+        "SVR",
+        "ElasticNet"
+    ],
+    "weights": {
+        "SVR": 0.5891,
+        "ElasticNet": 0.2341,
+        "Random Forest": 0.1768
+    },
+    "performance": {
+        "MSE": 118862672133.81757,
+        "MAE": 296456.5713808772,
+        "RMSE": 344764.6619562648,
+        "R2": 0.8748785804073459
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            13453.90143010835,
+            13557.105344114705,
+            13662.04695959849,
+            13769.180635016171,
+            13876.011079032192
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "model_name": "CorruptionTrainingModelConfig",
+    "target": "anti_corruption_training_pct",
+    "created": "2025-04-30 10:26:48",
+    "models": [
+        "Naive",
+        "Random Forest",
+        "XGBoost"
+    ],
+    "weights": {
+        "XGBoost": 0.3596,
+        "Random Forest": 0.3302,
+        "Naive": 0.3103
+    },
+    "performance": {
+        "MSE": 6902.463531748063,
+        "MAE": 62.06756821071924,
+        "RMSE": 83.08106602438406,
+        "R2": -0.06740128713526405
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            28.25146484375,
+            28.180099487304688,
+            28.19293975830078,
+            28.19293975830078,
+            28.190959930419922
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

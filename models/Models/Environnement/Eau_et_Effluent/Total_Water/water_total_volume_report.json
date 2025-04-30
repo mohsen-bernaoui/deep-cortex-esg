@@ -1,0 +1,39 @@
+{
+    "model_name": "water_total_volume",
+    "target": "water_total_volume",
+    "created": "2025-04-30 09:20:25",
+    "models": [
+        "ARIMA",
+        "LinearRegression",
+        "ElasticNet"
+    ],
+    "weights": {
+        "ElasticNet": 0.627,
+        "ARIMA": 0.1865,
+        "LinearRegression": 0.1865
+    },
+    "performance": {
+        "MSE": 1.0746489572038762e-05,
+        "MAE": 0.002626615011324921,
+        "RMSE": 0.0032781838831948953,
+        "R2": 0.907633169562431
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            3.862399742239848,
+            3.8748061810381946,
+            3.887212619029592,
+            3.8996190563275492,
+            3.912025493029605
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

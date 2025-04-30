@@ -1,0 +1,39 @@
+{
+    "model_name": "WasteSentToLandfill",
+    "target": "Proportion_des_dechets_envoyes_en_decharge",
+    "created": "2025-04-30 09:21:50",
+    "models": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "weights": {
+        "LinearRegression": 0.3369,
+        "ARIMA": 0.3369,
+        "SARIMAX": 0.3262
+    },
+    "performance": {
+        "MSE": 0.41917866560789196,
+        "MAE": 0.552602139664136,
+        "RMSE": 0.6474400865005904,
+        "R2": 0.7667846437904394
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            16.937641776331517,
+            16.99855863365473,
+            17.05947549340513,
+            17.120392341089026,
+            17.181309182041854
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

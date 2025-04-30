@@ -11,12 +11,12 @@ class EnergyIntensityE211(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="energy_intensityE211",
-            target_column="Energy Intensity per GDP (kWh/USD)",
+            target_column="Energy Intensity Ratio",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",
             lags=[1, 2, 3],
-            feature_numbers=50,
+            feature_numbers=30,
             split_ratio=0.8,
             year_slip=2017,
             train_end="2017-12-31",

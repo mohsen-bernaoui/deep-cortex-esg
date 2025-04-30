@@ -11,7 +11,7 @@ class WasterTonnePerYear(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="waste_tonne_per_year",
-            target_column="Poids_total_dechets_geres_par_an",
+            target_column="Total waste generated (tonnes)",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(1)",

@@ -11,7 +11,7 @@ class SupplierPerformanceImprovementConfig(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="SupplierPerformanceImprovementConfig",
-            target_column="Termination_3yr_avg",
+            target_column="Supplier_Termination_Pct",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Popular Indicators",

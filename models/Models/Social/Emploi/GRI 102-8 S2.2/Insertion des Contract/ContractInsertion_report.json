@@ -1,0 +1,39 @@
+{
+    "model_name": "ContractInsertion",
+    "target": "Contrats_insertion",
+    "created": "2025-04-30 11:26:05",
+    "models": [
+        "ARIMA",
+        "SARIMAX",
+        "LinearRegression"
+    ],
+    "weights": {
+        "SARIMAX": 0.3651,
+        "ARIMA": 0.3453,
+        "LinearRegression": 0.2896
+    },
+    "performance": {
+        "MSE": 401837181.4391489,
+        "MAE": 17957.2610934404,
+        "RMSE": 20045.876918687016,
+        "R2": 0.9792188857705664
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            4562.341003167232,
+            4578.354424059349,
+            4594.3674225036275,
+            4610.380811556397,
+            4626.394271336276
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

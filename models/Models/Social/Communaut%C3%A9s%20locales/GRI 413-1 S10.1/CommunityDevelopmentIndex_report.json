@@ -1,0 +1,39 @@
+{
+    "model_name": "CommunityDevelopmentIndex",
+    "target": "Community_Development_Index",
+    "created": "2025-04-30 11:26:18",
+    "models": [
+        "MLP",
+        "Theta",
+        "ElasticNet"
+    ],
+    "weights": {
+        "Theta": 0.5601,
+        "ElasticNet": 0.2261,
+        "MLP": 0.2138
+    },
+    "performance": {
+        "MSE": 1.2050904736810193,
+        "MAE": 0.9166968483624,
+        "RMSE": 1.097766128863985,
+        "R2": -0.4954068569651786
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            61.85984873342332,
+            61.96754990173629,
+            62.07517232452688,
+            62.182717725965475,
+            62.290187795519
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

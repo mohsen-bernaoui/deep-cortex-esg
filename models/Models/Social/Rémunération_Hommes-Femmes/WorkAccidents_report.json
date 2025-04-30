@@ -1,0 +1,39 @@
+{
+    "model_name": "WorkAccidents",
+    "target": "Accidents_avec_arret",
+    "created": "2025-04-30 11:42:08",
+    "models": [
+        "XGBoost",
+        "LinearRegression",
+        "ElasticNet"
+    ],
+    "weights": {
+        "XGBoost": 0.4154,
+        "ElasticNet": 0.2991,
+        "LinearRegression": 0.2855
+    },
+    "performance": {
+        "MSE": 87.4234775606099,
+        "MAE": 5.10246769524487,
+        "RMSE": 9.350052275822307,
+        "R2": 0.8420405325030409
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            42.3597363494093,
+            42.370406069901414,
+            42.381075790393524,
+            42.39174551088564,
+            42.402415231377745
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

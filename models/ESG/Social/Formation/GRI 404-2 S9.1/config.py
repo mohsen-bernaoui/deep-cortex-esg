@@ -11,7 +11,7 @@ class EstimatedTrainingHoursPerEmployee(ModelConfig):
     def __init__(self):
         super().__init__(
             model_name="EstimatedTrainingHoursPerEmployee",
-            target_column="SST_Risk",
+            target_column="Estimated_Training_Hours",
             time_column="Year",
             drop_columns=['Country Name', 'Series Code', 'Country Code'],
             raw_data_path="P_Data_Extract_From_World_Development_Indicators(3)",
