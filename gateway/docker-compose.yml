@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  qwen3-06b:
+    build: .
+    container_name: ollama-qwen3-06b
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=qwen3:0.6b
+    volumes:
+      - qwen3_06b_data:/root/.ollama
+    restart: unless-stopped
+
+  smollm2-360m:
+    build: .
+    container_name: ollama-smollm2-360m
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=smollm2:360m
+    volumes:
+      - smollm2_360m_data:/root/.ollama
+    restart: unless-stopped
+
+  llama3-1b:
+    build: .
+    container_name: ollama-llama3-1b
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=llama3.2:1b
+    volumes:
+      - llama3_1b_data:/root/.ollama
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:alpine
+    container_name: ollama-gateway
+    ports:
+      - "9000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - qwen3-06b
+      - smollm2-360m
+      - llama3-1b
+    restart: unless-stopped
+
+volumes:
+  qwen3_06b_data:
+  smollm2_360m_data:
+  llama3_1b_data:
