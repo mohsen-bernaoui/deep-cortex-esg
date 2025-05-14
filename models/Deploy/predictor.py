@@ -8,6 +8,8 @@ from datetime import datetime
 from pathlib import Path
 import json
 
+# uvicorn predictor:app --reload
+
 app = FastAPI(
     title="ESG Models API",
     description="API for serving Environnement, Social, and Gouvernance models",

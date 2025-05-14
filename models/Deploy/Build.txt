@@ -1,0 +1,9 @@
+# Build all services
+docker build -t esg-environnement -f Dockerfile.environnement .
+docker build -t esg-social -f Dockerfile.social .
+docker build -t esg-gouvernance -f Dockerfile.gouvernance .
+
+# Run all services
+docker run -d -p 8000:8000 esg-environnement
+docker run -d -p 8001:8001 esg-social
+docker run -d -p 8002:8002 esg-gouvernance

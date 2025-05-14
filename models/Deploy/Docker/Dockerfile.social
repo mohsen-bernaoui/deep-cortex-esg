@@ -4,14 +4,14 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y libgomp1 && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY Deploy/Docker/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
 # Copy only Social models
 RUN mkdir -p /app/Models/Social
-COPY ./Models/Social /app/Models/Social
+COPY ../../Models/Social /app/Models/Social
 
 EXPOSE 8001
 CMD ["uvicorn", "predictor:app", "--host", "0.0.0.0", "--port", "8001"]

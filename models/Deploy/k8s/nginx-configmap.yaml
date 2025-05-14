@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+      upstream environnement {
+        server esg-environnement:8000;
+      }
+
+      upstream social {
+        server esg-social:8001;
+      }
+
+      upstream gouvernance {
+        server esg-gouvernance:8002;
+      }
+
+      server {
+        listen 80;
+
+        location /environnement/ {
+          proxy_pass http://environnement/;
+        }
+
+        location /social/ {
+          proxy_pass http://social/;
+        }
+
+        location /gouvernance/ {
+          proxy_pass http://gouvernance/;
+        }
+      }
+    }
