@@ -15,12 +15,14 @@ spec:
       containers:
         - name: nginx
           image: nginx:alpine
+          ports:
+            - containerPort: 80
           volumeMounts:
-            - name: nginx-config-volume
+            - name: nginx-config
               mountPath: /etc/nginx/nginx.conf
               subPath: nginx.conf
       volumes:
-        - name: nginx-config-volume
+        - name: nginx-config
           configMap:
             name: nginx-config
 
@@ -34,5 +36,6 @@ spec:
   selector:
     app: nginx-gateway
   ports:
-    - port: 80
+    - protocol: TCP
+      port: 80
       targetPort: 80

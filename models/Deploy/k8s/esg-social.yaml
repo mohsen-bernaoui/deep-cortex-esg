@@ -27,5 +27,6 @@ spec:
   selector:
     app: esg-social
   ports:
-    - port: 8001
+    - protocol: TCP
+      port: 8001
       targetPort: 8001

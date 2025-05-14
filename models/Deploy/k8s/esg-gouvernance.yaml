@@ -27,5 +27,6 @@ spec:
   selector:
     app: esg-gouvernance
   ports:
-    - port: 8002
+    - protocol: TCP
+      port: 8002
       targetPort: 8002

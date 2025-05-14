@@ -24,14 +24,20 @@ data:
 
         location /environnement/ {
           proxy_pass http://environnement/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
         }
 
         location /social/ {
           proxy_pass http://social/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
         }
 
         location /gouvernance/ {
           proxy_pass http://gouvernance/;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
         }
       }
     }

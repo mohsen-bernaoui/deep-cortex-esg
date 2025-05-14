@@ -7,3 +7,6 @@ docker build -t esg-gouvernance -f Deploy/Docker/Dockerfile.gouvernance .
 docker run -d -p 8000:8000 esg-environnement
 docker run -d -p 8001:8001 esg-social
 docker run -d -p 8002:8002 esg-gouvernance
+
+# docker compose build 
+docker-compose -f Deploy/Docker/docker-compose.yml up --build
