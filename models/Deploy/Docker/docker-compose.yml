@@ -16,8 +16,6 @@ services:
       context: ../../
       dockerfile: Deploy/Docker/Dockerfile.environnement
     image: esg-environnement
-    ports:
-      - "8000:8000"
     volumes:
       - ../../Models/Environnement:/Models/Environnement
       - ../../Deploy/predictor.py:/app/predictor.py
@@ -27,8 +25,6 @@ services:
       context: ../../
       dockerfile: Deploy/Docker/Dockerfile.social
     image: esg-social
-    ports:
-      - "8001:8001"
     volumes:
       - ../../Models/Social:/Models/Social
       - ../../Deploy/predictor.py:/app/predictor.py
@@ -38,8 +34,6 @@ services:
       context: ../../
       dockerfile: Deploy/Docker/Dockerfile.gouvernance
     image: esg-gouvernance
-    ports:
-      - "8002:8002"
     volumes:
       - ../../Models/Gouvernance:/Models/Gouvernance
       - ../../Deploy/predictor.py:/app/predictor.py
