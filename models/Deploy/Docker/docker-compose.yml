@@ -1,4 +1,5 @@
-version: '3.8'
+name: esg-models
+
 services:
   gateway:
     image: nginx:alpine
@@ -10,12 +11,14 @@ services:
       - environnement
       - social
       - gouvernance
+    container_name: esg-models-gateway
 
   environnement:
     build:
       context: ../../
       dockerfile: Deploy/Docker/Dockerfile.environnement
     image: esg-environnement
+    container_name: esg-models-environnement
     volumes:
       - ../../Models/Environnement:/Models/Environnement
       - ../../Deploy/predictor.py:/app/predictor.py
@@ -25,6 +28,7 @@ services:
       context: ../../
       dockerfile: Deploy/Docker/Dockerfile.social
     image: esg-social
+    container_name: esg-models-social
     volumes:
       - ../../Models/Social:/Models/Social
       - ../../Deploy/predictor.py:/app/predictor.py
@@ -34,6 +38,7 @@ services:
       context: ../../
       dockerfile: Deploy/Docker/Dockerfile.gouvernance
     image: esg-gouvernance
+    container_name: esg-models-gouvernance
     volumes:
       - ../../Models/Gouvernance:/Models/Gouvernance
       - ../../Deploy/predictor.py:/app/predictor.py
