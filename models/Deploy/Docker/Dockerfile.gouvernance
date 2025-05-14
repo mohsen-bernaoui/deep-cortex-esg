@@ -14,4 +14,5 @@ RUN mkdir -p /app/Models/Gouvernance
 COPY ../../Models/Gouvernance /app/Models/Gouvernance
 
 EXPOSE 8002
+COPY Deploy/predictor.py /app/predictor.py
 CMD ["uvicorn", "predictor:app", "--host", "0.0.0.0", "--port", "8002"]

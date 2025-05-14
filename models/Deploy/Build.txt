@@ -1,7 +1,7 @@
 # Build all services
-docker build -t esg-environnement -f Dockerfile.environnement .
-docker build -t esg-social -f Dockerfile.social .
-docker build -t esg-gouvernance -f Dockerfile.gouvernance .
+docker build -t esg-environnement -f Deploy/Docker/Dockerfile.environnement .
+docker build -t esg-social -f Deploy/Docker/Dockerfile.social .
+docker build -t esg-gouvernance -f Deploy/Docker/Dockerfile.gouvernance .
 
 # Run all services
 docker run -d -p 8000:8000 esg-environnement
