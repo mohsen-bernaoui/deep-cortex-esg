@@ -17,4 +17,4 @@ echo "Pulling model: ${OLLAMA_MODEL}"
 ollama pull "${OLLAMA_MODEL}"
 
 # Now bring the server to the foreground
-fg %1
+wait
