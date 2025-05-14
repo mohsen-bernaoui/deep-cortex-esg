@@ -1,18 +1,24 @@
 FROM python:3.10-slim
 
+# Create directory structure
+RUN mkdir -p /Models/Gouvernance /app
+
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y libgomp1 && rm -rf /var/lib/apt/lists/*
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
+# Install Python dependencies
 COPY Deploy/Docker/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# Copy application files
+COPY Deploy/predictor.py .
 
-# Copy only Gouvernance models
-RUN mkdir -p /app/Models/Gouvernance
-COPY ../../Models/Gouvernance /app/Models/Gouvernance
+# Copy only Gouvernance models to root /Models
+COPY Models/Gouvernance /Models/Gouvernance
 
 EXPOSE 8002
-COPY Deploy/predictor.py /app/predictor.py
 CMD ["uvicorn", "predictor:app", "--host", "0.0.0.0", "--port", "8002"]

@@ -1,18 +1,26 @@
 FROM python:3.10-slim
 
+# Create directory structure
+RUN mkdir -p /Models/Environnement /app
+
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y libgomp1 && rm -rf /var/lib/apt/lists/*
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 
+# Install Python dependencies
 COPY Deploy/Docker/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# Copy application files
+COPY Deploy/predictor.py .
 
-# Copy only Environnement models
-RUN mkdir -p /app/Models/Environnement
-COPY ../../Models/Environnement /app/Models/Environnement
+# Copy only Environmental models to root /Models
+COPY Models/Environnement /Models/Environnement
 
 EXPOSE 8000
-COPY Deploy/predictor.py /app/predictor.py
+
+# Start FastAPI app
 CMD ["uvicorn", "predictor:app", "--host", "0.0.0.0", "--port", "8000"]
