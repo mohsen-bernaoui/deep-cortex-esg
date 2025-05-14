@@ -7,7 +7,7 @@ from typing import Dict, List, Optional
 from datetime import datetime
 from pathlib import Path
 import json
-# uvicorn predictor:app --reload
+
 app = FastAPI(
     title="ESG Models API",
     description="API for serving Environnement, Social, and Gouvernance models",
@@ -23,7 +23,7 @@ app.add_middleware(
 )
 
 # Use relative path for Docker compatibility
-project_root = Path("C:/Users/PC/Desktop/DeepCortex BETA/ESG Data New")
+project_root = Path(__file__).parent.parent
 MODELS_BASE = project_root / "Models"
 
 class ForecastRequest(BaseModel):
@@ -33,27 +33,33 @@ class ForecastRequest(BaseModel):
 
 def clean_path(path: str) -> Path:
     """Sanitize and normalize path input"""
-    # Remove any leading/trailing slashes or dots
     path = path.strip("/\\.")
-    # Replace any path manipulation attempts
     path = path.replace("../", "").replace("..\\", "")
     return Path(path)
 
 def load_ensemble(model_path: Path, target_name: str):
     """Load the ensemble model from the specified path"""
+    # First try with exact filename
     full_path = model_path / f"{target_name}.pkl"
+    
+    # If not found, try to find a matching file (case insensitive)
     if not full_path.exists():
-        raise HTTPException(
-            status_code=404, 
-            detail=f"Model for target '{target_name}' not found at path '{model_path}'"
-        )
+        matching_files = [f for f in os.listdir(model_path) 
+                        if f.lower().startswith(target_name.lower()) and f.endswith('.pkl')]
+        if matching_files:
+            full_path = model_path / matching_files[0]
+        else:
+            raise HTTPException(
+                status_code=404, 
+                detail=f"Model for target '{target_name}' not found at path '{model_path}'"
+            )
     
     try:
         return joblib.load(full_path)
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Error loading model: {str(e)}. You may need to re-save your models without TensorFlow objects."
+            detail=f"Error loading model: {str(e)}"
         )
 
 @app.get("/ensemble")
@@ -63,17 +69,14 @@ async def get_ensemble_results(
 ):
     """Return model results for specified target"""
     try:
-        # Sanitize and construct full model path
         rel_path = clean_path(model_path)
         full_path = MODELS_BASE / rel_path
         
         if not full_path.exists():
             raise HTTPException(status_code=404, detail=f"Model path not found: {rel_path}")
         
-        # Load the model data
-        model_data = joblib.load(full_path / f"{target_name}.pkl")
+        model_data = load_ensemble(full_path, target_name)
         
-        # Structure the response to match your saved format
         response = {
             "metadata": model_data.get('metadata', {}),
             "weights": model_data.get('weights', {}),
@@ -93,7 +96,6 @@ async def get_ensemble_results(
             "performance_metrics": model_data.get('metadata', {}).get('performance_metrics', {})
         }
         
-        # Add ensemble details if they exist
         if 'ensemble_details' in model_data:
             response.update({
                 "ensemble_details": {
@@ -104,13 +106,6 @@ async def get_ensemble_results(
         
         return response
         
-    except FileNotFoundError:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Model file '{target_name}.pkl' not found in path '{rel_path}'"
-        )
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error loading model data: {str(e)}")
 
@@ -121,8 +116,9 @@ async def list_available_models():
     
     for root, _, files in os.walk(MODELS_BASE):
         rel_path = Path(root).relative_to(MODELS_BASE)
-        joblib_files = [f[:-7] for f in files if f.endswith('.pkl')]
+        joblib_files = [f.replace('.pkl', '') for f in files if f.endswith('.pkl')]
         if joblib_files:
-            available_models[str(rel_path)] = joblib_files
+            path_key = str(rel_path).replace('\\', '/')
+            available_models[path_key] = joblib_files
     
     return available_models
