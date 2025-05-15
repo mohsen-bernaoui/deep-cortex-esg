@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  esg-rag:
+    build: .
+    container_name: esg-rag
+    ports:
+      - "8003:8000"
+    volumes:
+      - ./ESG Documents:/app/data/ESG Documents  
+      - chroma_data:/data/chroma                 
+    depends_on:
+      - esg-models-gateway
+      - ollama-gateway
+    environment:
+      - ESG_GATEWAY_URL=http://esg-models-gateway
+      - LLM_GATEWAY_URL=http://ollama-gateway:9000
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+
+volumes:
+  chroma_data:

@@ -1,0 +1,8 @@
+#NEW local env
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r Deploy/requirements.txt
+#to run 
+python -m run_local
+
+Note: run models & esg-models container
