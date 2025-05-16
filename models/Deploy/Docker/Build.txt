@@ -1,4 +1,4 @@
-# Build all services
+# Build all services in the root path of the project
 docker build -t esg-environnement -f Deploy/Docker/Dockerfile.environnement .
 docker build -t esg-social -f Deploy/Docker/Dockerfile.social .
 docker build -t esg-gouvernance -f Deploy/Docker/Dockerfile.gouvernance .
@@ -10,3 +10,32 @@ docker run -d -p 8002:8002 esg-gouvernance
 
 # docker compose build 
 docker-compose -f Deploy/Docker/docker-compose.yml up --build
+
+# Api Output
+Environment http://localhost:80/environnement
+Social  http://localhost:80/social
+Governance http://localhost:80/gouvernance
+
+# To check the models of each ESG add "/modles" like so:
+
+- /environnement/models
+- /social/models
+- /gouvernance/models
+The response will be an json Object with 
+{
+    "Path":[
+        "ModelName",
+        "ModelName"
+    ]
+}
+A PATH can have or or multiple 
+
+# To get the metrics from a Specific ModelName
+for each ESG specify the esg type in the param then add /ensemble as per the example
+- /environnement/ensemble
+- /social/ensemble
+- /gouvernance/ensemble
+then  Add two queries 
+1st query is for model path model_path and target_name
+the model_path being a model_path corresponding the path found in the "/models" for the corresponding ESG type
+and the model target_name being the ModelName found in the "/models" for the corresponding ESG type
