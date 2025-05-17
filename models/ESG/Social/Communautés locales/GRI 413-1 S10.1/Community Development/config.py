@@ -29,5 +29,5 @@ class CommunityDevelopmentIndex(ModelConfig):
             batch_size=32,
             years_forecast=5,
             forecast_steps=5,
-            path="Social/Communaut%C3%A9s%20locales/GRI 413-1 S10.1",
+            path="Social/Communautés locales/GRI 413-1 S10.1",
         )
