@@ -6,7 +6,7 @@ const {
   ESGMetrics,
 } = require("../../models/ESG Metrics");
 
-const baseUrl = process.env.MODEL_API_URL ;
+const baseUrl = process.env.MODEL_API_URL;
 
 const modelCategoryEndpoints = {
   environment: `${baseUrl}/environnement/models`,
@@ -111,18 +111,12 @@ async function saveModelMetrics(category, modelPath, targetName, metricsData) {
 
 async function syncCategoryModels(category) {
   try {
-    console.log(`Starting synchronization of ${category} models...`);
-
     const models = await getAvailableModels(category);
     const results = [];
 
     for (const [modelPath, targets] of Object.entries(models)) {
       for (const targetName of targets) {
         try {
-          console.log(
-            `Fetching ${category} model: ${modelPath}, target: ${targetName}`
-          );
-
           const metricsData = await fetchModelMetrics(
             category,
             modelPath,
@@ -136,10 +130,6 @@ async function syncCategoryModels(category) {
             metricsData
           );
           results.push(savedMetrics);
-
-          console.log(
-            `Successfully saved ${category} model: ${modelPath}, target: ${targetName}`
-          );
         } catch (error) {
           console.error(
             `Error processing ${category} model ${modelPath}/${targetName}:`,
@@ -149,9 +139,6 @@ async function syncCategoryModels(category) {
       }
     }
 
-    console.log(
-      `Completed synchronization of ${category} models. Processed ${results.length} models.`
-    );
     return results;
   } catch (error) {
     console.error(`Error syncing ${category} models:`, error.message);
@@ -161,8 +148,6 @@ async function syncCategoryModels(category) {
 
 async function syncAllESGModels() {
   try {
-    console.log("Starting synchronization of all ESG models...");
-
     const results = {
       environment: [],
       social: [],
@@ -177,7 +162,6 @@ async function syncAllESGModels() {
       }
     }
 
-    console.log("Completed synchronization of all ESG models.");
     return results;
   } catch (error) {
     console.error("Error in syncAllESGModels:", error.message);
