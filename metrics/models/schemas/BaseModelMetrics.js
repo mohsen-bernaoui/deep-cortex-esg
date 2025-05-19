@@ -1,34 +1,12 @@
-// models/schemas/BaseModelMetrics.js
 const mongoose = require("mongoose");
 
-/**
- * Base schema for all model metrics
- * Contains common fields across all ESG categories
- */
 const BaseModelMetricsSchema = new mongoose.Schema(
   {
-    target_name: {
-      type: String,
-      required: true,
-      index: true,
-    },
-    model_name: {
-      type: String,
-      required: true,
-    },
-    model_path: {
-      type: String,
-      required: true,
-      index: true,
-    },
-    created_at: {
-      type: Date,
-      default: Date.now,
-    },
-    version: {
-      type: String,
-      default: "1.0",
-    },
+    target_name: { type: String, required: true, index: true },
+    model_name: { type: String, required: true },
+    model_path: { type: String, required: true, index: true },
+    created_at: { type: Date, default: Date.now },
+    version: { type: String, default: "1.0" },
     performance_metrics: {
       MSE: Number,
       MAE: Number,
@@ -38,12 +16,8 @@ const BaseModelMetricsSchema = new mongoose.Schema(
     models: {
       type: Map,
       of: {
-        type: {
-          type: String,
-        },
-        name: {
-          type: String,
-        },
+        type: { type: String },
+        name: { type: String },
         parameters: mongoose.Schema.Types.Mixed,
         test_predictions: [Number],
         future_predictions: [Number],
@@ -86,21 +60,13 @@ const BaseModelMetricsSchema = new mongoose.Schema(
         future: [Number],
       },
     },
-    lastUpdated: {
-      type: Date,
-      default: Date.now,
-    },
+    lastUpdated: { type: Date, default: Date.now },
   },
-  {
-    timestamps: true,
-    strict: false, // Allow for flexibility in model data
-  }
+  { timestamps: true }
 );
 
-// Add indexes for better query performance
 BaseModelMetricsSchema.index(
   { model_path: 1, target_name: 1 },
   { unique: true }
 );
-
 module.exports = BaseModelMetricsSchema;
