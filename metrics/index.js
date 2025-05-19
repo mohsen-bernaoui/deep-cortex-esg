@@ -6,9 +6,9 @@ const {
   runManualUpdate,
 } = require("./services/cron/esgMetricsJob");
 const {
-  EnvironmentModel,
-  SocialModel,
-  GovernanceModel,
+  EnvironmentModelMetrics,
+  SocialModelMetrics,
+  GovernanceModelMetrics,
   ESGMetrics,
 } = require("./models");
 
@@ -68,13 +68,13 @@ connectDB()
         let Model;
         switch (category) {
           case "environment":
-            Model = EnvironmentModel;
+            Model = EnvironmentModelMetrics;
             break;
           case "social":
-            Model = SocialModel;
+            Model = SocialModelMetrics;
             break;
           case "governance":
-            Model = GovernanceModel;
+            Model = GovernanceModelMetrics;
             break;
           default:
             return res.status(400).json({ error: "Invalid category" });
