@@ -1,4 +1,4 @@
-const CompanyRoutes = require("./CompanyRoutes");
+const CompanyRoutes = require("./Company Routes");
 const express = require("express");
 const router = express.Router();
 
