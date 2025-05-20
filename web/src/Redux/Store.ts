@@ -15,8 +15,11 @@ import socialDocumentsReducer from "./Company/Documents/ESG/Social Documents Sli
 import governanceDocumentsReducer from "./Company/Documents/ESG/Governance Documents Slice";
 import MetricsReducer from "./Company/Metrics/Metrics Slice";
 import PromotionReducer from "./Company/Company Request/Promotion Request Slice";
-//
 import PermissionReducer from "./Company/Permission/Permissions Slice";
+import environmentReducer from "./ESG Metrics/EnvironmentSlice";
+import socialReducer from "./ESG Metrics/SocialSlice";
+import governanceReducer from "./ESG Metrics/GovernanceSlice";
+import esgMetricsReducer from "./ESG Metrics/ESGMetricsSlice";
 export const store = configureStore({
     reducer: {
         User: userReducer,
@@ -35,6 +38,10 @@ export const store = configureStore({
         GovernanceDocuments: governanceDocumentsReducer,
         Metrics: MetricsReducer,
         Permissions: PermissionReducer,
+        EnvironmentMetrics: environmentReducer,
+        SocialMetrics: socialReducer,
+        GovernanceMetrics: governanceReducer,
+        EsgMetrics: esgMetricsReducer,
     },
 });
 
