@@ -1,5 +1,3 @@
-// models/index.js
-const mongoose = require("mongoose");
 const EnvironmentModelMetrics = require("./schemas/EnvironmentModelMetrics");
 const SocialModelMetrics = require("./schemas/SocialModelMetrics");
 const GovernanceModelMetrics = require("./schemas/GovernanceModelMetrics");

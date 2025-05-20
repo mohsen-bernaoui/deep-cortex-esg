@@ -9,6 +9,7 @@ const winston = require("winston");
 const rateLimit = require("express-rate-limit");
 const errorHandler = require("./middlewares/errorHandler");
 const loggerMiddleware = require("./middlewares/loggerMiddleware");
+const { scheduleMetricsUpdate } = require("./services/cron/esgMetricsJob");
 const logger = require("./config/logger");
 const app = express();
 
@@ -55,13 +56,16 @@ app.use((err, req, res, next) => {
 const initializeErrorHandler = () => {
   app.use(errorHandler);
 };
-
+const initializeCronJobs = () => {
+  scheduleMetricsUpdate();
+};
 const initializeApp = async () => {
   try {
     await connectDB();
     initializeMiddlewares();
     initializeRoutes();
     initializeErrorHandler();
+    initializeCronJobs();
   } catch (error) {
     logger.error("Error during app initialization: ", error);
     throw error;
