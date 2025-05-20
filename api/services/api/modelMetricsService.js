@@ -60,22 +60,26 @@ async function fetchModelMetrics(category, modelPath, targetName) {
 
 async function saveModelMetrics(category, modelPath, targetName, metricsData) {
   try {
-    const ModelSchema = modelMap[category];
+    const Model = modelMap[category];
+    if (!Model) {
+      throw new Error(`No model found for category: ${category}`);
+    }
 
     const dataToSave = {
       model_path: modelPath,
       target_name: targetName,
-      model_name: metricsData.metadata.model_name,
-      performance_metrics: metricsData.metadata.performance_metrics,
-      models: metricsData.models,
-      training_data: metricsData.training_data,
-      test_data: metricsData.test_data,
-      forecasts: metricsData.forecasts,
-      configuration: metricsData.configuration,
-      ensemble_details: metricsData.ensemble_details,
+      model_name: metricsData.metadata?.model_name || "",
+      performance_metrics: metricsData.metadata?.performance_metrics || {},
+      models: metricsData.models || [],
+      training_data: metricsData.training_data || {},
+      test_data: metricsData.test_data || {},
+      forecasts: metricsData.forecasts || [],
+      configuration: metricsData.configuration || {},
+      ensemble_details: metricsData.ensemble_details || {},
       lastUpdated: new Date(),
     };
 
+    // Parse GRI reference and categories from the model path
     if (modelPath.includes("/")) {
       const pathParts = modelPath.split("/");
       const commonData = {
@@ -93,7 +97,7 @@ async function saveModelMetrics(category, modelPath, targetName, metricsData) {
       }
     }
 
-    const result = await ModelSchema.findOneAndUpdate(
+    const result = await Model.findOneAndUpdate(
       { model_path: modelPath, target_name: targetName },
       dataToSave,
       { upsert: true, new: true }
@@ -111,12 +115,17 @@ async function saveModelMetrics(category, modelPath, targetName, metricsData) {
 
 async function syncCategoryModels(category) {
   try {
+    console.log(`Starting synchronization of ${category} models...`);
     const models = await getAvailableModels(category);
     const results = [];
 
     for (const [modelPath, targets] of Object.entries(models)) {
       for (const targetName of targets) {
         try {
+          console.log(
+            `Processing ${category} model: ${modelPath}, target: ${targetName}`
+          );
+
           const metricsData = await fetchModelMetrics(
             category,
             modelPath,
@@ -130,6 +139,10 @@ async function syncCategoryModels(category) {
             metricsData
           );
           results.push(savedMetrics);
+
+          console.log(
+            `Successfully saved ${category} model: ${modelPath}, target: ${targetName}`
+          );
         } catch (error) {
           console.error(
             `Error processing ${category} model ${modelPath}/${targetName}:`,
@@ -139,6 +152,9 @@ async function syncCategoryModels(category) {
       }
     }
 
+    console.log(
+      `Completed synchronization of ${category} models. Processed ${results.length} models.`
+    );
     return results;
   } catch (error) {
     console.error(`Error syncing ${category} models:`, error.message);
@@ -148,30 +164,28 @@ async function syncCategoryModels(category) {
 
 async function syncAllESGModels() {
   try {
+    console.log("Starting synchronization of all ESG models...");
+
     const results = {
-      environment: [],
-      social: [],
-      governance: [],
+      environment: await syncCategoryModels("environment"),
+      social: await syncCategoryModels("social"),
+      governance: await syncCategoryModels("governance"),
     };
 
-    for (const category of Object.keys(modelCategoryEndpoints)) {
-      try {
-        results[category] = await syncCategoryModels(category);
-      } catch (error) {
-        console.error(`Error syncing ${category} category:`, error.message);
-      }
-    }
-
+    console.log("Completed synchronization of all ESG models.");
     return results;
   } catch (error) {
     console.error("Error in syncAllESGModels:", error.message);
     throw error;
   }
 }
+
 async function calculateESGScores(results) {
   const getAverageR2 = (metrics) => {
     if (!metrics || !metrics.length) return 0;
-    const validMetrics = metrics.filter((m) => m.performance_metrics?.R2);
+    const validMetrics = metrics.filter(
+      (m) => m.performance_metrics?.R2 !== undefined
+    );
     if (!validMetrics.length) return 0;
     return (
       validMetrics.reduce((sum, m) => sum + m.performance_metrics.R2, 0) /
@@ -191,50 +205,58 @@ async function calculateESGScores(results) {
     dataQuality: (envR2 + socialR2 + govR2) / 3,
     dataCompleteness: Math.min(
       1,
-      (results.environment?.length ||
-        0 + results.social?.length ||
-        0 + results.governance?.length ||
-        0) / 30
+      ((results.environment?.length || 0) +
+        (results.social?.length || 0) +
+        (results.governance?.length || 0)) /
+        30
     ),
   };
 }
+
 async function updateESGMetrics(results) {
-  const now = new Date();
-  const year = now.getFullYear();
-  const quarter = Math.floor(now.getMonth() / 3) + 1;
-  const company = "DefaultCompany";
+  try {
+    const now = new Date();
+    const year = now.getFullYear();
+    const quarter = Math.floor(now.getMonth() / 3) + 1;
+    const company = "DefaultCompany";
 
-  const scores = await calculateESGScores(results);
+    const scores = await calculateESGScores(results);
 
-  const metrics = await ESGMetrics.findOneAndUpdate(
-    { company, year, quarter },
-    {
-      company,
-      year,
-      quarter,
-      environment_metrics: results.environment?.map((m) => m._id) || [],
-      social_metrics: results.social?.map((m) => m._id) || [],
-      governance_metrics: results.governance?.map((m) => m._id) || [],
-      environment_score: scores.environment,
-      social_score: scores.social,
-      governance_score: scores.governance,
-      overall_esg_score: scores.overall,
-      metadata: {
-        generated_at: new Date(),
-        data_quality_score: scores.dataQuality,
-        data_completeness: scores.dataCompleteness,
+    const metrics = await ESGMetrics.findOneAndUpdate(
+      { company, year, quarter },
+      {
+        company,
+        year,
+        quarter,
+        environment_metrics: results.environment?.map((m) => m._id) || [],
+        social_metrics: results.social?.map((m) => m._id) || [],
+        governance_metrics: results.governance?.map((m) => m._id) || [],
+        environment_score: scores.environment,
+        social_score: scores.social,
+        governance_score: scores.governance,
+        overall_esg_score: scores.overall,
+        metadata: {
+          generated_at: new Date(),
+          data_quality_score: scores.dataQuality,
+          data_completeness: scores.dataCompleteness,
+        },
       },
-    },
-    { upsert: true, new: true }
-  );
+      { upsert: true, new: true }
+    );
 
-  return metrics;
+    return metrics;
+  } catch (error) {
+    console.error("Error in updateESGMetrics:", error.message);
+    throw error;
+  }
 }
+
 module.exports = {
   getAvailableModels,
   fetchModelMetrics,
   saveModelMetrics,
   syncCategoryModels,
   syncAllESGModels,
+  calculateESGScores,
   updateESGMetrics,
 };

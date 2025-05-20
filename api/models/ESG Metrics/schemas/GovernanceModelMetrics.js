@@ -1,16 +1,16 @@
 const mongoose = require("mongoose");
 const BaseModelMetricsSchema = require("./BaseModelMetrics");
-// Social Model
-const SocialSchema = new mongoose.Schema({
-  category: { type: String, default: "social", enum: ["social"] },
-  socialSpecificData: {
+// Governance Model
+const GovernanceSchema = new mongoose.Schema({
+  category: { type: String, default: "governance", enum: ["governance"] },
+  governanceSpecificData: {
     category: String,
     subcategory: String,
     gri_reference: String,
   },
 });
-const SocialModel = mongoose.model(
-  "SocialModel",
-  SocialSchema.add(BaseModelMetricsSchema)
+const GovernanceModel = mongoose.model(
+  "GovernanceModel",
+  GovernanceSchema.add(BaseModelMetricsSchema)
 );
-module.exports = SocialModel;
+module.exports = GovernanceModel;

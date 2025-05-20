@@ -6,14 +6,10 @@ const {
   ESGMetrics,
 } = require("../../models/ESG Metrics");
 
-const healthCheck = (req, res) => {
-  res.json({ status: "ok", timestamp: new Date() });
-};
-
 const syncESGData = async (req, res) => {
   try {
     const result = await runManualUpdate();
-    res.json({ success: true, result });
+    res.json({ success: true, ESGMetric: result });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -24,7 +20,7 @@ const getESGMetrics = async (req, res) => {
     const metrics = await ESGMetrics.find()
       .sort({ year: -1, quarter: -1 })
       .limit(10);
-    res.json(metrics);
+    res.json({ success: true, ESGMetric: metrics });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -32,11 +28,23 @@ const getESGMetrics = async (req, res) => {
 
 const getESGMetricById = async (req, res) => {
   try {
-    const metric = await ESGMetrics.findById(req.params.id)
-      .populate("environment_metrics")
-      .populate("social_metrics")
-      .populate("governance_metrics");
-    res.json(metric);
+    const metric = await ESGMetrics.findById(req.params.id);
+    const environmentMetrics = await EnvironmentModelMetrics.find({
+      _id: { $in: metric.environment_metrics },
+    });
+    const socialMetrics = await SocialModelMetrics.find({
+      _id: { $in: metric.social_metrics },
+    });
+    const governanceMetrics = await GovernanceModelMetrics.find({
+      _id: { $in: metric.governance_metrics },
+    });
+    res.json({
+      success: true,
+      ESGMetric: metric,
+      EnvironmentMetrics: environmentMetrics,
+      SocialMetrics: socialMetrics,
+      GovernanceMetrics: governanceMetrics,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -73,7 +81,6 @@ const getCategoryMetrics = async (req, res) => {
   }
 };
 module.exports = {
-  healthCheck,
   syncESGData,
   getESGMetrics,
   getESGMetricById,
