@@ -80,7 +80,7 @@ const EnvironmentDashboard: React.FC = () => {
         </h2>
         <Button
           variant="outline"
-          onClick={() => refetch()}
+          onClick={() => FetchData()}
           disabled={isLoading}
         >
           {isLoading ? (
