@@ -25,8 +25,7 @@ const GeneralDashboard: React.FC = () => {
     (state: RootState) => state.EsgMetrics.currentMetrics
   );
 
-  const currentMetrics = currentMetricsArray?.[0] ?? null;
-  console.log("🚀 ~ currentMetrics:", currentMetrics);
+  const currentMetrics = currentMetricsArray ?? null;
   const { addToReport } = useReportStore();
 
   const handleAddToReport = (componentId: string, title: string) => {

@@ -62,7 +62,7 @@ export const useFetchESGMetrics = () => {
           title: "Données ESG récupérées",
           description: "Les données ESG ont été récupérées avec succès.",
         });
-        const ESGMetric = data.ESGMetric;
+        const ESGMetric = data.ESGMetric[0];
         dispatch(setCurrentMetrics(ESGMetric));
       },
       onError: () => {

@@ -1,7 +1,10 @@
 import type React from "react";
-import { useSelector } from "react-redux";
-import { useFetchESGMetricById } from "@/Hooks/Service/ESG Metrics/Company";
-import type { RootState } from "@/Redux/Store";
+import { useEffect } from "react";
+import {
+  useFetchESGMetricById,
+  useFetchESGMetrics,
+} from "@/Hooks/Service/ESG Metrics/Company";
+import { useAppSelector } from "@/Redux/Store";
 import {
   Card,
   CardContent,
@@ -11,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Loader2, RefreshCw, ArrowRight } from 'lucide-react';
+import { Loader2, RefreshCw, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useReportStore } from "@/lib/report-store";
 import EnvironmentScoreOverview from "./environment-score-overview";
@@ -19,22 +22,24 @@ import EnvironmentMetricsTable from "./environment-metrics-table";
 import EnvironmentCategoryBreakdown from "./environment-category-breakdown";
 import EnvironmentPerformanceMetrics from "./environment-performance-metrics";
 import EnvironmentForecastChart from "./environment-forecast-chart";
-import { useEffect } from "react";
 
 const EnvironmentDashboard: React.FC = () => {
-  const currentMetricsArray = useSelector(
-    (state: RootState) => state.EsgMetrics.currentMetrics
-  );
-  // Get the first metrics object or null if array is empty
-  const currentMetrics = currentMetricsArray?.[0] ?? null;
+  const { state } = useFetchESGMetrics();
 
-  const environments = useSelector(
-    (state: RootState) => state.EnvironmentMetrics.environments
+  const currentMetricsArray = useAppSelector(
+    (state) => state.EsgMetrics.currentMetrics
   );
 
-  const { isLoading, refetch:FetchData, data } = useFetchESGMetricById({
+  const currentMetrics = currentMetricsArray ?? null;
+
+  const { isLoading, refetch: FetchData } = useFetchESGMetricById({
     id: currentMetrics?._id ?? "",
   });
+
+  const environments = useAppSelector(
+    (state) => state.EnvironmentMetrics.environments
+  );
+
   useEffect(() => {
     FetchData();
   }, [FetchData]);
@@ -91,9 +96,9 @@ const EnvironmentDashboard: React.FC = () => {
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-8 h-8 animate-spin text-green-600" />
         </div>
-      ) : !data?.ESGMetric ||
-        !Array.isArray(data?.EnvironmentMetrics) ||
-        data?.EnvironmentMetrics.length === 0 ? (
+      ) : !currentMetrics ||
+        !Array.isArray(environments) ||
+        environments.length === 0 ? (
         <div className="text-center py-10">
           <h3 className="text-lg font-medium">
             Aucune donnée environnementale disponible
@@ -113,10 +118,10 @@ const EnvironmentDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">
-                  {formatScore(data.ESGMetric.environment_score)}
+                  {formatScore(currentMetrics.environment_score)}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {getRatingText(data.ESGMetric.environment_score)}
+                  {getRatingText(currentMetrics.environment_score)}
                 </p>
               </CardContent>
             </Card>
@@ -127,7 +132,7 @@ const EnvironmentDashboard: React.FC = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{data.EnvironmentMetrics.length}</div>
+                <div className="text-3xl font-bold">{environments.length}</div>
                 <p className="text-xs text-muted-foreground">
                   Métriques environnementales suivies
                 </p>
@@ -141,13 +146,13 @@ const EnvironmentDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">
-                  {data.EnvironmentMetrics.length > 0
+                  {environments.length > 0
                     ? (
-                        data.EnvironmentMetrics.reduce(
+                        environments.reduce(
                           (acc, env) =>
                             acc + (env.performance_metrics?.R2 ?? 0),
                           0
-                        ) / data.EnvironmentMetrics.length
+                        ) / environments.length
                       ).toFixed(1)
                     : "0.0"}
                   %
@@ -165,15 +170,15 @@ const EnvironmentDashboard: React.FC = () => {
               </CardHeader>
               <CardContent>
                 <div className="text-xl font-medium">
-                  {data.ESGMetric.updatedAt
-                    ? new Date(data.ESGMetric.updatedAt).toLocaleDateString(
+                  {currentMetrics.updatedAt
+                    ? new Date(currentMetrics.updatedAt).toLocaleDateString(
                         "fr-FR"
                       )
                     : "N/A"}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {data.ESGMetric.updatedAt
-                    ? new Date(data.ESGMetric.updatedAt).toLocaleTimeString(
+                  {currentMetrics.updatedAt
+                    ? new Date(currentMetrics.updatedAt).toLocaleTimeString(
                         "fr-FR"
                       )
                     : ""}
@@ -219,8 +224,8 @@ const EnvironmentDashboard: React.FC = () => {
                 <CardContent>
                   <div className="h-80">
                     <EnvironmentScoreOverview
-                      environmentData={data.EnvironmentMetrics}
-                      overallScore={data.ESGMetric.environment_score}
+                      environmentData={environments}
+                      overallScore={currentMetrics.environment_score}
                     />
                   </div>
                 </CardContent>
@@ -252,7 +257,7 @@ const EnvironmentDashboard: React.FC = () => {
                 <CardContent>
                   <div className="h-80">
                     <EnvironmentCategoryBreakdown
-                      environmentData={data.EnvironmentMetrics}
+                      environmentData={environments}
                     />
                   </div>
                 </CardContent>
@@ -284,7 +289,7 @@ const EnvironmentDashboard: React.FC = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <EnvironmentMetricsTable environmentData={data.EnvironmentMetrics} />
+                  <EnvironmentMetricsTable environmentData={environments} />
                 </CardContent>
               </Card>
             </TabsContent>
@@ -316,14 +321,14 @@ const EnvironmentDashboard: React.FC = () => {
                 <CardContent>
                   <div className="h-80">
                     <EnvironmentForecastChart
-                      environmentData={data.EnvironmentMetrics[0]}
+                      environmentData={environments[0]}
                     />
                   </div>
                 </CardContent>
               </Card>
 
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {data.EnvironmentMetrics.slice(0, 3).map((env) => (
+                {environments.slice(0, 12).map((env) => (
                   <Card key={env._id}>
                     <CardHeader>
                       <CardTitle className="text-lg">
@@ -425,7 +430,7 @@ const EnvironmentDashboard: React.FC = () => {
                 <CardContent>
                   <div className="h-80">
                     <EnvironmentPerformanceMetrics
-                      environmentData={data.EnvironmentMetrics}
+                      environmentData={environments}
                     />
                   </div>
                 </CardContent>
