@@ -151,7 +151,7 @@ const SocialMetricsTable: React.FC<SocialMetricsTableProps> = ({
                   </TableCell>
                   <TableCell>
                     <Link
-                      to={`/model/social/${encodeURIComponent(
+                      to={`/owner/esg-metrics/model-dashboard/social/${encodeURIComponent(
                         soc.model_path
                       )}/${encodeURIComponent(soc.target_name)}`}
                     >

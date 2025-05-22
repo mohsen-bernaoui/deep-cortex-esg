@@ -33,10 +33,6 @@ export default function RequestsPage() {
   const companyId = selectedCompanyId ?? "";
   const employeeId = employee?._id ?? "";
 
-  // Afficher les IDs pour le débogage
-  console.log("CompanyID:", companyId);
-  console.log("EmployeeID:", employeeId);
-
   const { isLoading: isLoadingPromotion } = useViewPromotionStatus(
     companyId,
     employeeId

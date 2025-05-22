@@ -5,10 +5,17 @@ import { useDispatch } from "react-redux";
 import {
   setCurrentMetrics,
   setLoading,
+  setMetrics,
 } from "@/Redux/ESG Metrics/ESGMetricsSlice";
-import { setEnvironments } from "@/Redux/ESG Metrics/EnvironmentSlice";
-import { setGovernances } from "@/Redux/ESG Metrics/GovernanceSlice";
-import { setSocials } from "@/Redux/ESG Metrics/SocialSlice";
+import {
+  setCurrentEnvironment,
+  setEnvironments,
+} from "@/Redux/ESG Metrics/EnvironmentSlice";
+import {
+  setCurrentGovernance,
+  setGovernances,
+} from "@/Redux/ESG Metrics/GovernanceSlice";
+import { setCurrentSocial, setSocials } from "@/Redux/ESG Metrics/SocialSlice";
 
 const URL = "http://localhost:3000/esgmetrics/companies";
 
@@ -141,6 +148,18 @@ export const useFetchCategoryMetrics = ({
     },
     {
       enabled: !!category,
+      onSuccess: (data) => {
+        const ESGMetric = data.ESGMetric;
+        const specificData = data[0];
+        dispatch(setCurrentMetrics(ESGMetric));
+        if (category === "environment") {
+          dispatch(setCurrentEnvironment(specificData));
+        } else if (category === "social") {
+          dispatch(setCurrentSocial(specificData));
+        } else if (category === "governance") {
+          dispatch(setCurrentGovernance(specificData));
+        }
+      },
       onError: () => {
         toast({
           title: "Erreur de chargement",

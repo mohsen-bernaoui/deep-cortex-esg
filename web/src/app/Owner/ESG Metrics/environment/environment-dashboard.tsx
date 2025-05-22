@@ -387,7 +387,7 @@ const EnvironmentDashboard: React.FC = () => {
                       </div>
                       <div className="mt-4">
                         <Link
-                          to={`/model/environment/${encodeURIComponent(
+                          to={`/owner/esg-metrics/model-dashboard/environment/${encodeURIComponent(
                             env.model_path
                           )}/${encodeURIComponent(env.target_name)}`}
                         >

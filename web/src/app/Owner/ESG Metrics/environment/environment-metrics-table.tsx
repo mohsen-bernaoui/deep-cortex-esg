@@ -120,7 +120,7 @@ const EnvironmentMetricsTable: React.FC<EnvironmentMetricsTableProps> = ({ envir
                   <TableCell>{(env.performance_metrics.R2 || 0).toFixed(3)}</TableCell>
                   <TableCell>
                     <Link
-                      to={`/model/environment/${encodeURIComponent(env.model_path)}/${encodeURIComponent(env.target_name)}`}
+                      to={`/owner/esg-metrics/model-dashboard/environment/${encodeURIComponent(env.model_path)}/${encodeURIComponent(env.target_name)}`}
                     >
                       <Button variant="link" size="sm">
                         Détails

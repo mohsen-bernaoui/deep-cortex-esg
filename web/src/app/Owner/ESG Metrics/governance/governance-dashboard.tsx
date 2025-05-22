@@ -364,7 +364,7 @@ const GovernanceDashboard: React.FC = () => {
                       </div>
                       <div className="mt-4">
                         <Link
-                          to={`/model/governance/${encodeURIComponent(
+                          to={`/owner/esg-metrics/model-dashboard/governance/${encodeURIComponent(
                             gov.model_path
                           )}/${encodeURIComponent(gov.target_name)}`}
                         >

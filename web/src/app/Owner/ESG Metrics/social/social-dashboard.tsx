@@ -358,7 +358,7 @@ const SocialDashboard: React.FC = () => {
                       </div>
                       <div className="mt-4">
                         <Link
-                          to={`/model/social/${encodeURIComponent(
+                          to={`/owner/esg-metrics/model-dashboard/social/${encodeURIComponent(
                             soc.model_path
                           )}/${encodeURIComponent(soc.target_name)}`}
                         >

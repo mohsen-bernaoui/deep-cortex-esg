@@ -120,7 +120,7 @@ const GovernanceMetricsTable: React.FC<GovernanceMetricsTableProps> = ({ governa
                   <TableCell>{(gov.performance_metrics.R2 || 0).toFixed(3)}</TableCell>
                   <TableCell>
                     <Link
-                      to={`/model/governance/${encodeURIComponent(gov.model_path)}/${encodeURIComponent(gov.target_name)}`}
+                      to={`/owner/esg-metrics/model-dashboard/governance/${encodeURIComponent(gov.model_path)}/${encodeURIComponent(gov.target_name)}`}
                     >
                       <Button variant="link" size="sm">
                         Détails
