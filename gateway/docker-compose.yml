@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   qwen3-06b:
@@ -31,6 +31,16 @@ services:
       - llama3_1b_data:/root/.ollama
     restart: unless-stopped
 
+  nomic-embed-text:
+    build: .
+    container_name: ollama-nomic-embed-text
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+      - OLLAMA_MODEL=nomic-embed-text:v1.5
+    volumes:
+      - nomic-embed-text_data:/root/.ollama
+    restart: unless-stopped
+
   gateway:
     image: nginx:alpine
     container_name: ollama-gateway
@@ -42,9 +52,11 @@ services:
       - qwen3-06b
       - smollm2-360m
       - llama3-1b
+      - nomic-embed-text
     restart: unless-stopped
 
 volumes:
   qwen3_06b_data:
   smollm2_360m_data:
   llama3_1b_data:
+  nomic-embed-text_data:
