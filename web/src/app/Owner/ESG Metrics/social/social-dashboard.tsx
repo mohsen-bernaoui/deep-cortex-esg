@@ -1,29 +1,45 @@
-
-
-import type React from "react"
-import { useDispatch, useSelector } from "react-redux"
-import { useFetchESGMetricById } from "../hooks/use-esg-data"
-import type { RootState } from "../redux/store"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs"
-import { Button } from "../components/ui/button"
-import { Loader2, RefreshCw, ArrowRight } from "lucide-react"
-import { Link } from "react-router-dom"
-import { useReportStore } from "../stores/report-store"
-import SocialScoreOverview from "../components/social/social-score-overview"
-import SocialMetricsTable from "../components/social/social-metrics-table"
-import SocialCategoryBreakdown from "../components/social/social-category-breakdown"
-import SocialPerformanceMetrics from "../components/social/social-performance-metrics"
-import SocialForecastChart from "../components/social/social-forecast-chart"
+import type React from "react";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
+import {
+  useFetchESGMetricById,
+  useFetchESGMetrics,
+} from "@/Hooks/Service/ESG Metrics/Company";
+import { useAppSelector } from "@/Redux/Store";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Loader2, RefreshCw, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useReportStore } from "@/lib/report-store";
+import SocialScoreOverview from "./social-score-overview";
+import SocialMetricsTable from "./social-metrics-table";
+import SocialCategoryBreakdown from "./social-category-breakdown";
+import SocialPerformanceMetrics from "./social-performance-metrics";
+import SocialForecastChart from "./social-forecast-chart";
 
 const SocialDashboard: React.FC = () => {
-  const dispatch = useDispatch()
-  const currentMetrics = useSelector((state: RootState) => state.esgMetrics.currentMetrics)
-  const socials = useSelector((state: RootState) => state.social.socials)
-  const { data, isLoading, refetch } = useFetchESGMetricById({
-    id: currentMetrics?._id || "",
-  })
-  const { addToReport } = useReportStore()
+  const { state } = useFetchESGMetrics();
+
+  const currentMetricsArray = useAppSelector(
+    (state) => state.EsgMetrics.currentMetrics
+  );
+  const currentMetrics = currentMetricsArray ?? null;
+  const { isLoading, refetch: FetchData } = useFetchESGMetricById({
+    id: currentMetrics?._id ?? "",
+  });
+  const socials = useAppSelector((state) => state.SocialMetrics.socials);
+
+  useEffect(() => {
+    FetchData();
+  }, [FetchData]);
+  const { addToReport } = useReportStore();
 
   const handleAddToReport = (componentId: string, title: string) => {
     addToReport({
@@ -31,15 +47,25 @@ const SocialDashboard: React.FC = () => {
       title,
       category: "social",
       type: "chart",
-    })
-  }
+    });
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">Tableau de Bord Social</h2>
-        <Button variant="outline" onClick={() => refetch()} disabled={isLoading}>
-          {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+        <h2 className="text-3xl font-bold tracking-tight">
+          Tableau de Bord Social
+        </h2>
+        <Button
+          variant="outline"
+          onClick={() => FetchData()}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <RefreshCw className="w-4 h-4 mr-2" />
+          )}
           Actualiser
         </Button>
       </div>
@@ -50,63 +76,89 @@ const SocialDashboard: React.FC = () => {
         </div>
       ) : !currentMetrics || socials.length === 0 ? (
         <div className="text-center py-10">
-          <h3 className="text-lg font-medium">Aucune donnée sociale disponible</h3>
-          <p className="text-gray-500 dark:text-gray-400 mt-2">Veuillez synchroniser les données ESG pour commencer.</p>
+          <h3 className="text-lg font-medium">
+            Aucune donnée sociale disponible
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 mt-2">
+            Veuillez synchroniser les données ESG pour commencer.
+          </p>
         </div>
       ) : (
         <>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Score Social</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Score Social
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold">{currentMetrics.social_score.toFixed(1)}/100</div>
+                <div className="text-3xl font-bold">
+                  {currentMetrics.social_score.toFixed(1)}/100
+                </div>
                 <p className="text-xs text-muted-foreground">
                   {currentMetrics.social_score > 70
                     ? "Excellent"
                     : currentMetrics.social_score > 50
-                      ? "Bon"
-                      : currentMetrics.social_score > 30
-                        ? "Moyen"
-                        : "Faible"}
+                    ? "Bon"
+                    : currentMetrics.social_score > 30
+                    ? "Moyen"
+                    : "Faible"}
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Nombre de Métriques</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Nombre de Métriques
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">{socials.length}</div>
-                <p className="text-xs text-muted-foreground">Métriques sociales suivies</p>
+                <p className="text-xs text-muted-foreground">
+                  Métriques sociales suivies
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Précision Moyenne</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Précision Moyenne
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold">
                   {(
-                    (socials.reduce((acc, soc) => acc + (soc.performance_metrics.R2 || 0), 0) / socials.length) *
+                    (socials.reduce(
+                      (acc, soc) => acc + (soc.performance_metrics.R2 ?? 0),
+                      0
+                    ) /
+                      socials.length) *
                     100
                   ).toFixed(1)}
                   %
                 </div>
-                <p className="text-xs text-muted-foreground">R² moyen des modèles</p>
+                <p className="text-xs text-muted-foreground">
+                  R² moyen des modèles
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Dernière Mise à Jour</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Dernière Mise à Jour
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="text-xl font-medium">
-                  {new Date(currentMetrics.updatedAt || Date.now()).toLocaleDateString("fr-FR")}
+                  {new Date(
+                    currentMetrics.updatedAt ?? Date.now()
+                  ).toLocaleDateString("fr-FR")}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(currentMetrics.updatedAt || Date.now()).toLocaleTimeString("fr-FR")}
+                  {new Date(
+                    currentMetrics.updatedAt ?? Date.now()
+                  ).toLocaleTimeString("fr-FR")}
                 </p>
               </CardContent>
             </Card>
@@ -126,12 +178,19 @@ const SocialDashboard: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div>
                       <CardTitle>Vue d'ensemble des scores sociaux</CardTitle>
-                      <CardDescription>Répartition des scores par catégorie sociale</CardDescription>
+                      <CardDescription>
+                        Répartition des scores par catégorie sociale
+                      </CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddToReport("social-score-overview", "Vue d'ensemble des scores sociaux")}
+                      onClick={() =>
+                        handleAddToReport(
+                          "social-score-overview",
+                          "Vue d'ensemble des scores sociaux"
+                        )
+                      }
                     >
                       Ajouter au rapport
                     </Button>
@@ -139,7 +198,10 @@ const SocialDashboard: React.FC = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="h-80">
-                    <SocialScoreOverview socialData={socials} overallScore={currentMetrics.social_score} />
+                    <SocialScoreOverview
+                      socialData={socials}
+                      overallScore={currentMetrics.social_score}
+                    />
                   </div>
                 </CardContent>
               </Card>
@@ -149,13 +211,18 @@ const SocialDashboard: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div>
                       <CardTitle>Répartition par catégorie</CardTitle>
-                      <CardDescription>Répartition des métriques par catégorie sociale</CardDescription>
+                      <CardDescription>
+                        Répartition des métriques par catégorie sociale
+                      </CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() =>
-                        handleAddToReport("social-category-breakdown", "Répartition par catégorie sociale")
+                        handleAddToReport(
+                          "social-category-breakdown",
+                          "Répartition par catégorie sociale"
+                        )
                       }
                     >
                       Ajouter au rapport
@@ -176,12 +243,19 @@ const SocialDashboard: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div>
                       <CardTitle>Métriques sociales</CardTitle>
-                      <CardDescription>Liste des métriques sociales suivies</CardDescription>
+                      <CardDescription>
+                        Liste des métriques sociales suivies
+                      </CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddToReport("social-metrics-table", "Métriques sociales")}
+                      onClick={() =>
+                        handleAddToReport(
+                          "social-metrics-table",
+                          "Métriques sociales"
+                        )
+                      }
                     >
                       Ajouter au rapport
                     </Button>
@@ -199,12 +273,19 @@ const SocialDashboard: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div>
                       <CardTitle>Prévisions sociales</CardTitle>
-                      <CardDescription>Prévisions des métriques sociales</CardDescription>
+                      <CardDescription>
+                        Prévisions des métriques sociales
+                      </CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddToReport("social-forecast-chart", "Prévisions sociales")}
+                      onClick={() =>
+                        handleAddToReport(
+                          "social-forecast-chart",
+                          "Prévisions sociales"
+                        )
+                      }
                     >
                       Ajouter au rapport
                     </Button>
@@ -221,34 +302,53 @@ const SocialDashboard: React.FC = () => {
                 {socials.slice(0, 3).map((soc) => (
                   <Card key={soc._id}>
                     <CardHeader>
-                      <CardTitle className="text-lg">{soc.target_name}</CardTitle>
-                      <CardDescription>{soc.socialSpecificData?.category || "Catégorie non spécifiée"}</CardDescription>
+                      <CardTitle className="text-lg">
+                        {soc.target_name}
+                      </CardTitle>
+                      <CardDescription>
+                        {soc.socialSpecificData?.category ??
+                          "Catégorie non spécifiée"}
+                      </CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2">
                         <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Dernière valeur:</span>
+                          <span className="text-sm text-muted-foreground">
+                            Dernière valeur:
+                          </span>
                           <span className="font-medium">
-                            {soc.training_data.target.values[soc.training_data.target.values.length - 1].toFixed(2)}
+                            {soc.training_data.target.values[
+                              soc.training_data.target.values.length - 1
+                            ].toFixed(2)}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Prévision:</span>
-                          <span className="font-medium">{soc.forecasts.values[0].toFixed(2)}</span>
+                          <span className="text-sm text-muted-foreground">
+                            Prévision:
+                          </span>
+                          <span className="font-medium">
+                            {soc.forecasts.values[0].toFixed(2)}
+                          </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-sm text-muted-foreground">Variation:</span>
+                          <span className="text-sm text-muted-foreground">
+                            Variation:
+                          </span>
                           <span
                             className={`font-medium ${
                               soc.forecasts.values[0] >
-                              soc.training_data.target.values[soc.training_data.target.values.length - 1]
+                              soc.training_data.target.values[
+                                soc.training_data.target.values.length - 1
+                              ]
                                 ? "text-green-600"
                                 : "text-red-600"
                             }`}
                           >
                             {(
                               (soc.forecasts.values[0] /
-                                soc.training_data.target.values[soc.training_data.target.values.length - 1] -
+                                soc.training_data.target.values[
+                                  soc.training_data.target.values.length - 1
+                                ] -
                                 1) *
                               100
                             ).toFixed(2)}
@@ -258,7 +358,9 @@ const SocialDashboard: React.FC = () => {
                       </div>
                       <div className="mt-4">
                         <Link
-                          to={`/model/social/${encodeURIComponent(soc.model_path)}/${encodeURIComponent(soc.target_name)}`}
+                          to={`/model/social/${encodeURIComponent(
+                            soc.model_path
+                          )}/${encodeURIComponent(soc.target_name)}`}
                         >
                           <Button variant="outline" className="w-full">
                             Voir les détails
@@ -278,12 +380,19 @@ const SocialDashboard: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div>
                       <CardTitle>Performance des modèles</CardTitle>
-                      <CardDescription>Métriques de performance des modèles sociaux</CardDescription>
+                      <CardDescription>
+                        Métriques de performance des modèles sociaux
+                      </CardDescription>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => handleAddToReport("social-performance-metrics", "Performance des modèles sociaux")}
+                      onClick={() =>
+                        handleAddToReport(
+                          "social-performance-metrics",
+                          "Performance des modèles sociaux"
+                        )
+                      }
                     >
                       Ajouter au rapport
                     </Button>
@@ -300,7 +409,7 @@ const SocialDashboard: React.FC = () => {
         </>
       )}
     </div>
-  )
-}
+  );
+};
 
-export default SocialDashboard
+export default SocialDashboard;

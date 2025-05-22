@@ -2,10 +2,10 @@
 
 import type React from "react"
 import { useState } from "react"
-import type { Governance } from "../../types/esg-metrics/governance/governance"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table"
-import { Input } from "../ui/input"
-import { Button } from "../ui/button"
+import type { Governance } from "@/Types/ESG Metrics/Governance/Governance"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
 import { ArrowUpDown, Search } from "lucide-react"
 import { Link } from "react-router-dom"
 
