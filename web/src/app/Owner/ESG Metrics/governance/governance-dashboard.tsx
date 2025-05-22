@@ -78,7 +78,7 @@ const GovernanceDashboard: React.FC = () => {
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
         </div>
-      ) : !currentMetrics ?? governances.length === 0 ? (
+      ) : !currentMetrics ||governances.length === 0 ? (
         <div className="text-center py-10">
           <h3 className="text-lg font-medium">
             Aucune donnée de gouvernance disponible
