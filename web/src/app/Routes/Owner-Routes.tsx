@@ -35,6 +35,24 @@ const AddCompany = lazy(
 const PermissionsManagement = lazy(
   () => import("../Owner/Management/Permissions/permissions-management")
 );
+const ESGDashboard = lazy(
+  () => import("../Owner/ESG Metrics/dashboard/general-dashboard")
+);
+const EnvironmentDashboard = lazy(
+  () => import("../Owner/ESG Metrics/environment/environment-dashboard")
+);
+const SocialDashboard = lazy(
+  () => import("../Owner/ESG Metrics/social/social-dashboard")
+);
+const GovernanceDashboard = lazy(
+  () => import("../Owner/ESG Metrics/governance/governance-dashboard")
+);
+const ModelDashboard = lazy(
+  () => import("../Owner/ESG Metrics/model/model-dashboard")
+);
+const ReportBuilder = lazy(
+  () => import("../Owner/ESG Metrics/report/report-builder")
+);
 interface RouteType {
   path: string;
   element: React.ReactNode;
@@ -117,6 +135,30 @@ const ownerRoutes: RouteType[] = [
   {
     path: "management/permissions-management",
     element: <PermissionsManagement />,
+  },
+  {
+    path: "esg-metrics/esg-dashboard",
+    element: <ESGDashboard />,
+  },
+  {
+    path: "esg-metrics/environment-dashboard",
+    element: <EnvironmentDashboard />,
+  },
+  {
+    path: "esg-metrics/social-dashboard",
+    element: <SocialDashboard />,
+  },
+  {
+    path: "esg-metrics/governance-dashboard",
+    element: <GovernanceDashboard />,
+  },
+  {
+    path: "esg-metrics/model-dashboard/:category/:modelPath/:targetName",
+    element: <ModelDashboard />,
+  },
+  {
+    path: "esg-metrics/report-builder",
+    element: <ReportBuilder />,
   },
 ];
 

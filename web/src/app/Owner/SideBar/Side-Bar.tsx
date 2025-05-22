@@ -57,6 +57,32 @@ interface SidebarSection {
 
 const sidebarGroups: SidebarSection[] = [
   {
+    title: "Tableau de Bord ESG",
+    icon: BarChart3,
+    items: [
+      {
+        title: "Tableau de Bord Général",
+        url: "/owner/esg-metrics/esg-dashboard",
+        icon: BarChart3,
+      },
+      {
+        title: "Tableau de Bord Modèle Environnement",
+        url: "/owner/esg-metrics/environment-dashboard",
+        icon: Building2,
+      },
+      {
+        title: "Tableau de Bord Modèle Social",
+        url: "/owner/esg-metrics/social-dashboard",
+        icon: BarChart3,
+      },
+      {
+        title: "Tableau de Bord Modèle Gouvernance",
+        url: "/owner/esg-metrics/governance-dashboard",
+        icon: BarChart3,
+      },
+    ],
+  },
+  {
     title: "Navigation Principale",
     items: [
       {
