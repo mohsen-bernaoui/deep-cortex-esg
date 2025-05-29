@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Governance } from "../../types/esg-metrics/governance/governance"
+import type { Governance } from "@/Types/ESG Metrics/Governance/Governance"
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
 interface GovernanceCategoryBreakdownProps {

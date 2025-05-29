@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Social } from "../../types/esg-metrics/social/social"
+import type { Social } from "@/Types/ESG Metrics/Social/Social"
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
 interface SocialCategoryBreakdownProps {

@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useReportStore } from "@/lib/report-store";
 import { useAppSelector } from "@/Redux/Store";
 import {
@@ -19,7 +19,7 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 
-// Import chart components
+// Import all chart components
 import { HistoricalTrendsChart } from "../model/charts/historical-trends";
 import { ModelComparisonChart } from "../model/charts/model-comparison";
 import { ForecastChart } from "../model/charts/forecast-chart";
@@ -34,6 +34,25 @@ import { YearlyComparisonChart } from "../model/charts/yearly-comparison";
 import { EmissionsChart } from "../model/charts/emissions-chart";
 import { EnergyDistributionChart } from "../model/charts/energy-distribution";
 
+// Utility functions for PDF generation
+const waitForRender = async (selector: string, timeout = 5000) => {
+  const startTime = Date.now();
+  while (Date.now() - startTime < timeout) {
+    const element = document.querySelector(selector);
+    if (element) return element;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`Element ${selector} not found within ${timeout}ms`);
+};
+
+const forceChartRedraw = (element: HTMLElement) => {
+  const charts = element.querySelectorAll("canvas[data-chart]");
+  charts.forEach((chart) => {
+    window.dispatchEvent(new Event("resize"));
+  });
+};
+
+// Draggable item component
 const DraggableReportItem: React.FC<{
   item: any;
   index: number;
@@ -83,6 +102,7 @@ const DraggableReportItem: React.FC<{
   );
 };
 
+// Report items list component
 const ReportItemsList: React.FC<{
   items: any[];
   onRemove: (id: string) => void;
@@ -107,10 +127,21 @@ const ReportItemsList: React.FC<{
   );
 };
 
+// Component to render each report item with proper chart
 const ReportItemRenderer: React.FC<{ item: any; modelData: any }> = ({
   item,
   modelData,
 }) => {
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (chartRef.current) {
+      setTimeout(() => {
+        forceChartRedraw(chartRef.current!);
+      }, 300);
+    }
+  }, []);
+
   if (!modelData) {
     return (
       <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center">
@@ -121,81 +152,48 @@ const ReportItemRenderer: React.FC<{ item: any; modelData: any }> = ({
     );
   }
 
-  // Render the appropriate chart based on the item ID
-  switch (item.id) {
-    case "historical-trends":
-    case "historical-trends-large":
-      return <HistoricalTrendsChart data={modelData} height={400} />;
-
-    case "model-comparison":
-      return <ModelComparisonChart data={modelData} height={400} />;
-
-    case "forecast-chart":
-    case "forecast-chart-large":
-      return <ForecastChart data={modelData} height={400} />;
-
-    case "feature-importance":
-      return <FeatureImportanceChart data={modelData} height={400} />;
-
-    case "model-weights":
-    case "model-weights-detailed":
-      return <ModelWeightsChart data={modelData} height={400} />;
-
-    case "prediction-accuracy":
-      return <PredictionAccuracyChart data={modelData} height={400} />;
-
-    case "performance-metrics":
-      return <PerformanceMetricsChart data={modelData} height={400} />;
-
-    case "feature-correlation":
-      return <FeatureCorrelationChart data={modelData} height={400} />;
-
-    case "yearly-comparison":
-      return <YearlyComparisonChart data={modelData} height={400} />;
-
-    case "emissions-chart":
-      return <EmissionsChart data={modelData} height={400} />;
-
-    case "energy-distribution":
-      return <EnergyDistributionChart data={modelData} height={400} />;
-
-    case "model-forecast-comparison":
-      return (
-        <ModelComparisonChart
-          data={modelData}
-          showForecast={true}
-          height={400}
-        />
-      );
-
-    case "forecast-table":
-      return <ForecastTable data={modelData} />;
-
-    case "model-details":
-      return <ModelDetailsTable data={modelData} />;
-
-    default:
-      return (
-        <div className="h-64 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center">
-          <p className="text-muted-foreground">Aperçu de {item.title}</p>
-        </div>
-      );
-  }
-};
-
-const waitForImagesToLoad = async (element: HTMLElement) => {
-  const images = Array.from(element.querySelectorAll("img, canvas"));
-  await Promise.all(
-    images.map((img) => {
-      if (img.complete) return Promise.resolve();
-      return new Promise((resolve) => {
-        img.addEventListener("load", resolve);
-        img.addEventListener("error", resolve); // Continue even if some images fail
-      });
-    })
+  return (
+    <div ref={chartRef} className="w-full h-full">
+      {item.id === "historical-trends" && (
+        <HistoricalTrendsChart data={modelData} height={400} />
+      )}
+      {item.id === "model-comparison" && (
+        <ModelComparisonChart data={modelData} height={400} />
+      )}
+      {item.id === "forecast-chart" && (
+        <ForecastChart data={modelData} height={400} />
+      )}
+      {item.id === "feature-importance" && (
+        <FeatureImportanceChart data={modelData} height={400} />
+      )}
+      {item.id === "model-weights" && (
+        <ModelWeightsChart data={modelData} height={400} />
+      )}
+      {item.id === "prediction-accuracy" && (
+        <PredictionAccuracyChart data={modelData} height={400} />
+      )}
+      {item.id === "performance-metrics" && (
+        <PerformanceMetricsChart data={modelData} height={400} />
+      )}
+      {item.id === "feature-correlation" && (
+        <FeatureCorrelationChart data={modelData} height={400} />
+      )}
+      {item.id === "yearly-comparison" && (
+        <YearlyComparisonChart data={modelData} height={400} />
+      )}
+      {item.id === "emissions-chart" && (
+        <EmissionsChart data={modelData} height={400} />
+      )}
+      {item.id === "energy-distribution" && (
+        <EnergyDistributionChart data={modelData} height={400} />
+      )}
+      {item.id === "forecast-table" && <ForecastTable data={modelData} />}
+      {item.id === "model-details" && <ModelDetailsTable data={modelData} />}
+    </div>
   );
 };
 
+// Main ReportBuilder component
 const ReportBuilder: React.FC = () => {
   const { reportItems, removeFromReport, reorderReport, clearReport } =
     useReportStore();
@@ -204,6 +202,7 @@ const ReportBuilder: React.FC = () => {
     "Analyse des métriques ESG"
   );
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generationProgress, setGenerationProgress] = useState(0);
 
   // Get model data from Redux store
   const environmentData = useAppSelector(
@@ -216,7 +215,6 @@ const ReportBuilder: React.FC = () => {
     (state) => state.GovernanceMetrics.currentGovernance
   );
 
-  // Get the appropriate model data based on the report item category
   const getModelDataForItem = (item: any) => {
     switch (item.category) {
       case "environment":
@@ -226,32 +224,34 @@ const ReportBuilder: React.FC = () => {
       case "governance":
         return governanceData;
       default:
-        // If no specific category, try to find any available data
         return environmentData || socialData || governanceData;
     }
   };
 
   const generatePDF = async () => {
     setIsGenerating(true);
+    setGenerationProgress(0);
 
     try {
-      const reportElement = document.getElementById("report-content");
-      if (!reportElement) return;
-
-      // Wait for all charts to render and stabilize
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      await waitForImagesToLoad(reportElement);
+      // Wait for the report content to be fully rendered
+      const reportElement = (await waitForRender(
+        "#report-content"
+      )) as HTMLElement;
 
       const pdf = new jsPDF("p", "mm", "a4");
+      const totalItems = reportItems.length;
+      let currentProgress = 0;
 
-      // Add title page
+      // Title Page
       pdf.setFontSize(24);
       pdf.text(reportTitle, 20, 30);
       pdf.setFontSize(12);
       pdf.text(reportDescription, 20, 40);
       pdf.text(`Généré le: ${new Date().toLocaleDateString("fr-FR")}`, 20, 50);
+      currentProgress += 5;
+      setGenerationProgress(currentProgress);
 
-      // Add table of contents
+      // Table of Contents
       pdf.addPage();
       pdf.setFontSize(18);
       pdf.text("Table des matières", 20, 20);
@@ -262,62 +262,64 @@ const ReportBuilder: React.FC = () => {
         pdf.text(`${index + 1}. ${item.title}`, 20, yPosition);
         yPosition += 10;
       });
+      currentProgress += 10;
+      setGenerationProgress(currentProgress);
 
-      // Add each report item
+      // Process each report item
       for (let i = 0; i < reportItems.length; i++) {
         const item = reportItems[i];
-        const element = document.getElementById(`report-item-${item.id}`);
-        if (!element) continue;
+        const elementId = `report-item-${item.id}`;
 
-        // Force chart re-render before capture
-        const charts = element.querySelectorAll("canvas");
-        charts.forEach((chart) => {
-          chart.style.display = "none";
-          chart.offsetHeight; // Trigger reflow
-          chart.style.display = "";
-        });
+        try {
+          const element = (await waitForRender(`#${elementId}`)) as HTMLElement;
 
-        // Wait for charts to fully render
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+          // Force chart redraw and wait for rendering
+          forceChartRedraw(element);
+          await new Promise((resolve) => setTimeout(resolve, 500));
 
-        const canvas = await html2canvas(element, {
-          scale: 1.5,
-          useCORS: true,
-          logging: false,
-          allowTaint: true,
-          backgroundColor: "#ffffff",
-          ignoreElements: (el) => {
-            // Ignore buttons and interactive elements in the preview
-            return (
-              el.tagName === "BUTTON" || el.classList.contains("cursor-pointer")
-            );
-          },
-        });
+          // Capture the element
+          const canvas = await html2canvas(element, {
+            scale: 2,
+            useCORS: true,
+            logging: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            ignoreElements: (el) => el.tagName === "BUTTON",
+            onclone: (clonedDoc) => {
+              const clonedElement = clonedDoc.getElementById(elementId);
+              if (clonedElement) {
+                forceChartRedraw(clonedElement);
+              }
+            },
+          });
 
-        const imgData = canvas.toDataURL("image/png", 0.95);
+          // Add to PDF
+          pdf.addPage();
+          pdf.setFontSize(16);
+          pdf.text(`${i + 1}. ${item.title}`, 20, 20);
 
-        pdf.addPage();
-        pdf.setFontSize(16);
-        pdf.text(`${i + 1}. ${item.title}`, 20, 20);
+          const imgWidth = 170;
+          const imgHeight = (canvas.height * imgWidth) / canvas.width;
+          pdf.addImage(canvas, "PNG", 20, 30, imgWidth, imgHeight);
 
-        // Calculate height to maintain aspect ratio
-        const imgWidth = 170;
-        const imgHeight = Math.min(
-          (canvas.height * imgWidth) / canvas.width,
-          250
-        ); // Limit height
-        pdf.addImage(imgData, "PNG", 20, 30, imgWidth, imgHeight);
+          currentProgress += 85 / totalItems;
+          setGenerationProgress(currentProgress);
+        } catch (error) {
+          console.error(`Failed to process item ${item.id}:`, error);
+        }
       }
 
+      // Save the PDF
       pdf.save(
         `${reportTitle.replace(/\s+/g, "_")}_${
           new Date().toISOString().split("T")[0]
         }.pdf`
       );
     } catch (error) {
-      console.error("Error generating PDF:", error);
+      console.error("PDF generation failed:", error);
     } finally {
       setIsGenerating(false);
+      setGenerationProgress(0);
     }
   };
 
@@ -350,6 +352,29 @@ const ReportBuilder: React.FC = () => {
             </Button>
           </div>
         </div>
+
+        {/* Progress indicator during generation */}
+        {isGenerating && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white p-6 rounded-lg max-w-md w-full">
+              <div className="flex items-center space-x-4">
+                <Loader2 className="w-8 h-8 animate-spin" />
+                <div className="w-full">
+                  <p className="font-medium">Génération du PDF en cours...</p>
+                  <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                    <div
+                      className="bg-blue-600 h-2.5 rounded-full"
+                      style={{ width: `${generationProgress}%` }}
+                    ></div>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-1">
+                    {Math.round(generationProgress)}% complet
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="grid gap-6 md:grid-cols-2">
           <Card>

@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Social } from "../../types/esg-metrics/social/social"
+import type { Social } from "@/Types/ESG Metrics/Social/Social"
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 interface SocialScoreOverviewProps {

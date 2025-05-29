@@ -29,6 +29,7 @@ const GeneralDashboard: React.FC = () => {
   const { addToReport } = useReportStore();
 
   const handleAddToReport = (componentId: string, title: string) => {
+    console.log(`Adding component ${componentId} to report with title: ${title}`);
     addToReport({
       id: componentId,
       title,

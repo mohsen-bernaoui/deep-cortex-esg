@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Environment } from "../../types/esg-metrics/environment/environment"
+import type { Environment } from "@/Types/ESG Metrics/Environment/Environment"
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts"
 
 interface EnvironmentCategoryBreakdownProps {
