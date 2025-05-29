@@ -6,6 +6,9 @@ interface ReportItem {
   title: string
   category: string
   type: "chart" | "table" | "metric"
+  modelPath?: string
+  targetName?: string
+  data?: any // Store the actual data for the component
 }
 
 interface ReportState {
@@ -14,6 +17,7 @@ interface ReportState {
   removeFromReport: (id: string) => void
   reorderReport: (fromIndex: number, toIndex: number) => void
   clearReport: () => void
+  updateReportItemData: (id: string, data: any) => void
 }
 
 export const useReportStore = create<ReportState>()(
@@ -29,7 +33,10 @@ export const useReportStore = create<ReportState>()(
           }
           return { reportItems: [...state.reportItems, item] }
         }),
-      removeFromReport: (id) => set((state) => ({ reportItems: state.reportItems.filter((item) => item.id !== id) })),
+      removeFromReport: (id) =>
+        set((state) => ({
+          reportItems: state.reportItems.filter((item) => item.id !== id),
+        })),
       reorderReport: (fromIndex, toIndex) =>
         set((state) => {
           const items = [...state.reportItems]
@@ -38,6 +45,10 @@ export const useReportStore = create<ReportState>()(
           return { reportItems: items }
         }),
       clearReport: () => set({ reportItems: [] }),
+      updateReportItemData: (id, data) =>
+        set((state) => ({
+          reportItems: state.reportItems.map((item) => (item.id === id ? { ...item, data } : item)),
+        })),
     }),
     {
       name: "report-storage",
