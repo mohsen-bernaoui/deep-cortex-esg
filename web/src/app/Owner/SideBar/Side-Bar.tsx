@@ -80,6 +80,11 @@ const sidebarGroups: SidebarSection[] = [
         url: "/owner/esg-metrics/governance-dashboard",
         icon: BarChart3,
       },
+      {
+        title: "Constructeur de Rapports ESG",
+        url: "/owner/esg-metrics/report-builder",
+        icon: Users,
+      },
     ],
   },
   {

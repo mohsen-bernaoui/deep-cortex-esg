@@ -5,7 +5,6 @@ import { useDispatch } from "react-redux";
 import {
   setCurrentMetrics,
   setLoading,
-  setMetrics,
 } from "@/Redux/ESG Metrics/ESGMetricsSlice";
 import {
   setCurrentEnvironment,

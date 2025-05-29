@@ -1,14 +1,14 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-export interface ReportItem {
+interface ReportItem {
   id: string
   title: string
   category: string
-  type: string
+  type: "chart" | "table" | "metric"
 }
 
-interface ReportStore {
+interface ReportState {
   reportItems: ReportItem[]
   addToReport: (item: ReportItem) => void
   removeFromReport: (id: string) => void
@@ -16,9 +16,9 @@ interface ReportStore {
   clearReport: () => void
 }
 
-export const useReportStore = create<ReportStore>()(
+export const useReportStore = create<ReportState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       reportItems: [],
       addToReport: (item) =>
         set((state) => {
@@ -29,21 +29,18 @@ export const useReportStore = create<ReportStore>()(
           }
           return { reportItems: [...state.reportItems, item] }
         }),
-      removeFromReport: (id) =>
-        set((state) => ({
-          reportItems: state.reportItems.filter((item) => item.id !== id),
-        })),
+      removeFromReport: (id) => set((state) => ({ reportItems: state.reportItems.filter((item) => item.id !== id) })),
       reorderReport: (fromIndex, toIndex) =>
         set((state) => {
-          const newItems = [...state.reportItems]
-          const [removed] = newItems.splice(fromIndex, 1)
-          newItems.splice(toIndex, 0, removed)
-          return { reportItems: newItems }
+          const items = [...state.reportItems]
+          const [reorderedItem] = items.splice(fromIndex, 1)
+          items.splice(toIndex, 0, reorderedItem)
+          return { reportItems: items }
         }),
       clearReport: () => set({ reportItems: [] }),
     }),
     {
-      name: "esg-report-storage",
+      name: "report-storage",
     },
   ),
 )
