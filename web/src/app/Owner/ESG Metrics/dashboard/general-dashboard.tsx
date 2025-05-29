@@ -12,11 +12,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw } from "lucide-react";
-import ESGScoreOverview from "./esg-score-overview";
-import ESGScoreComparison from "./esg-score-comparison";
-import ESGScoreTimeline from "./esg-score-timeline";
-import ESGCategoryBreakdown from "./esg-category-breakdown";
-import ESGDataQuality from "./esg-data-quality";
+import ESGScoreOverview from "./Components/esg-score-overview";
+import ESGScoreComparison from "./Components/esg-score-comparison";
+import ESGScoreTimeline from "./Components/esg-score-timeline";
+import ESGCategoryBreakdown from "./Components/esg-category-breakdown";
+import ESGDataQuality from "./Components/esg-data-quality";
 import { useReportStore } from "@/lib/report-store";
 
 const GeneralDashboard: React.FC = () => {
@@ -29,7 +29,9 @@ const GeneralDashboard: React.FC = () => {
   const { addToReport } = useReportStore();
 
   const handleAddToReport = (componentId: string, title: string) => {
-    console.log(`Adding component ${componentId} to report with title: ${title}`);
+    console.log(
+      `Adding component ${componentId} to report with title: ${title}`
+    );
     addToReport({
       id: componentId,
       title,

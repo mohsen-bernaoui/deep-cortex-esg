@@ -1,6 +1,5 @@
 import type React from "react";
 import { useEffect } from "react";
-import { useSelector } from "react-redux";
 import {
   useFetchESGMetricById,
   useFetchESGMetrics,
@@ -18,11 +17,11 @@ import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useReportStore } from "@/lib/report-store";
-import SocialScoreOverview from "./social-score-overview";
-import SocialMetricsTable from "./social-metrics-table";
-import SocialCategoryBreakdown from "./social-category-breakdown";
-import SocialPerformanceMetrics from "./social-performance-metrics";
-import SocialForecastChart from "./social-forecast-chart";
+import SocialScoreOverview from "./Components/social-score-overview";
+import SocialMetricsTable from "./Components/social-metrics-table";
+import SocialCategoryBreakdown from "./Components/social-category-breakdown";
+import SocialPerformanceMetrics from "./Components/social-performance-metrics";
+import SocialForecastChart from "./Components/social-forecast-chart";
 
 const SocialDashboard: React.FC = () => {
   const { state } = useFetchESGMetrics();

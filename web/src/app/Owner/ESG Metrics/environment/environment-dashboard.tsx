@@ -17,11 +17,11 @@ import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useReportStore } from "@/lib/report-store";
-import EnvironmentScoreOverview from "./environment-score-overview";
-import EnvironmentMetricsTable from "./environment-metrics-table";
-import EnvironmentCategoryBreakdown from "./environment-category-breakdown";
-import EnvironmentPerformanceMetrics from "./environment-performance-metrics";
-import EnvironmentForecastChart from "./environment-forecast-chart";
+import EnvironmentScoreOverview from "./Components/environment-score-overview";
+import EnvironmentMetricsTable from "./Components/environment-metrics-table";
+import EnvironmentCategoryBreakdown from "./Components/environment-category-breakdown";
+import EnvironmentPerformanceMetrics from "./Components/environment-performance-metrics";
+import EnvironmentForecastChart from "./Components/environment-forecast-chart";
 
 const EnvironmentDashboard: React.FC = () => {
   const { state } = useFetchESGMetrics();
