@@ -50,7 +50,7 @@ export const useLogin = () => {
             navigator("/superadmin/Vue-d'ensemble");
             break;
           case "owner":
-            navigator("/owner/tableau-de-bord");
+            navigator("/owner/profil");
             break;
           case "employee":
             navigator("/employee/profil");
