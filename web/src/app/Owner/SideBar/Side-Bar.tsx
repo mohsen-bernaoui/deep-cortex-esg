@@ -1,26 +1,24 @@
+import type React from "react";
 import {
-  Users,
-  FileText,
-  BarChart3,
-  ClipboardPlus,
-  DollarSign,
-  Settings,
-  Building2,
-  ScanEye,
-  GalleryVerticalEnd,
   UserCog,
+  Users,
   ShieldCheck,
+  Clock,
+  UserPlus,
+  ArrowUpRight,
   FileSearch,
   FileBarChart,
+  BarChart3,
+  DollarSign,
+  Settings,
+  GalleryVerticalEnd,
   ChevronRight,
-  UserPlus,
-  Clock,
-  ArrowUpRight,
 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
@@ -31,87 +29,24 @@ import {
   SidebarMenuSubItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import SideBarFooter from "./Side-Bar-Footer";
-import { Link, useLocation } from "react-router-dom";
-import type React from "react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import SideBarFooter from "./Side-Bar-Footer";
+import { Link, useLocation } from "react-router-dom";
 import { useAppSelector } from "@/Redux/Store";
 
-interface SidebarItem {
-  title: string;
-  url: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  isActive?: boolean;
-  items?: SidebarItem[];
-}
-
-interface SidebarSection {
-  title: string;
-  icon?: React.ComponentType<{ className?: string }>;
-  items: SidebarItem[];
-}
-
-const sidebarGroups: SidebarSection[] = [
+const navigationData = [
   {
-    title: "Tableau de Bord ESG",
-    icon: BarChart3,
-    items: [
-      {
-        title: "Tableau de Bord Général",
-        url: "/owner/esg-metrics/esg-dashboard",
-        icon: BarChart3,
-      },
-      {
-        title: "Tableau de Bord Modèle Environnement",
-        url: "/owner/esg-metrics/environment-dashboard",
-        icon: Building2,
-      },
-      {
-        title: "Tableau de Bord Modèle Social",
-        url: "/owner/esg-metrics/social-dashboard",
-        icon: BarChart3,
-      },
-      {
-        title: "Tableau de Bord Modèle Gouvernance",
-        url: "/owner/esg-metrics/governance-dashboard",
-        icon: BarChart3,
-      },
-      {
-        title: "Constructeur de Rapports ESG",
-        url: "/owner/esg-metrics/report-builder",
-        icon: Users,
-      },
-    ],
-  },
-  {
-    title: "Navigation Principale",
-    items: [
-      {
-        title: "Aperçu",
-        url: "/owner/aperçu",
-        icon: ScanEye,
-      },
-    ],
-  },
-  {
-    title: "Gestion des Propriétaires",
-    icon: UserCog,
+    title: "Gestion des utilisateurs",
     items: [
       {
         title: "Propriétaires",
         url: "/owner/management/owner-management",
         icon: UserCog,
       },
-    ],
-  },
-  {
-    title: "Gestion des Employés",
-    icon: Users,
-    items: [
       {
         title: "Employés",
         url: "/owner/employés",
@@ -125,21 +60,20 @@ const sidebarGroups: SidebarSection[] = [
     ],
   },
   {
-    title: "Tableaux de bord",
-    icon: BarChart3,
+    title: "Demandes",
     items: [
       {
-        title: "Demandes de congé",
+        title: "Congés",
         url: "/owner/dashboards/leave-requests",
         icon: Clock,
       },
       {
-        title: "Demandes d'adhésion",
+        title: "Adhésions",
         url: "/owner/dashboards/join-requests",
         icon: UserPlus,
       },
       {
-        title: "Demandes de promotion",
+        title: "Promotions",
         url: "/owner/dashboards/promotion-requests",
         icon: ArrowUpRight,
       },
@@ -147,10 +81,9 @@ const sidebarGroups: SidebarSection[] = [
   },
   {
     title: "Documents",
-    icon: FileText,
     items: [
       {
-        title: "Documents de Vérification",
+        title: "Vérification",
         url: "/owner/documents-vérification",
         icon: FileSearch,
       },
@@ -160,7 +93,7 @@ const sidebarGroups: SidebarSection[] = [
         icon: FileBarChart,
         items: [
           {
-            title: "ESG",
+            title: "Général",
             url: "/owner/documents-esg",
           },
           {
@@ -181,13 +114,8 @@ const sidebarGroups: SidebarSection[] = [
   },
   {
     title: "Analyse & Rapports",
-    icon: BarChart3,
     items: [
-      {
-        title: "Rapports",
-        url: "/owner/rapports",
-        icon: ClipboardPlus,
-      },
+ 
       {
         title: "Métriques",
         url: "/owner/métriques",
@@ -197,7 +125,6 @@ const sidebarGroups: SidebarSection[] = [
   },
   {
     title: "Administration",
-    icon: Settings,
     items: [
       {
         title: "Tarification",
@@ -205,19 +132,23 @@ const sidebarGroups: SidebarSection[] = [
         icon: DollarSign,
       },
       {
-        title: "Sécurité",
-        url: "/owner/paramètres/sécurité",
-        icon: ShieldCheck,
-      },
-      {
-        title: "Paramètres Entreprise",
-        url: "/owner/paramètres/entreprise",
-        icon: Building2,
-      },
-      {
-        title: "Paramètres Propriétaire",
-        url: "/owner/paramètres/propriétaire",
+        title: "Paramètres",
+        url: "/owner/paramètres",
         icon: Settings,
+        items: [
+          {
+            title: "Sécurité",
+            url: "/owner/paramètres/sécurité",
+          },
+          {
+            title: "Entreprise",
+            url: "/owner/paramètres/entreprise",
+          },
+          {
+            title: "Propriétaire",
+            url: "/owner/paramètres/propriétaire",
+          },
+        ],
       },
     ],
   },
@@ -229,29 +160,38 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
   );
   const location = useLocation();
 
-  const renderItem = (item: SidebarItem) => {
+  const renderMenuItem = (item: any) => {
     const isActive = location.pathname === item.url;
 
     if (item.items) {
+      // Check if any child is active to determine if parent should be open
+      const isAnyChildActive = item.items.some(
+        (subItem: any) => location.pathname === subItem.url
+      );
+
       return (
-        <Collapsible key={item.title} asChild defaultOpen={isActive}>
+        <Collapsible
+          key={item.title}
+          defaultOpen={isActive || isAnyChildActive}
+        >
           <SidebarMenuItem>
             <CollapsibleTrigger asChild>
-              <SidebarMenuButton isActive={isActive}>
+              <SidebarMenuButton className="hover:bg-accent/50">
                 {item.icon && <item.icon className="size-4" />}
                 <span>{item.title}</span>
-                <ChevronRight className="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                <ChevronRight className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-90" />
               </SidebarMenuButton>
             </CollapsibleTrigger>
             <CollapsibleContent>
               <SidebarMenuSub>
-                {item.items.map((subItem) => (
+                {item.items.map((subItem: any) => (
                   <SidebarMenuSubItem key={subItem.title}>
                     <SidebarMenuSubButton
                       asChild
                       isActive={location.pathname === subItem.url}
+                      className="hover:bg-accent/50"
                     >
-                      <Link to={subItem.url} className="hover:no-underline">
+                      <Link to={subItem.url}>
                         <span>{subItem.title}</span>
                       </Link>
                     </SidebarMenuSubButton>
@@ -266,8 +206,12 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
     return (
       <SidebarMenuItem key={item.title}>
-        <SidebarMenuButton asChild isActive={isActive}>
-          <Link to={item.url} className="hover:no-underline">
+        <SidebarMenuButton
+          asChild
+          isActive={isActive}
+          className="hover:bg-accent/50"
+        >
+          <Link to={item.url}>
             {item.icon && <item.icon className="size-4" />}
             <span>{item.title}</span>
           </Link>
@@ -276,29 +220,22 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
     );
   };
 
-  const renderGroup = (group: SidebarSection) => (
-    <SidebarGroup key={group.title}>
-      <SidebarGroupLabel>
-        {group.icon && <group.icon className="mr-2 size-4" />}
-        {group.title}
-      </SidebarGroupLabel>
-      <SidebarMenu>{group.items.map(renderItem)}</SidebarMenu>
-    </SidebarGroup>
-  );
-
   return (
     <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="pb-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to="#" className="hover:no-underline">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-green-500 text-sidebar-primary-foreground">
-                  <GalleryVerticalEnd className="size-4" />
+              <Link to="/owner/esg-metrics/esg-dashboard">
+                <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-green-500 text-white">
+                  <GalleryVerticalEnd className="size-5" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold line-clamp-1">
+                  <span className="font-semibold truncate text-base">
                     {companyData?.CompanyName ?? "Mon Entreprise"}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Tableau de bord
                   </span>
                 </div>
               </Link>
@@ -307,7 +244,18 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>{sidebarGroups.map(renderGroup)}</SidebarContent>
+      <SidebarContent className="pt-2">
+        {navigationData.map((section) => (
+          <SidebarGroup key={section.title} className="mb-2">
+            <SidebarGroupLabel className="px-3 text-sm font-medium text-foreground/70">
+              {section.title}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>{section.items.map(renderMenuItem)}</SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
 
       <SideBarFooter />
       <SidebarRail />

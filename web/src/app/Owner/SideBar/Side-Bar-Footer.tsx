@@ -105,13 +105,15 @@ export default function SideBarFooter() {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               side="top"
-              className="w-[--radix-popper-anchor-width] p-1"
+              className="min-w-[240px] p-2"
+              sideOffset={8}
+              align="center"
             >
               {menuItems.map((item) => (
                 <DropdownMenuItem key={item.title} asChild>
                   <Link
                     to={item.url}
-                    className="flex items-center px-3 py-2 text-sm rounded hover:bg-accent hover:text-accent-foreground"
+                    className="flex items-center px-3 py-2.5 text-sm rounded hover:bg-accent hover:text-accent-foreground"
                   >
                     <item.icon className="w-4 h-4 mr-3" />
                     {item.title}
@@ -120,7 +122,7 @@ export default function SideBarFooter() {
               ))}
               <DropdownMenuItem
                 onClick={handleLogout}
-                className="flex items-center px-3 py-2 text-sm rounded text-destructive hover:bg-destructive/10 focus:bg-destructive/10 focus:text-destructive"
+                className="flex items-center px-3 py-2.5 text-sm rounded text-destructive hover:bg-destructive/10 focus:bg-destructive/10 focus:text-destructive"
               >
                 <LogOut className="w-4 h-4 mr-3" />
                 Déconnexion

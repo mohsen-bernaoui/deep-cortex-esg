@@ -17,7 +17,6 @@ export function ReportComponentRenderer({
   item,
 }: ReportComponentRendererProps) {
   const { modelData, isLoading, refetch } = useModelData(item);
-  console.log("🚀 ~ modelData:", modelData)
   const { updateReportItemData } = useReportStore();
 
   useEffect(() => {

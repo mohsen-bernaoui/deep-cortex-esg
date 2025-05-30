@@ -13,7 +13,7 @@ const NotFound = () => {
           navigate("/super-admin", { replace: true });
           break;
         case "owner":
-          navigate("/owner/tableau-de-bord", { replace: true });
+          navigate("/owner/profil", { replace: true });
           break;
         case "employee":
           navigate("/employee/profil", { replace: true });

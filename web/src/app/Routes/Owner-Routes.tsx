@@ -2,7 +2,6 @@ import { lazy, Suspense } from "react";
 import LoadingSpinner from "../Commen-Pages/loading-spinner";
 import { Route, Routes } from "react-router-dom";
 
-const Dashboard = lazy(() => import("../Owner/dashboard/page"));
 const Profile = lazy(() => import("../Owner/Profile/Profile"));
 const ManageEmployees = lazy(() => import("../Owner/Employees/employees"));
 const CompanyProfile = lazy(() => import("../Owner/Company Profile/Company"));
@@ -15,7 +14,7 @@ const Metrics = lazy(() => import("../Owner/Metrics/page"));
 const OwnerSettings = lazy(() => import("../Owner/Settings/Owner/page"));
 const CompanySettings = lazy(() => import("../Owner/Settings/Company/page"));
 const ESGDocuments = lazy(() => import("../Owner/ESG-documents/page"));
-const Rapports = lazy(() => import("../Owner/reports/page"));
+
 const Pricing = lazy(() => import("../Owner/Pricing/page"));
 const LeaveRequestsDashboard = lazy(
   () => import("../Owner/Leave Request/leave-requests-dashboard")
@@ -60,14 +59,6 @@ interface RouteType {
 }
 
 const ownerRoutes: RouteType[] = [
-  {
-    path: "tableau-de-bord",
-    element: <Dashboard />,
-  },
-  {
-    path: "rapports",
-    element: <Rapports />,
-  },
   {
     path: "profil",
     element: <Profile />,
