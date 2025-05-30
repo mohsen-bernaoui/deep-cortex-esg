@@ -24,7 +24,7 @@ import SocialPerformanceMetrics from "./Components/social-performance-metrics";
 import SocialForecastChart from "./Components/social-forecast-chart";
 
 const SocialDashboard: React.FC = () => {
-  const { state } = useFetchESGMetrics();
+  useFetchESGMetrics();
 
   const currentMetricsArray = useAppSelector(
     (state) => state.EsgMetrics.currentMetrics

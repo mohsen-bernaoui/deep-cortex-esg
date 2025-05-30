@@ -24,14 +24,12 @@ import GovernancePerformanceMetrics from "./Components/governance-performance-me
 import GovernanceForecastChart from "./Components/governance-forecast-chart";
 
 const GovernanceDashboard: React.FC = () => {
-  const { state } = useFetchESGMetrics();
+  useFetchESGMetrics();
 
   const currentMetricsArray = useAppSelector(
     (state) => state.EsgMetrics.currentMetrics
   );
-
   const currentMetrics = currentMetricsArray ?? null;
-
   const { isLoading, refetch: FetchData } = useFetchESGMetricById({
     id: currentMetrics?._id ?? "",
   });

@@ -1,5 +1,3 @@
-
-
 import type React from "react";
 
 import { useDrag, useDrop } from "react-dnd";

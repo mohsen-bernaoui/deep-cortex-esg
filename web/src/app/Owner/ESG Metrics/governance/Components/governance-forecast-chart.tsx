@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Governance  } from "@/Types/ESG Metrics/Governance/Governance"
+import type { Governance } from "@/Types/ESG Metrics/Governance/Governance"
 import { Line, LineChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 interface GovernanceForecastChartProps {

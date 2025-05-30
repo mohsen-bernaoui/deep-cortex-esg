@@ -24,7 +24,7 @@ import EnvironmentPerformanceMetrics from "./Components/environment-performance-
 import EnvironmentForecastChart from "./Components/environment-forecast-chart";
 
 const EnvironmentDashboard: React.FC = () => {
-  const { state } = useFetchESGMetrics();
+  useFetchESGMetrics();
 
   const currentMetricsArray = useAppSelector(
     (state) => state.EsgMetrics.currentMetrics

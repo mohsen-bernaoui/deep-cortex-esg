@@ -1,4 +1,4 @@
-
+"use client"
 
 import type React from "react"
 import { useState } from "react"
@@ -7,7 +7,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { ArrowUpDown, Search } from "lucide-react"
-import { Link } from "react-router-dom"
 
 interface GovernanceMetricsTableProps {
   governanceData: Governance[]
@@ -96,13 +95,12 @@ const GovernanceMetricsTable: React.FC<GovernanceMetricsTableProps> = ({ governa
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
-              <TableHead>Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {sortedData.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
+                <TableCell colSpan={4} className="h-24 text-center">
                   Aucune métrique trouvée.
                 </TableCell>
               </TableRow>
@@ -118,15 +116,6 @@ const GovernanceMetricsTable: React.FC<GovernanceMetricsTableProps> = ({ governa
                   </TableCell>
                   <TableCell>{gov.model_name}</TableCell>
                   <TableCell>{(gov.performance_metrics.R2 || 0).toFixed(3)}</TableCell>
-                  <TableCell>
-                    <Link
-                      to={`/owner/esg-metrics/model-dashboard/governance/${encodeURIComponent(gov.model_path)}/${encodeURIComponent(gov.target_name)}`}
-                    >
-                      <Button variant="link" size="sm">
-                        Détails
-                      </Button>
-                    </Link>
-                  </TableCell>
                 </TableRow>
               ))
             )}
