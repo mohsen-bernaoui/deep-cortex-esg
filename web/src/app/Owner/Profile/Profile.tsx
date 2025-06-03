@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 
 export default function OwnerProfilePage() {
   const user = useSelector((state) => state.User.user);
@@ -230,10 +231,10 @@ export default function OwnerProfilePage() {
                       className="w-full justify-start"
                       asChild
                     >
-                      <a href={`/owner/entreprise`}>
+                      <Link to={`/owner/entreprise`}>
                         <Briefcase className="mr-2 h-4 w-4" />
                         Voir l'entreprise
-                      </a>
+                      </Link>
                     </Button>
                   ))}
                 </div>

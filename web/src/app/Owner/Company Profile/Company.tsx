@@ -26,6 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAppSelector } from "@/Redux/Store";
+import { Link } from "react-router-dom";
 
 export default function CompanyProfilePage() {
   const companyInfo = useAppSelector(
@@ -323,10 +324,10 @@ export default function CompanyProfilePage() {
                           className="w-full justify-start"
                           asChild
                         >
-                          <a href={`/owner/profil`}>
+                          <Link to={`/owner/profil`}>
                             <Briefcase className="mr-2 h-4 w-4" />
                             Voir le profil du propriétaire
-                          </a>
+                          </Link>
                         </Button>
                       ))}
                     </div>
@@ -348,10 +349,10 @@ export default function CompanyProfilePage() {
                           className="w-full justify-start"
                           asChild
                         >
-                          <a href={`/owner/employés`}>
+                          <Link to={`/owner/employés`}>
                             <Users className="mr-2 h-4 w-4" />
                             Voir le profil de l'employé
-                          </a>
+                          </Link>
                         </Button>
                       ))}
                     </div>

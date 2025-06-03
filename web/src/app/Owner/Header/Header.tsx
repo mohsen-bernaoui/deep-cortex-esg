@@ -35,12 +35,6 @@ import { ModeToggle } from "@/app/Commen-Pages/ModeToggle";
 
 const quickAccessLinks = [
   {
-    title: "Tableau de bord",
-    href: "/owner/esg-metrics/esg-dashboard",
-    description: "Vue d'ensemble principale de vos indicateurs de performance",
-    icon: BarChart3,
-  },
-  {
     title: "Aperçu",
     href: "/owner/aperçu",
     description: "Aperçu rapide des indicateurs clés et métriques importantes",
@@ -52,6 +46,12 @@ const quickAccessLinks = [
     description:
       "Créer et personnaliser des rapports détaillés selon vos besoins",
     icon: ClipboardPlus,
+  },
+  {
+    title: "Profil de l'organisation",
+    href: "/owner/entreprise",
+    description: "Consulter et gérer les informations de votre organisation",
+    icon: Building2,
   },
 ];
 

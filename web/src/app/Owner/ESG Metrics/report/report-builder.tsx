@@ -10,6 +10,7 @@ import { DraggableReportItem } from "./draggable-report-item";
 import { ReportComponentRenderer } from "./report-component-renderer";
 import { Download, FileText, Loader2, Trash2 } from "lucide-react";
 import { useAppSelector } from "@/Redux/Store";
+import { Link } from "react-router-dom";
 
 export default function ReportPreview() {
   const { reportItems, clearReport } = useReportStore();
@@ -168,20 +169,20 @@ export default function ReportPreview() {
           </p>
           <div className="flex flex-wrap gap-2 justify-center">
             <Button asChild>
-              <a href="/owner/esg-metrics/esg-dashboard">Tableau de bord Général</a>
+              <Link to="/owner/esg-metrics/esg-dashboard">Tableau de bord Général</Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="/owner/esg-metrics/environment-dashboard">
+              <Link to="/owner/esg-metrics/environment-dashboard">
                 Tableau de bord Environnement
-              </a>
+              </Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="/owner/esg-metrics/social-dashboard">Tableau de bord Social</a>
+              <Link to="/owner/esg-metrics/social-dashboard">Tableau de bord Social</Link>
             </Button>
             <Button asChild variant="outline">
-              <a href="/owner/esg-metrics/governance-dashboard">
+              <Link to="/owner/esg-metrics/governance-dashboard">
                 Tableau de bord Gouvernance
-              </a>
+              </Link>
             </Button>
           </div>
         </div>

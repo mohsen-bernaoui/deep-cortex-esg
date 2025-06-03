@@ -226,7 +226,7 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to="/owner/esg-metrics/esg-dashboard">
+              <Link to="/owner/entreprise">
                 <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-green-500 text-white">
                   <GalleryVerticalEnd className="size-5" />
                 </div>
