@@ -1,57 +1,70 @@
-"use client"
-
-import type React from "react"
-import { useState } from "react"
-import type { Environment } from "@/Types/ESG Metrics/Environment/Environment"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { ArrowUpDown, Search } from "lucide-react"
+import type React from "react";
+import { useState } from "react";
+import type { Environment } from "@/Types/ESG Metrics/Environment/Environment";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { ArrowUpDown, Search } from "lucide-react";
 
 interface EnvironmentMetricsTableProps {
-  environmentData: Environment[]
+  environmentData: Environment[];
 }
 
-const EnvironmentMetricsTable: React.FC<EnvironmentMetricsTableProps> = ({ environmentData }) => {
-  const [searchTerm, setSearchTerm] = useState("")
-  const [sortField, setSortField] = useState<keyof Environment>("target_name")
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc")
+const EnvironmentMetricsTable: React.FC<EnvironmentMetricsTableProps> = ({
+  environmentData,
+}) => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortField, setSortField] = useState<keyof Environment>("target_name");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const handleSort = (field: keyof Environment) => {
     if (sortField === field) {
-      setSortDirection(sortDirection === "asc" ? "desc" : "asc")
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
     } else {
-      setSortField(field)
-      setSortDirection("asc")
+      setSortField(field);
+      setSortDirection("asc");
     }
-  }
+  };
 
   const filteredData = environmentData.filter(
     (env) =>
       env.target_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       env.model_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (env.environmentSpecificData?.category || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (env.environmentSpecificData?.subcategory || "").toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+      (env.environmentSpecificData?.category || "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
+      (env.environmentSpecificData?.subcategory || "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
+  );
 
   const sortedData = [...filteredData].sort((a, b) => {
-    let aValue: any = a[sortField]
-    let bValue: any = b[sortField]
+    let aValue: any = a[sortField];
+    let bValue: any = b[sortField];
 
     if (sortField === "performance_metrics") {
-      aValue = a.performance_metrics.R2 || 0
-      bValue = b.performance_metrics.R2 || 0
+      aValue = a.performance_metrics.R2 ?? 0;
+      bValue = b.performance_metrics.R2 ?? 0;
     } else if (sortField === "environmentSpecificData") {
-      aValue = a.environmentSpecificData?.category || ""
-      bValue = b.environmentSpecificData?.category || ""
+      aValue = a.environmentSpecificData?.category || "";
+      bValue = b.environmentSpecificData?.category || "";
     }
 
     if (typeof aValue === "string" && typeof bValue === "string") {
-      return sortDirection === "asc" ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue)
+      return sortDirection === "asc"
+        ? aValue.localeCompare(bValue)
+        : bValue.localeCompare(aValue);
     }
 
-    return sortDirection === "asc" ? aValue - bValue : bValue - aValue
-  })
+    return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+  });
 
   return (
     <div className="space-y-4">
@@ -72,25 +85,37 @@ const EnvironmentMetricsTable: React.FC<EnvironmentMetricsTableProps> = ({ envir
           <TableHeader>
             <TableRow>
               <TableHead>
-                <Button variant="ghost" onClick={() => handleSort("target_name")}>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleSort("target_name")}
+                >
                   Nom de la métrique
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
               <TableHead>
-                <Button variant="ghost" onClick={() => handleSort("environmentSpecificData")}>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleSort("environmentSpecificData")}
+                >
                   Catégorie
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
               <TableHead>
-                <Button variant="ghost" onClick={() => handleSort("model_name")}>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleSort("model_name")}
+                >
                   Modèle
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
               </TableHead>
               <TableHead>
-                <Button variant="ghost" onClick={() => handleSort("performance_metrics")}>
+                <Button
+                  variant="ghost"
+                  onClick={() => handleSort("performance_metrics")}
+                >
                   R²
                   <ArrowUpDown className="ml-2 h-4 w-4" />
                 </Button>
@@ -107,15 +132,21 @@ const EnvironmentMetricsTable: React.FC<EnvironmentMetricsTableProps> = ({ envir
             ) : (
               sortedData.map((env) => (
                 <TableRow key={env._id}>
-                  <TableCell className="font-medium">{env.target_name}</TableCell>
+                  <TableCell className="font-medium">
+                    {env.target_name}
+                  </TableCell>
                   <TableCell>
                     {env.environmentSpecificData?.category || "Non catégorisé"}
                     {env.environmentSpecificData?.subcategory && (
-                      <span className="text-muted-foreground ml-1">({env.environmentSpecificData.subcategory})</span>
+                      <span className="text-muted-foreground ml-1">
+                        ({env.environmentSpecificData.subcategory})
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>{env.model_name}</TableCell>
-                  <TableCell>{(env.performance_metrics.R2 || 0).toFixed(3)}</TableCell>
+                  <TableCell>
+                    {(env.performance_metrics.R2 ?? 0).toFixed(3)}
+                  </TableCell>
                 </TableRow>
               ))
             )}
@@ -123,7 +154,7 @@ const EnvironmentMetricsTable: React.FC<EnvironmentMetricsTableProps> = ({ envir
         </Table>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default EnvironmentMetricsTable
+export default EnvironmentMetricsTable;

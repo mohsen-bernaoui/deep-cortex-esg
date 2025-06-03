@@ -61,6 +61,16 @@ export interface EnsembleDetails {
         future: number[];
     };
 }
+// Rag Analysis
+export interface RagAnalysis {
+    generated_text: string;
+    model_used: string;
+    rag_context_used: boolean;
+    context_chunks_count: number;
+    processing_time_seconds: number;
+    rag_error: string;
+    last_updated: Date;
+}
 
 // Base Model Metrics
 export interface BaseModelMetrics {
@@ -77,7 +87,9 @@ export interface BaseModelMetrics {
     forecasts: Forecasts;
     configuration: ModelConfiguration;
     ensemble_details: EnsembleDetails;
+    rag_analysis?: RagAnalysis;
     lastUpdated?: Date;
     createdAt?: Date;
     updatedAt?: Date;
+    
 }
