@@ -8,9 +8,11 @@ import asyncio
 import logging
 import os
 import json
+import shutil
 from contextlib import asynccontextmanager
 import time
 from enum import Enum
+from pathlib import Path
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -18,6 +20,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 CHROMA_DIR = os.getenv("CHROMA_DIR", r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER\chroma_db")
+CHROMA_BACKUP_DIR = os.getenv("CHROMA_BACKUP_DIR", f"{CHROMA_DIR}_backup")
 OLLAMA_EMBED_ENDPOINT = os.getenv("OLLAMA_EMBED_ENDPOINT", "http://localhost:90/nomic-embed-text/api/embeddings")
 
 # LLM Endpoints Configuration
@@ -36,9 +39,9 @@ LLM_ENDPOINTS = {
     }
 }
 
-DEFAULT_MODEL = "qwen3-06b"  # Default model to use if not specified
+DEFAULT_MODEL = "qwen3-06b"
 
-# Global variables for ChromaDB client and HTTP client
+# Global variables
 chroma_client = None
 http_client = None
 
@@ -68,6 +71,7 @@ class ESGAnalysisResponse(BaseModel):
     rag_context_used: bool
     context_chunks_count: int
     processing_time_seconds: float
+    rag_error: Optional[str] = None
 
 class HealthResponse(BaseModel):
     status: str
@@ -81,6 +85,61 @@ class ModelsResponse(BaseModel):
     default_model: str
     model_endpoints: Dict[str, str]
 
+def backup_and_recreate_chroma_db():
+    """Backup existing ChromaDB and create a fresh instance"""
+    try:
+        if os.path.exists(CHROMA_DIR):
+            logger.info(f"Backing up existing ChromaDB to {CHROMA_BACKUP_DIR}")
+            if os.path.exists(CHROMA_BACKUP_DIR):
+                shutil.rmtree(CHROMA_BACKUP_DIR)
+            shutil.copytree(CHROMA_DIR, CHROMA_BACKUP_DIR)
+            
+            # Remove corrupted database
+            logger.info("Removing corrupted ChromaDB")
+            shutil.rmtree(CHROMA_DIR)
+        
+        # Create fresh database directory
+        os.makedirs(CHROMA_DIR, exist_ok=True)
+        logger.info(f"Created fresh ChromaDB directory at {CHROMA_DIR}")
+        
+    except Exception as e:
+        logger.error(f"Error during backup/recreation: {str(e)}")
+        raise
+
+def initialize_chroma_client(retry_count=0):
+    """Initialize ChromaDB client with error handling and recovery"""
+    max_retries = 2
+    
+    try:
+        # Try to initialize with existing database
+        client = chromadb.PersistentClient(
+            path=CHROMA_DIR,
+            settings=chromadb.Settings(
+                anonymized_telemetry=False,
+                allow_reset=True
+            )
+        )
+        
+        # Test the client by listing collections
+        collections = client.list_collections()
+        logger.info(f"ChromaDB initialized successfully with {len(collections)} collections")
+        return client
+        
+    except Exception as e:
+        logger.error(f"ChromaDB initialization failed (attempt {retry_count + 1}): {str(e)}")
+        
+        if retry_count < max_retries:
+            if "len()" in str(e) or "decode_seq_id" in str(e) or "sqlite" in str(e).lower():
+                logger.info("Detected database corruption, attempting recovery...")
+                backup_and_recreate_chroma_db()
+                return initialize_chroma_client(retry_count + 1)
+            else:
+                # For other errors, just retry once
+                return initialize_chroma_client(retry_count + 1)
+        else:
+            logger.error("Failed to initialize ChromaDB after all retries")
+            raise
+
 class RAGService:
     def __init__(self, chroma_client, embed_endpoint: str):
         self.chroma_client = chroma_client
@@ -91,11 +150,10 @@ class RAGService:
         try:
             data = {
                 "model": "nomic-embed-text:v1.5",
-                "prompt": text.strip()[:7000],  # Truncate to stay within limits
+                "prompt": text.strip()[:7000],
                 "stream": False
             }
             
-            # Use the global http_client directly, don't use 'async with'
             response = await http_client.post(
                 self.embed_endpoint,
                 json=data,
@@ -117,45 +175,119 @@ class RAGService:
                            esg_subtype: Optional[str] = None,
                            esg_target: Optional[str] = None,
                            max_chunks: int = 5) -> Dict[str, Any]:
-        """Search for relevant context using RAG"""
+        """Search for relevant context using RAG with robust error handling"""
         try:
             # Get collection for the ESG type
             collection_name = f"esg_{esg_type.value.lower()}"
-            collection = self.chroma_client.get_collection(collection_name)
-            # Enhance query with subtype and target if provided
+            
+            try:
+                available_collections = [col.name for col in self.chroma_client.list_collections()]
+                logger.info(f"Available collections: {available_collections}")
+                
+                if collection_name not in available_collections:
+                    error_msg = f"Collection '{collection_name}' not found. Available: {available_collections}"
+                    logger.error(error_msg)
+                    return {"chunks": [], "error": error_msg}
+                
+                collection = self.chroma_client.get_collection(collection_name)
+                
+                # Check collection health
+                try:
+                    collection_count = collection.count()
+                    logger.info(f"Collection '{collection_name}' has {collection_count} documents")
+                    
+                    if collection_count == 0:
+                        return {"chunks": [], "error": f"Collection '{collection_name}' is empty"}
+                        
+                except Exception as count_error:
+                    logger.error(f"Error getting collection count: {str(count_error)}")
+                    return {"chunks": [], "error": f"Collection '{collection_name}' is corrupted: {str(count_error)}"}
+                
+            except Exception as e:
+                error_msg = f"Error accessing collection '{collection_name}': {str(e)}"
+                logger.error(error_msg)
+                return {"chunks": [], "error": error_msg}
+            
+            # Enhance query
             enhanced_query = query
             if esg_subtype:
                 enhanced_query += f" {esg_subtype}"
             if esg_target:
                 enhanced_query += f" {esg_target}"
+                
+            logger.info(f"Enhanced query: {enhanced_query}")
+            
             # Get query embeddings
             query_embedding = await self.get_embeddings(enhanced_query)
-          
             if not query_embedding:
                 return {"chunks": [], "error": "Could not generate query embeddings"}
             
-            # Search ChromaDB
-            results = collection.query(
-                query_embeddings=[query_embedding],
-                n_results=max_chunks,
-                include=["documents", "metadatas", "distances"]
-            )
-            print(f"Search results: {results}")
+            # Search ChromaDB with error handling
+            try:
+                results = collection.query(
+                    query_embeddings=[query_embedding],
+                    n_results=min(max_chunks, collection_count),  # Don't request more than available
+                    include=["documents", "metadatas", "distances"]
+                )
+                
+                logger.info(f"ChromaDB query completed successfully")
+                
+            except Exception as query_error:
+                error_msg = f"ChromaDB query failed: {str(query_error)}"
+                logger.error(error_msg)
+                
+                # If it's a database corruption error, try to recreate
+                if "len()" in str(query_error) or "decode_seq_id" in str(query_error):
+                    logger.error("Database corruption detected during query")
+                    return {"chunks": [], "error": "Database corruption detected. Please restart the service."}
+                
+                return {"chunks": [], "error": error_msg}
             
-            # Format results
+            # Process results safely
             chunks = []
-            if results["documents"] and results["documents"][0]:
-                for i, (doc, metadata, distance) in enumerate(zip(
-                    results["documents"][0],
-                    results["metadatas"][0],
-                    results["distances"][0]
-                )):
-                    chunks.append({
-                        "content": doc,
-                        "metadata": metadata,
-                        "relevance_score": 1 - distance,  # Convert distance to similarity
-                        "rank": i + 1
-                    })
+            
+            if not results or not isinstance(results, dict):
+                logger.warning(f"Unexpected results format: {type(results)}")
+                return {"chunks": [], "error": "Invalid results format from database"}
+            
+            documents = results.get("documents", [])
+            metadatas = results.get("metadatas", [])
+            distances = results.get("distances", [])
+            
+            logger.info(f"Results - Documents: {len(documents) if documents else 0}, "
+                       f"Metadatas: {len(metadatas) if metadatas else 0}, "
+                       f"Distances: {len(distances) if distances else 0}")
+            
+            # Handle ChromaDB's nested list structure
+            if documents and len(documents) > 0:
+                # Extract the actual lists (ChromaDB returns lists of lists)
+                doc_list = documents[0] if isinstance(documents[0], list) else documents
+                meta_list = metadatas[0] if metadatas and isinstance(metadatas[0], list) else metadatas
+                dist_list = distances[0] if distances and isinstance(distances[0], list) else distances
+                
+                # Ensure we have valid data
+                if not doc_list:
+                    return {"chunks": [], "error": "No documents returned from search"}
+                
+                # Process each result
+                for i in range(len(doc_list)):
+                    try:
+                        doc = doc_list[i] if i < len(doc_list) else ""
+                        metadata = meta_list[i] if meta_list and i < len(meta_list) else {}
+                        distance = dist_list[i] if dist_list and i < len(dist_list) else 1.0
+                        
+                        if doc:  # Only add non-empty documents
+                            chunks.append({
+                                "content": str(doc),
+                                "metadata": metadata if isinstance(metadata, dict) else {},
+                                "relevance_score": max(0.0, 1.0 - float(distance)),
+                                "rank": i + 1
+                            })
+                    except Exception as process_error:
+                        logger.warning(f"Error processing result {i}: {str(process_error)}")
+                        continue
+            
+            logger.info(f"Successfully processed {len(chunks)} chunks")
             
             return {
                 "chunks": chunks,
@@ -164,8 +296,11 @@ class RAGService:
             }
             
         except Exception as e:
-            logger.error(f"Error in RAG search: {str(e)}")
-            return {"chunks": [], "error": str(e)}
+            error_msg = f"Unexpected error in RAG search: {str(e)}"
+            logger.error(error_msg)
+            import traceback
+            logger.error(f"Full traceback: {traceback.format_exc()}")
+            return {"chunks": [], "error": error_msg}
 
 class LLMService:
     @staticmethod
@@ -183,11 +318,10 @@ class LLMService:
                 "stream": False
             }
             
-            # Use the global http_client directly, don't use 'async with'
             response = await http_client.post(
                 endpoint_config["url"],
                 json=data,
-                timeout=120.0  # Longer timeout for generation
+                timeout=360.0
             )
                 
             if response.status_code == 200:
@@ -222,12 +356,19 @@ def construct_enriched_prompt(request: ESGAnalysisRequest, rag_context: Dict[str
 You are analyzing {request.esg_type.value} aspects of ESG performance.""")
     
     # Add RAG context if available
-    if rag_context["chunks"]:
+    if rag_context.get("chunks"):
         prompt_parts.append("\n--- RELEVANT ESG KNOWLEDGE BASE ---")
-        for i, chunk in enumerate(rag_context["chunks"][:3], 1):  # Limit to top 3 for prompt size
+        for i, chunk in enumerate(rag_context["chunks"][:3], 1):
             prompt_parts.append(f"\nContext {i} (Relevance: {chunk['relevance_score']:.2f}):")
-            prompt_parts.append(f"Source: {chunk['metadata'].get('source_file', 'Unknown')}")
-            prompt_parts.append(f"Content: {chunk['content'][:500]}...")  # Truncate for prompt size
+            source = chunk.get('metadata', {}).get('source_file', 'Unknown')
+            prompt_parts.append(f"Source: {source}")
+            content = str(chunk['content'])[:500]
+            prompt_parts.append(f"Content: {content}...")
+    else:
+        prompt_parts.append("\n--- NO RAG CONTEXT AVAILABLE ---")
+        if rag_context.get("error"):
+            prompt_parts.append(f"RAG Error: {rag_context['error']}")
+        prompt_parts.append("Proceeding with general ESG knowledge.")
     
     # Add ESG specifics
     if request.esg_subtype:
@@ -248,7 +389,8 @@ You are analyzing {request.esg_type.value} aspects of ESG performance.""")
     prompt_parts.append(f"""\n--- INSTRUCTIONS ---
 Based on the above context, ESG knowledge, and metrics data, provide a comprehensive analysis.
 Focus on {request.esg_type.value} aspects and be specific about recommendations and insights.
-If metrics are provided, include quantitative analysis where relevant.""")
+If metrics are provided, include quantitative analysis where relevant.
+If no specific context was available, use general ESG best practices and frameworks.""")
     
     return "\n".join(prompt_parts)
 
@@ -261,9 +403,8 @@ async def lifespan(app: FastAPI):
     logger.info("Starting ESG RAG Analysis API...")
     
     try:
-        # Initialize ChromaDB client
-        chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
-        logger.info("ChromaDB client initialized")
+        # Initialize ChromaDB client with robust error handling
+        chroma_client = initialize_chroma_client()
         
         # Initialize HTTP client
         http_client = httpx.AsyncClient(
@@ -283,7 +424,8 @@ async def lifespan(app: FastAPI):
         
     except Exception as e:
         logger.error(f"Failed to initialize services: {str(e)}")
-        raise
+        # Don't raise - allow API to start even with database issues
+        logger.warning("API starting with limited functionality due to initialization errors")
     
     yield
     
@@ -297,7 +439,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="ESG RAG Analysis API",
     description="FastAPI wrapper for ESG analysis using RAG and multiple LLM endpoints",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan
 )
 
@@ -330,8 +472,8 @@ async def health_check():
             chroma_connected = True
             
         # Test embedding service
-        rag_service = RAGService(chroma_client, OLLAMA_EMBED_ENDPOINT) if chroma_client else None
-        if rag_service:
+        if chroma_client:
+            rag_service = RAGService(chroma_client, OLLAMA_EMBED_ENDPOINT)
             test_embedding = await rag_service.get_embeddings("test")
             embedding_status = "connected" if test_embedding else "error"
         
@@ -364,24 +506,34 @@ async def analyze_esg(
     Main ESG analysis endpoint using RAG and LLM generation
     """
     start_time = time.time()
+    rag_error = None
     
     try:
         logger.info(f"Starting ESG analysis for {request.esg_type.value}")
         
-        # Step 1: Get RAG context
-        rag_context = await rag_service.search_context(
-            esg_type=request.esg_type,
-            query=request.prompt,
-            esg_subtype=request.esg_subtype,
-            esg_target=request.esg_target,
-            max_chunks=request.max_context_chunks
-        )
-        
+        # Step 1: Get RAG context (with graceful error handling)
+        try:
+            rag_context = await rag_service.search_context(
+                esg_type=request.esg_type,
+                query=request.prompt,
+                esg_subtype=request.esg_subtype,
+                esg_target=request.esg_target,
+                max_chunks=request.max_context_chunks
+            )
+            
+            if rag_context.get("error"):
+                rag_error = rag_context["error"]
+                logger.warning(f"RAG search had issues: {rag_error}")
+            
+        except Exception as rag_exception:
+            rag_error = f"RAG service failed: {str(rag_exception)}"
+            logger.error(rag_error)
+            rag_context = {"chunks": [], "error": rag_error}
         
         context_used = len(rag_context.get("chunks", []))
         logger.info(f"Retrieved {context_used} context chunks from RAG")
         
-        # Step 2: Construct enriched prompt
+        # Step 2: Construct enriched prompt (works even without RAG)
         enriched_prompt = construct_enriched_prompt(request, rag_context)
         logger.debug(f"Enriched prompt length: {len(enriched_prompt)} characters")
         
@@ -405,7 +557,8 @@ async def analyze_esg(
             model_used=request.model_preference,
             rag_context_used=context_used > 0,
             context_chunks_count=context_used,
-            processing_time_seconds=round(processing_time, 2)
+            processing_time_seconds=round(processing_time, 2),
+            rag_error=rag_error
         )
         
     except HTTPException:
@@ -422,28 +575,40 @@ async def get_collection_stats(esg_type: ESGType):
             raise HTTPException(status_code=503, detail="ChromaDB not available")
         
         collection_name = f"esg_{esg_type.value.lower()}"
-        collection = chroma_client.get_collection(collection_name)
         
-        count = collection.count()
+        try:
+            collection = chroma_client.get_collection(collection_name)
+            count = collection.count()
+            
+            # Get sample metadata safely
+            sample_results = collection.peek(limit=5)
+            sample_metadata = sample_results.get("metadatas", [])
+            
+            # Extract unique source files
+            source_files = set()
+            for metadata in sample_metadata:
+                if metadata and isinstance(metadata, dict) and "source_file" in metadata:
+                    source_files.add(metadata["source_file"])
+            
+            return {
+                "collection_name": collection_name,
+                "esg_type": esg_type.value,
+                "total_chunks": count,
+                "sample_source_files": list(source_files)[:10],
+                "total_source_files": len(source_files)
+            }
+            
+        except Exception as col_error:
+            if "len()" in str(col_error) or "decode_seq_id" in str(col_error):
+                raise HTTPException(
+                    status_code=500, 
+                    detail=f"Collection '{collection_name}' is corrupted. Please restart the service to trigger database recreation."
+                )
+            else:
+                raise HTTPException(status_code=404, detail=f"Collection '{collection_name}' not found")
         
-        # Get sample metadata to understand the collection structure
-        sample_results = collection.peek(limit=5)
-        sample_metadata = sample_results.get("metadatas", [])
-        
-        # Extract unique source files
-        source_files = set()
-        for metadata in sample_metadata:
-            if metadata and "source_file" in metadata:
-                source_files.add(metadata["source_file"])
-        
-        return {
-            "collection_name": collection_name,
-            "esg_type": esg_type.value,
-            "total_chunks": count,
-            "sample_source_files": list(source_files)[:10],  # Show first 10
-            "total_source_files": len(source_files)
-        }
-        
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error getting collection stats: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -469,13 +634,48 @@ async def test_rag_search(
             "results_count": len(results.get("chunks", [])),
             "collection_used": results.get("collection_used"),
             "enhanced_query": results.get("query_enhanced"),
-            "chunks": results.get("chunks", [])
+            "chunks": results.get("chunks", []),
+            "error": results.get("error")
         }
         
     except Exception as e:
         logger.error(f"Error in RAG test: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        return {
+            "query": query,
+            "esg_type": esg_type.value,
+            "results_count": 0,
+            "error": str(e),
+            "chunks": []
+        }
+
+@app.post("/rebuild-db")
+async def rebuild_database():
+    """Rebuild the ChromaDB database (for emergency recovery)"""
+    global chroma_client
+    
+    try:
+        logger.info("Rebuilding ChromaDB database...")
+        
+        # Close existing client
+        if chroma_client:
+            del chroma_client
+        
+        # Backup and recreate
+        backup_and_recreate_chroma_db()
+        
+        # Reinitialize
+        chroma_client = initialize_chroma_client()
+        
+        return {
+            "status": "success",
+            "message": "Database rebuilt successfully. You'll need to re-upload your data.",
+            "backup_location": CHROMA_BACKUP_DIR
+        }
+        
+    except Exception as e:
+        logger.error(f"Error rebuilding database: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Database rebuild failed: {str(e)}")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+    uvicorn.run(app, host="localhost", port=8000, log_level="info")
