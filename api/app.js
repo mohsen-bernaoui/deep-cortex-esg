@@ -10,6 +10,7 @@ const rateLimit = require("express-rate-limit");
 const errorHandler = require("./middlewares/errorHandler");
 const loggerMiddleware = require("./middlewares/loggerMiddleware");
 const { scheduleMetricsUpdate } = require("./services/cron/esgMetricsJob");
+const { scheduleRagJob } = require("./services/cron/scheduleRagJob");
 const logger = require("./config/logger");
 const app = express();
 
@@ -58,6 +59,7 @@ const initializeErrorHandler = () => {
 };
 const initializeCronJobs = () => {
   scheduleMetricsUpdate();
+  scheduleRagJob();
 };
 const initializeApp = async () => {
   try {

@@ -60,6 +60,15 @@ const BaseModelMetricsSchema = new mongoose.Schema(
         future: [Number],
       },
     },
+    rag_analysis: {
+      generated_text: String,
+      model_used: String,
+      rag_context_used: Boolean,
+      context_chunks_count: Number,
+      processing_time_seconds: Number,
+      rag_error: String,
+      last_updated: Date,
+    },
     lastUpdated: { type: Date, default: Date.now },
   },
   { timestamps: true }
