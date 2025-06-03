@@ -11,7 +11,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 # Configuration
-CHROMA_DIR = r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER\chroma_db"
+CHROMA_DIR = r"C:\Users\PC\Desktop\DeepCortex BETA\ESG DEEP CORTEX CHROMA DB DOCKER\chroma_db"
 OLLAMA_ENDPOINT = "http://localhost:90/nomic-embed-text/api/embeddings"
 
 class OllamaEmbedder:

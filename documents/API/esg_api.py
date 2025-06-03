@@ -19,7 +19,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 # Configuration
-CHROMA_DIR = os.getenv("CHROMA_DIR", r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER\chroma_db")
+CHROMA_DIR = os.getenv("CHROMA_DIR", r"C:\Users\PC\Desktop\DeepCortex BETA\ESG DEEP CORTEX CHROMA DB DOCKER\chroma_db")
 CHROMA_BACKUP_DIR = os.getenv("CHROMA_BACKUP_DIR", f"{CHROMA_DIR}_backup")
 # Docker-aware host configuration
 def get_llm_host():
