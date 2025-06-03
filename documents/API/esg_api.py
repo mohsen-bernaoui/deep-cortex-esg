@@ -21,20 +21,37 @@ logger = logging.getLogger(__name__)
 # Configuration
 CHROMA_DIR = os.getenv("CHROMA_DIR", r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER\chroma_db")
 CHROMA_BACKUP_DIR = os.getenv("CHROMA_BACKUP_DIR", f"{CHROMA_DIR}_backup")
-OLLAMA_EMBED_ENDPOINT = os.getenv("OLLAMA_EMBED_ENDPOINT", "http://localhost:90/nomic-embed-text/api/embeddings")
+# Docker-aware host configuration
+def get_llm_host():
+    """Get the appropriate host for LLM services based on environment"""
+    # Check if we're running in Docker
+    if os.path.exists('/.dockerenv') or os.getenv('DOCKER_ENV') == 'true':
+        # Try host.docker.internal first (works on Docker Desktop)
+        host = os.getenv("LLM_HOST", "host.docker.internal")
+        logger.info(f"Running in Docker, using LLM host: {host}")
+        return host
+    else:
+        # Running locally, use localhost
+        logger.info("Running locally, using localhost for LLM services")
+        return "localhost"
+
+LLM_HOST = get_llm_host()
+LLM_PORT = os.getenv("LLM_PORT", "90")
+
+OLLAMA_EMBED_ENDPOINT = os.getenv("OLLAMA_EMBED_ENDPOINT", f"http://{LLM_HOST}:{LLM_PORT}/nomic-embed-text/api/embeddings")
 
 # LLM Endpoints Configuration
 LLM_ENDPOINTS = {
     "smollm2-360m": {
-        "url": "http://localhost:90/smollm2-360m/api/generate",
+        "url": f"http://{LLM_HOST}:{LLM_PORT}/smollm2-360m/api/generate",
         "model_name": "smollm2:360m"
     },
     "llama3-1b": {
-        "url": "http://localhost:90/llama3-1b/api/generate", 
+        "url": f"http://{LLM_HOST}:{LLM_PORT}/llama3-1b/api/generate", 
         "model_name": "llama3.2:1b"
     },
     "qwen3-06b": {
-        "url": "http://localhost:90/qwen3-06b/api/generate",
+        "url": f"http://{LLM_HOST}:{LLM_PORT}/qwen3-06b/api/generate",
         "model_name": "qwen3:0.6b"
     }
 }
