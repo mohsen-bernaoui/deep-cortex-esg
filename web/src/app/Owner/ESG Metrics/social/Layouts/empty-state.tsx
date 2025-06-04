@@ -1,7 +1,7 @@
-import type React from "react"
+import type React from "react";
 
 interface EmptyStateProps {
-  type: "general" | "environment" | "social" | "governance"
+  type: "general" | "environment" | "social" | "governance";
 }
 
 const EmptyState: React.FC<EmptyStateProps> = ({ type }) => {
@@ -22,16 +22,18 @@ const EmptyState: React.FC<EmptyStateProps> = ({ type }) => {
       title: "Aucune donnée de gouvernance disponible",
       description: "Veuillez synchroniser les données ESG pour commencer.",
     },
-  }
+  };
 
-  const message = messages[type]
+  const message = messages[type];
 
   return (
     <div className="text-center py-10">
       <h3 className="text-lg font-medium">{message.title}</h3>
-      <p className="text-gray-500 dark:text-gray-400 mt-2">{message.description}</p>
+      <p className="text-gray-500 dark:text-gray-400 mt-2">
+        {message.description}
+      </p>
     </div>
-  )
-}
+  );
+};
 
-export default EmptyState
+export default EmptyState;

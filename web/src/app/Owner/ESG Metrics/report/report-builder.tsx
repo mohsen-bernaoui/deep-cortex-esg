@@ -59,10 +59,8 @@ export default function ReportPreview() {
         subject: "Rapport Environnemental, Social et de Gouvernance",
         author: "Mohsen Bernaoui",
         keywords: "ESG, environnement, social, gouvernance",
-        creator: "Mohsen Bernaoui",
-        owner: "Mohsen Bernaoui",
-        email: "REDACTED",
-        linkedin: "https://www.linkedin.com/in/mohsen-bernaoui-94846b274/",
+        creator:
+          "Mohsen Bernaoui <REDACTED> <https://www.linkedin.com/in/mohsen-bernaoui-94846b274/>",
       });
 
       // Add title page
