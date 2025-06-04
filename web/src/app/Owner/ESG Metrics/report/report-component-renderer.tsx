@@ -17,7 +17,6 @@ interface ReportComponentRendererProps {
 export function ReportComponentRenderer({
   item,
 }: ReportComponentRendererProps) {
-  console.log("🚀 ~ item:", item);
   const { modelData, isLoading, refetch } = useModelData(item);
   const { updateReportItemData } = useReportStore();
 
