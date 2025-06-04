@@ -46,11 +46,23 @@ export default function ReportPreview() {
     setIsGenerating(true);
 
     try {
-      // Create a new jsPDF instance
+      // Create a new jsPDF instance with metadata
       const pdf = new jsPDF({
         orientation: "portrait",
         unit: "mm",
         format: "a4",
+      });
+
+      // Add document metadata that will be embedded in the PDF properties
+      pdf.setProperties({
+        title: "Rapport ESG",
+        subject: "Rapport Environnemental, Social et de Gouvernance",
+        author: "Mohsen Bernaoui",
+        keywords: "ESG, environnement, social, gouvernance",
+        creator: "Mohsen Bernaoui",
+        owner: "Mohsen Bernaoui",
+        email: "REDACTED",
+        linkedin: "https://www.linkedin.com/in/mohsen-bernaoui-94846b274/",
       });
 
       // Add title page
