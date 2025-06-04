@@ -32,7 +32,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({ governances, onAddToReport 
         </CardHeader>
         <CardContent>
           <div className="h-80">
-            <GovernanceForecastChart governanceData={governances[0]} />
+            <GovernanceForecastChart governanceData={governances[4]} />
           </div>
         </CardContent>
       </Card>

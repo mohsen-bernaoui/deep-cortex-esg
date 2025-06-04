@@ -47,7 +47,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({
         </CardHeader>
         <CardContent>
           <div className="h-80">
-            <EnvironmentForecastChart environmentData={environments[0]} />
+            <EnvironmentForecastChart environmentData={environments[5]} />
           </div>
         </CardContent>
       </Card>

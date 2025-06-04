@@ -4,12 +4,16 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
+  Cell,
 } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 interface EnvironmentScoreOverviewProps {
   environmentData: Environment[];
@@ -40,6 +44,7 @@ const EnvironmentScoreOverview: React.FC<EnvironmentScoreOverviewProps> = ({
       name: category,
       score: total / count,
       fill: getCategoryColor(category),
+      count: count,
     })
   );
 
@@ -47,39 +52,126 @@ const EnvironmentScoreOverview: React.FC<EnvironmentScoreOverviewProps> = ({
   data.push({
     name: "Score Global",
     score: overallScore,
-    fill: "#6B7280",
+    fill: "hsl(var(--chart-5))",
+    count: environmentData.length,
   });
 
   function getCategoryColor(category: string): string {
     const colors: Record<string, string> = {
-      Émissions: "#10B981",
-      Énergie: "#34D399",
-      Eau: "#60A5FA",
-      Déchets: "#F59E0B",
-      Biodiversité: "#84CC16",
-      "Non catégorisé": "#9CA3AF",
+      Émissions: "hsl(var(--chart-1))",
+      Énergie: "hsl(var(--chart-2))",
+      Eau: "hsl(var(--chart-3))",
+      Déchets: "hsl(var(--chart-4))",
+      Biodiversité: "hsl(var(--chart-6))",
+      "Non catégorisé": "hsl(var(--muted-foreground))",
     };
 
-    return colors[category] || "#10B981";
+    return colors[category] || "hsl(var(--chart-1))";
   }
 
+  const chartConfig = {
+    score: {
+      label: "Score",
+    },
+  };
+
   return (
-    <ResponsiveContainer width="100%" height="100%">
-      <BarChart
-        data={data}
-        margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis dataKey="name" />
-        <YAxis domain={[0, 100]} />
-        <Tooltip
-          formatter={(value) => [`${value.toFixed(1)}/100`, "Score"]}
-          labelStyle={{ fontWeight: "bold" }}
-        />
-        <Legend />
-        <Bar dataKey="score" name="Score" radius={[4, 4, 0, 0]} />
-      </BarChart>
-    </ResponsiveContainer>
+    <div className="w-full h-full">
+      <ChartContainer config={chartConfig} className="h-[300px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={data}
+            margin={{ top: 10, right: 10, left: 10, bottom: 40 }}
+            barCategoryGap="20%"
+          >
+            <defs>
+              {data.map((entry, index) => (
+                <linearGradient
+                  key={`gradient-${index}`}
+                  id={`gradient-${index}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor={entry.fill} stopOpacity={0.8} />
+                  <stop
+                    offset="100%"
+                    stopColor={entry.fill}
+                    stopOpacity={0.3}
+                  />
+                </linearGradient>
+              ))}
+            </defs>
+            <CartesianGrid
+              strokeDasharray="2 2"
+              stroke="hsl(var(--muted-foreground))"
+              opacity={0.15}
+              vertical={false}
+            />
+            <XAxis
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              tick={{
+                fontSize: 10,
+                fill: "hsl(var(--muted-foreground))",
+                fontWeight: 500,
+              }}
+              angle={-30}
+              textAnchor="end"
+              height={50}
+            />
+            <YAxis
+              domain={[0, 100]}
+              axisLine={false}
+              tickLine={false}
+              tick={{
+                fontSize: 10,
+                fill: "hsl(var(--muted-foreground))",
+              }}
+              width={30}
+            />
+            <ChartTooltip
+              content={
+                <ChartTooltipContent
+                  formatter={(value, name, props) => [
+                    <div key="score-value" className="flex flex-col gap-1">
+                      <div className="font-semibold text-sm">{`${Number(
+                        value
+                      ).toFixed(1)}/100`}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {`${props.payload.count} métrique${
+                          props.payload.count > 1 ? "s" : ""
+                        }`}
+                      </div>
+                    </div>,
+                    "Score",
+                  ]}
+                  labelClassName="font-medium text-sm"
+                  className="bg-background/95 backdrop-blur-sm border shadow-md rounded-md p-2"
+                />
+              }
+            />
+            <Bar
+              dataKey="score"
+              radius={[6, 6, 0, 0]}
+              className="drop-shadow-sm"
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={`url(#gradient-${index})`}
+                  stroke={entry.fill}
+                  strokeWidth={1}
+                  className="hover:opacity-90 transition-opacity duration-200"
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartContainer>
+    </div>
   );
 };
 
