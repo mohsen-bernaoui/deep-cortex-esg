@@ -1,15 +1,13 @@
-
-
-import type React from "react"
-import { Button } from "@/components/ui/button"
-import { PlusCircle } from "lucide-react"
-import { ModelComparisonChart } from "../charts/model-comparison"
-import { ModelWeightsChart } from "../charts/model-weights"
-import { ModelDetailsTable } from "../tables/model-details-table"
+import type React from "react";
+import { Button } from "@/components/ui/button";
+import { PlusCircle } from "lucide-react";
+import { ModelComparisonChart } from "../charts/model-comparison";
+import { ModelWeightsChart } from "../charts/model-weights";
+import { ModelDetailsTable } from "../tables/model-details-table";
 
 interface ModelsTabProps {
-  modelData: any
-  onAddToReport: (componentId: string, title: string) => void
+  modelData: any;
+  onAddToReport: (componentId: string, title: string) => void;
 }
 
 const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
@@ -22,7 +20,9 @@ const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
             size="sm"
             variant="ghost"
             className="absolute top-4 right-4"
-            onClick={() => onAddToReport("model-comparison", "Comparaison des Modèles")}
+            onClick={() =>
+              onAddToReport("model-comparison", "Comparaison des Modèles")
+            }
           >
             <PlusCircle className="h-4 w-4 mr-1" />
             Ajouter au rapport
@@ -34,7 +34,12 @@ const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
             size="sm"
             variant="ghost"
             className="absolute top-4 right-4"
-            onClick={() => onAddToReport("model-weights-detailed", "Poids des Modèles Détaillés")}
+            onClick={() =>
+              onAddToReport(
+                "model-weights-detailed",
+                "Poids des Modèles Détaillés"
+              )
+            }
           >
             <PlusCircle className="h-4 w-4 mr-1" />
             Ajouter au rapport
@@ -55,7 +60,7 @@ const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
         </Button>
       </div>
     </>
-  )
-}
+  );
+};
 
-export default ModelsTab
+export default ModelsTab;

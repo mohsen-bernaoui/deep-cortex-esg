@@ -1,5 +1,3 @@
-
-
 import type React from "react";
 import { useState, useEffect } from "react";
 import {
@@ -141,7 +139,13 @@ export const PredictionAccuracyChart: React.FC<
                 <ZAxis dataKey="year" name="Année" />
                 <Tooltip
                   cursor={{ strokeDasharray: "3 3" }}
-                  formatter={(value) => [`${value.toFixed(2)}`, ""]}
+                  formatter={(value, name, props) => {
+                    // Only format numeric values
+                    if (typeof value === "number") {
+                      return [`${value.toFixed(2)}`, name];
+                    }
+                    return [value, name];
+                  }}
                   contentStyle={{
                     backgroundColor: "rgba(255, 255, 255, 0.9)",
                     borderRadius: "6px",

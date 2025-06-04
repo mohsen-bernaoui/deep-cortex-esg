@@ -1,6 +1,5 @@
 import type React from "react";
 import { useParams } from "react-router-dom";
-
 import { useFetchCategoryMetrics } from "@/Hooks/Service/ESG Metrics/Company";
 import { useReportStore } from "@/lib/report-store";
 import { ESGMetricsDisplay } from "./esg-metrics-display";
@@ -25,11 +24,9 @@ const ModelDashboard: React.FC = () => {
   const environmentData = useAppSelector(
     (state) => state.EnvironmentMetrics.currentEnvironment
   );
-
   const socialData = useAppSelector(
     (state) => state.SocialMetrics.currentSocial
   );
-
   const governanceData = useAppSelector(
     (state) => state.GovernanceMetrics.currentGovernance
   );
@@ -50,9 +47,13 @@ const ModelDashboard: React.FC = () => {
   const handleAddToReport = (componentId: string, title: string) => {
     addToReport({
       id: componentId,
-      title,
-      category: category ?? "model",
+      title: `${title} - ${modelData?.target_name || "Modèle"}`,
+      category: category || "model", // Keep the original category (environment/social/governance)
       type: "chart",
+      modelPath: modelPath,
+      targetName: targetName,
+      isModelSpecific: true,
+      modelData: modelData,
     });
   };
 

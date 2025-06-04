@@ -1,5 +1,5 @@
-import type React from "react"
-import { Loader2 } from "lucide-react"
+import type React from "react";
+import { Loader2 } from "lucide-react";
 
 const LoadingState: React.FC = () => {
   return (
@@ -7,7 +7,7 @@ const LoadingState: React.FC = () => {
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
       <span className="ml-2">Chargement des données...</span>
     </div>
-  )
-}
+  );
+};
 
-export default LoadingState
+export default LoadingState;

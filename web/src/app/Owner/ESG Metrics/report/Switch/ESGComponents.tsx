@@ -1,4 +1,3 @@
-import { useAppSelector } from "@/Redux/Store";
 import ESGScoreOverview from "../../dashboard/Components/esg-score-overview";
 import ESGCategoryBreakdown from "../../dashboard/Components/esg-category-breakdown";
 import ESGScoreComparison from "../../dashboard/Components/esg-score-comparison";
@@ -6,11 +5,6 @@ import ESGScoreTimeline from "../../dashboard/Components/esg-score-timeline";
 import ESGDataQuality from "../../dashboard/Components/esg-data-quality";
 
 export function ESGComponents({ item, modelData }: any) {
-  const currentMetricsArray = useAppSelector(
-    (state) => state.EsgMetrics.metrics
-  );
-  const ensureArray = (data: any) => (Array.isArray(data) ? data : [data]);
-
   switch (item.id) {
     case "esg-score-overview":
       return (

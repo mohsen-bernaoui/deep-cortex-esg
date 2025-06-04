@@ -8,7 +8,9 @@ interface ReportItem {
   type: "chart" | "table" | "metric"
   modelPath?: string
   targetName?: string
-  data?: any // Store the actual data for the component
+  data?: any
+  isModelSpecific?: boolean
+  modelData?: any
 }
 
 interface ReportState {
@@ -26,12 +28,21 @@ export const useReportStore = create<ReportState>()(
       reportItems: [],
       addToReport: (item) =>
         set((state) => {
+          // For model-specific items, create unique IDs based on model parameters
+          const uniqueId = item.isModelSpecific
+            ? `${item.id}-${item.category}-${item.modelPath}-${item.targetName}`
+            : item.id
+
           // Check if item already exists
-          const exists = state.reportItems.some((i) => i.id === item.id)
+          const exists = state.reportItems.some((i) => (item.isModelSpecific ? i.id === uniqueId : i.id === item.id))
+
           if (exists) {
             return state
           }
-          return { reportItems: [...state.reportItems, item] }
+
+          return {
+            reportItems: [...state.reportItems, { ...item, id: uniqueId }],
+          }
         }),
       removeFromReport: (id) =>
         set((state) => ({
