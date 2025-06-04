@@ -2,17 +2,25 @@ const express = require("express");
 const router = express.Router();
 const OwnershipController = require("../../controllers/Super Admin Controllers/OwnershipController");
 
-router.post(
-  "/overrideOwnershipRemoval",
+// Ownership management routes
+router.patch(
+  "/owners/:ownerId/override-removal",
   OwnershipController.overrideOwnershipRemoval
 );
 router.post(
-  "/promoteEmployeeToOwner",
+  "/employees/:employeeId/promote-to-owner",
   OwnershipController.promoteEmployeeToOwner
 );
-router.post("/transferOwnership", OwnershipController.transferOwnership);
-router.post("/removeOwner", OwnershipController.removeOwner);
-router.get("/getOwnershipDetails", OwnershipController.getOwnershipDetails);
-router.get("/getAllOwners", OwnershipController.getAllOwners);
+router.patch(
+  "/owners/:fromOwnerId/transfer-to/:toOwnerId",
+  OwnershipController.transferOwnership
+);
+router.patch("/owners/:ownerId/remove", OwnershipController.removeOwner);
+router.get("/owners/:ownerId", OwnershipController.getOwnershipDetails);
+router.get("/owners", OwnershipController.getAllOwners);
+router.post(
+  "/owners/:ownerId/demote-to-employee",
+  OwnershipController.demoteOwner
+);
 
 module.exports = router;

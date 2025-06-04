@@ -2,24 +2,33 @@ const express = require("express");
 const router = express.Router();
 const CompanyController = require("../../controllers/Super Admin Controllers/CompanyController");
 
-router.post("/createCompany", CompanyController.createCompany);
-router.post("/verifyCompany", CompanyController.verifyCompany);
-router.post("/rejectCompany", CompanyController.rejectCompany);
-router.post("/archiveCompany", CompanyController.archiveCompany);
-router.delete("/deleteCompany", CompanyController.deleteCompany);
-router.get("/getCompanyDetails", CompanyController.getCompanyDetails);
-router.get("/getAllCompanies", CompanyController.getAllCompanies);
-router.put("/updateCompanyDetails", CompanyController.updateCompanyDetails);
-router.get("/getAllCompanyEmployees", CompanyController.getAllCompanyEmployees);
-router.get("/getAllCompanyUsers", CompanyController.getAllCompanyUsers);
-router.get("/getAllCompanyOwners", CompanyController.getAllCompanyOwners);
+// Company CRUD operations
+router.post("/companies", CompanyController.createCompany);
+router.patch("/companies/:companyId/verify", CompanyController.verifyCompany);
+router.patch("/companies/:companyId/reject", CompanyController.rejectCompany);
+router.patch("/companies/:companyId/archive", CompanyController.archiveCompany);
+router.patch("/companies/:companyId/restore", CompanyController.restoreCompany);
+router.delete("/companies/:companyId", CompanyController.deleteCompany);
+router.get("/companies/:companyId", CompanyController.getCompanyDetails);
+router.get("/companies", CompanyController.getAllCompanies);
+router.put("/companies/:companyId", CompanyController.updateCompanyDetails);
+
+// Company people management
 router.get(
-  "/getAllCompanyEsgDocuments",
-  CompanyController.getAllCompanyEsgDocuments
+  "/companies/:companyId/employees",
+  CompanyController.getAllCompanyEmployees
 );
 router.get(
-  "/getAllCompanyOwnershipDocuments",
-  CompanyController.getAllCompanyOwnershipDocuments
+  "/companies/:companyId/owners",
+  CompanyController.getAllCompanyOwners
+);
+router.post(
+  "/companies/:companyId/owners/:userId",
+  CompanyController.addOwnerToCompany
+);
+router.delete(
+  "/companies/:companyId/owners/:ownerId",
+  CompanyController.removeOwnerFromCompany
 );
 
 module.exports = router;
