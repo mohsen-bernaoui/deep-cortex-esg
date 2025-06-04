@@ -364,50 +364,49 @@ class LLMService:
             }
 
 def construct_enriched_prompt(request: ESGAnalysisRequest, rag_context: Dict[str, Any]) -> str:
-    """Construct enriched prompt with RAG context and ESG metrics"""
+    """Construct enriched prompt focused on describing the provided metrics data"""
     
     prompt_parts = []
     
-    # Add system context
-    prompt_parts.append(f"""You are an ESG (Environmental, Social, Governance) analysis expert. 
-You are analyzing {request.esg_type.value} aspects of ESG performance.""")
+    # System instruction focused on data description
+    prompt_parts.append(f"""Vous êtes un analyste de données ESG spécialisé dans la description de métriques {request.esg_type.value}. 
+Votre rôle est de décrire les données métriques fournies en français de manière descriptive et analytique.""")
     
-    # Add RAG context if available
-    if rag_context.get("chunks"):
-        prompt_parts.append("\n--- RELEVANT ESG KNOWLEDGE BASE ---")
-        for i, chunk in enumerate(rag_context["chunks"][:3], 1):
-            prompt_parts.append(f"\nContext {i} (Relevance: {chunk['relevance_score']:.2f}):")
-            source = chunk.get('metadata', {}).get('source_file', 'Unknown')
-            prompt_parts.append(f"Source: {source}")
-            content = str(chunk['content'])[:500]
-            prompt_parts.append(f"Content: {content}...")
-    else:
-        prompt_parts.append("\n--- NO RAG CONTEXT AVAILABLE ---")
-        if rag_context.get("error"):
-            prompt_parts.append(f"RAG Error: {rag_context['error']}")
-        prompt_parts.append("Proceeding with general ESG knowledge.")
-    
-    # Add ESG specifics
-    if request.esg_subtype:
-        prompt_parts.append(f"\n--- ESG SUBTYPE ---\n{request.esg_subtype}")
-    
-    if request.esg_target:
-        prompt_parts.append(f"\n--- ESG TARGET ---\n{request.esg_target}")
-    
-    # Add metrics if provided
+    # Add specific metrics data if provided
     if request.esg_target_metrics:
-        prompt_parts.append(f"\n--- ESG METRICS DATA ---")
-        prompt_parts.append(json.dumps(request.esg_target_metrics, indent=2))
+        prompt_parts.append("\n--- DONNÉES MÉTRIQUES À DÉCRIRE ---")
+        
+        # Convert metrics to readable format
+        metrics_text = json.dumps(request.esg_target_metrics, indent=2, ensure_ascii=False)
+        prompt_parts.append(f"Données: {metrics_text}")
     
-    # Add user prompt
-    prompt_parts.append(f"\n--- USER REQUEST ---\n{request.prompt}")
+    # Add context about the specific target
+    if request.esg_target:
+        prompt_parts.append(f"\nCible analysée: {request.esg_target}")
     
-    # Add instruction
-    prompt_parts.append(f"""\n--- INSTRUCTIONS ---
-Based on the above context, ESG knowledge, and metrics data, provide a comprehensive analysis.
-Focus on {request.esg_type.value} aspects and be specific about recommendations and insights.
-If metrics are provided, include quantitative analysis where relevant.
-If no specific context was available, use general ESG best practices and frameworks.""")
+    if request.esg_subtype:
+        prompt_parts.append(f"Sous-catégorie: {request.esg_subtype}")
+    
+    # Add RAG context only if particularly relevant
+    if rag_context.get("chunks") and len(rag_context["chunks"]) > 0:
+        prompt_parts.append("\n--- CONTEXTE TECHNIQUE ---")
+        for i, chunk in enumerate(rag_context["chunks"][:2], 1):
+            content = str(chunk['content'])[:300]
+            prompt_parts.append(f"Référence {i}: {content}...")
+    
+    # Clear instructions for data description
+    prompt_parts.append(f"""\n--- TÂCHE ---
+Décrivez les métriques fournies en analysant:
+- Les valeurs et tendances observées dans les données
+- La performance du modèle de prédiction (précision, erreurs)
+- L'évolution temporelle des indicateurs
+- Les patterns et anomalies identifiés
+- Les implications pratiques des résultats
+
+Rédigez une description fluide en paragraphes sans énumération. 
+Concentrez-vous uniquement sur ce que révèlent les données fournies.
+Utilisez un style analytique et factuel.
+Ne demandez pas de confirmation, fournissez directement la description.""")
     
     return "\n".join(prompt_parts)
 

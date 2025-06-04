@@ -24,7 +24,7 @@ export OLLAMA_EMBED_ENDPOINT="http://localhost:90/nomic-embed-text/api/embedding
 # Run the API
 python esg_api.py
 # Or with uvicorn directly:
-uvicorn esg_api:app --reload
+uvicorn  uvicorn esg_api:app --reload --port 70
 ```
 
 ## API Endpoints
