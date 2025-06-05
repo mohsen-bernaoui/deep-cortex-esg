@@ -12,7 +12,23 @@ const Permissions = lazy(
 const QuickDashboard = lazy(
   () => import("../Super-Admin/Quick Dashboard/tableau-de-bord")
 );
-
+const Companies = lazy(
+  () => import("../Super-Admin/companies/companies-management")
+);
+const Dashboard = lazy(
+  () => import("../Super-Admin/dashboard/dashboard-overview")
+);
+const Documents = lazy(
+  () => import("../Super-Admin/documents/documents-management")
+);
+const Employees = lazy(
+  () => import("../Super-Admin/employees/employees-management")
+);
+const Owners = lazy(() => import("../Super-Admin/owners/owners-management"));
+const Profiles = lazy(
+  () => import("../Super-Admin/profiles/profile-management")
+);
+const Users = lazy(() => import("../Super-Admin/users/users-management"));
 interface RouteType {
   path: string;
   element: React.ReactNode;
@@ -35,6 +51,34 @@ const superadminRoutes: RouteType[] = [
   {
     path: "tableau-de-bord",
     element: <QuickDashboard />,
+  },
+  {
+    path: "entreprises",
+    element: <Companies />,
+  },
+  {
+    path: "tableau-de-bords",
+    element: <Dashboard />,
+  },
+  {
+    path: "documents",
+    element: <Documents />,
+  },
+  {
+    path: "employes",
+    element: <Employees />,
+  },
+  {
+    path: "proprietaires",
+    element: <Owners />,
+  },
+  {
+    path: "profils",
+    element: <Profiles />,
+  },
+  {
+    path: "utilisateurs",
+    element: <Users />,
   },
 ];
 const SuperAdminRoutes = () => {

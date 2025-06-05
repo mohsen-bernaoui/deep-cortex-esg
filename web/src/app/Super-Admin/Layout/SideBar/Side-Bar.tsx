@@ -28,6 +28,11 @@ const menuItems = [
     icon: LayoutDashboard,
   },
   {
+    title: "Tableau de Bord 2",
+    url: "/super-admin/tableau-de-bords",
+    icon: LayoutDashboard,
+  },
+  {
     title: "Gestion des Utilisateurs",
     url: "/super-admin/utilisateurs", 
     icon: Users,
@@ -46,6 +51,21 @@ const menuItems = [
     title: "Employés",
     url: "/super-admin/employes",
     icon: UserCheck,
+  },
+  {
+    title: "Propriétaires",
+    url: "/super-admin/proprietaires",
+    icon: Users,
+  },
+  {
+    title: "Profils",
+    url: "/super-admin/profils",
+    icon: Users,
+  },
+  {
+    title: "Users",
+    url: "/super-admin/utilisateurs",
+    icon: Settings,
   },
 ];
 

@@ -1,7 +1,7 @@
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Sidebars } from "./SideBar/Side-Bar";
+import { Sidebars } from "./Layout/SideBar/Side-Bar";
 import Footer from "../Commen-Pages/Footer";
-import Header from "./NavBar/Header";
+import Header from "./Layout/NavBar/Header";
 import { Outlet } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 

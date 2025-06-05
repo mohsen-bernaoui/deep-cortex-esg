@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = "http://localhost:3000/superadmin/ownership/ownership";
+const BASE_URL = "http://localhost:3000/superadmin/ownership";
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
