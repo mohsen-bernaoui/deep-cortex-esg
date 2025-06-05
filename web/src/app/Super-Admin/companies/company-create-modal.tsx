@@ -44,7 +44,6 @@ export function CompanyCreateModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Implement company creation logic here
-    console.log("Creating company:", formData);
     onOpenChange(false);
   };
 

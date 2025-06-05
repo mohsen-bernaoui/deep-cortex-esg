@@ -1,23 +1,17 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { type LucideIcon, TrendingUp, TrendingDown } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { type LucideIcon, TrendingUp, TrendingDown } from "lucide-react"
 
 interface StatsCardProps {
-  title: string;
-  value: string;
-  description: string;
-  icon: LucideIcon;
-  trend: "up" | "down";
+  title: string
+  value: string
+  description: string
+  icon: LucideIcon
+  trend: "up" | "down"
 }
 
-export function StatsCard({
-  title,
-  value,
-  description,
-  icon: Icon,
-  trend,
-}: StatsCardProps) {
-  const TrendIcon = trend === "up" ? TrendingUp : TrendingDown;
-  const trendColor = trend === "up" ? "text-green-600" : "text-red-600";
+export function StatsCard({ title, value, description, icon: Icon, trend }: StatsCardProps) {
+  const TrendIcon = trend === "up" ? TrendingUp : TrendingDown
+  const trendColor = trend === "up" ? "text-green-600" : "text-red-600"
 
   return (
     <Card>
@@ -33,5 +27,5 @@ export function StatsCard({
         </p>
       </CardContent>
     </Card>
-  );
+  )
 }

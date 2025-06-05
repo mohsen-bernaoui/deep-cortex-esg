@@ -2,10 +2,8 @@ import { lazy, Suspense } from "react";
 import LoadingSpinner from "../Commen-Pages/loading-spinner";
 import { Route, Routes } from "react-router-dom";
 
-const Profile = lazy(() => import("../Super-Admin/Profile/mon-profil"));
-const UserManagement = lazy(
-  () => import("../Super-Admin/User Management/gestion-utilisateurs")
-);
+const ProfilePage = lazy(() => import("../Super-Admin/Profile/profile-page"));
+
 const Permissions = lazy(
   () => import("../Super-Admin/Permissions/permissions")
 );
@@ -22,10 +20,8 @@ const Employees = lazy(
   () => import("../Super-Admin/employees/employees-management")
 );
 const Owners = lazy(() => import("../Super-Admin/owners/owners-management"));
-const Profiles = lazy(
-  () => import("../Super-Admin/profiles/profile-management")
-);
-const Users = lazy(() => import("../Super-Admin/users/users-management"));
+
+const Users = lazy(() => import("../Super-Admin/users/dashboard"));
 interface RouteType {
   path: string;
   element: React.ReactNode;
@@ -35,12 +31,9 @@ interface RouteType {
 const superadminRoutes: RouteType[] = [
   {
     path: "profil",
-    element: <Profile />,
+    element: <ProfilePage />,
   },
-  {
-    path: "utilisateurs",
-    element: <UserManagement />,
-  },
+
   {
     path: "permissions",
     element: <Permissions />,
@@ -66,11 +59,7 @@ const superadminRoutes: RouteType[] = [
     element: <Owners />,
   },
   {
-    path: "profils",
-    element: <Profiles />,
-  },
-  {
-    path: "utilisateurs",
+    path: "utilisateurs-gestion",
     element: <Users />,
   },
 ];

@@ -39,7 +39,6 @@ export function UserCreateModal({ open, onOpenChange }: UserCreateModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Implement user creation logic here
-    console.log("Creating user:", formData);
     onOpenChange(false);
   };
 

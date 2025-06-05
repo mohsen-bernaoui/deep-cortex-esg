@@ -17,11 +17,7 @@ import {
   FileText,
   UserCheck,
   Crown,
-  UserCog,
-  BarChart3,
-  Settings,
   Shield,
-  HelpCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "react-router-dom";
@@ -47,9 +43,10 @@ export default function AdminSidebar() {
       badge: null,
       show: true,
     },
+
     {
       title: "Utilisateurs",
-      url: "/super-admin/utilisateurs",
+      url: "/super-admin/utilisateurs-gestion",
       icon: Users,
       badge: permissions?.Users ? "Actif" : null,
       show: !!permissions?.Users,
@@ -88,16 +85,6 @@ export default function AdminSidebar() {
     },
   ];
 
-  const managementItems = [
-    {
-      title: "Profils",
-      url: "/super-admin/profils",
-      icon: UserCog,
-      badge: null,
-      show: true,
-    },
-  ];
-
   const systemItems = [
     {
       title: "Permissions",
@@ -110,7 +97,6 @@ export default function AdminSidebar() {
 
   // Filter items based on permissions
   const visibleMainItems = mainMenuItems.filter((item) => item.show);
-  const visibleManagementItems = managementItems.filter((item) => item.show);
   const visibleSystemItems = systemItems.filter((item) => item.show);
 
   return (
@@ -136,45 +122,6 @@ export default function AdminSidebar() {
             <SidebarGroupContent>
               <SidebarMenu className="space-y-1">
                 {visibleMainItems.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={pathname === item.url}
-                      className="w-full justify-start h-11 rounded-lg transition-all duration-200 hover:bg-accent/50"
-                    >
-                      <Link
-                        to={item.url}
-                        className="flex items-center gap-3 px-3"
-                      >
-                        <item.icon className="h-4 w-4 flex-shrink-0" />
-                        <span className="flex-1 font-medium">{item.title}</span>
-                        {item.badge && (
-                          <Badge
-                            variant={
-                              pathname === item.url ? "default" : "secondary"
-                            }
-                            className="ml-auto text-xs px-2 py-0.5"
-                          >
-                            {item.badge}
-                          </Badge>
-                        )}
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
-        {visibleManagementItems.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-              Gestion
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu className="space-y-1">
-                {visibleManagementItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild

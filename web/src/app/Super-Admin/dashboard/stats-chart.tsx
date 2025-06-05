@@ -1,22 +1,14 @@
-"use client";
+"use client"
 
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend,
-} from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from "recharts"
 
 interface StatsChartProps {
   data: {
-    users: { total: number; active: number };
-    companies: { total: number; verified: number };
-    documents: { total: number; validated: number };
-    employees: { total: number; active: number };
-  };
+    users: { total: number; active: number }
+    companies: { total: number; verified: number }
+    documents: { total: number; validated: number }
+    employees: { total: number; active: number }
+  }
 }
 
 export function StatsChart({ data }: StatsChartProps) {
@@ -41,7 +33,7 @@ export function StatsChart({ data }: StatsChartProps) {
       total: data.employees.total,
       actif: data.employees.active,
     },
-  ];
+  ]
 
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -54,5 +46,5 @@ export function StatsChart({ data }: StatsChartProps) {
         <Bar dataKey="actif" fill="#82ca9d" name="Actif/Validé" />
       </BarChart>
     </ResponsiveContainer>
-  );
+  )
 }

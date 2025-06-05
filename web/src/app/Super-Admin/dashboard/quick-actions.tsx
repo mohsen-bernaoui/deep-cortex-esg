@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
-import { UserPlus, Building, FileCheck } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button"
+import { UserPlus, Building, FileCheck } from "lucide-react"
+import { Link } from "react-router-dom"
 
 const quickActions = [
   {
@@ -21,29 +21,22 @@ const quickActions = [
     icon: FileCheck,
     href: "/documents",
   },
-];
+]
 
 export function QuickActions() {
   return (
     <div className="space-y-3">
       {quickActions.map((action) => (
-        <Button
-          key={action.title}
-          variant="outline"
-          className="w-full justify-start h-auto p-4"
-          asChild
-        >
+        <Button key={action.title} variant="outline" className="w-full justify-start h-auto p-4" asChild>
           <Link to={action.href}>
             <action.icon className="mr-3 h-4 w-4" />
             <div className="text-left">
               <div className="font-medium">{action.title}</div>
-              <div className="text-sm text-muted-foreground">
-                {action.description}
-              </div>
+              <div className="text-sm text-muted-foreground">{action.description}</div>
             </div>
           </Link>
         </Button>
       ))}
     </div>
-  );
+  )
 }

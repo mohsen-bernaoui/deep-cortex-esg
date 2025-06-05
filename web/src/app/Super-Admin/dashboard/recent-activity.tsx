@@ -1,26 +1,24 @@
-"use client";
+"use client"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useGetAllUsers } from "@/Hooks/Service/Super Admin/Use-Profile";
-import { useGetAllCompanies } from "@/Hooks/Service/Super Admin/Use-Company";
-import { useGetAllDocuments } from "@/Hooks/Service/Super Admin/Use-Company-Documents";
-import { UserId } from "@/LocalStorageUtils/Local Storage Utils";
-import { format } from "date-fns";
-import { fr } from "date-fns/locale";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useGetAllUsers } from "@/Hooks/Service/Super Admin/Use-Profile"
+import { useGetAllCompanies } from "@/Hooks/Service/Super Admin/Use-Company"
+import { useGetAllDocuments } from "@/Hooks/Service/Super Admin/Use-Company-Documents"
+import { UserId } from "@/LocalStorageUtils/Local Storage Utils"
+import { format } from "date-fns"
+import { fr } from "date-fns/locale"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export function RecentActivity() {
-  const userId = UserId();
+  const userId = UserId()
   const { data: usersData, isLoading: usersLoading } = useGetAllUsers({
     page: 1,
     limit: 5,
-  });
-  const { data: companiesData, isLoading: companiesLoading } =
-    useGetAllCompanies({ page: 1, limit: 5 });
-  const { data: documentsData, isLoading: documentsLoading } =
-    useGetAllDocuments({ page: 1, limit: 5 });
+  })
+  const { data: companiesData, isLoading: companiesLoading } = useGetAllCompanies({ page: 1, limit: 5 })
+  const { data: documentsData, isLoading: documentsLoading } = useGetAllDocuments({ page: 1, limit: 5 })
 
-  const isLoading = usersLoading || companiesLoading || documentsLoading;
+  const isLoading = usersLoading || companiesLoading || documentsLoading
 
   if (isLoading) {
     return (
@@ -35,11 +33,11 @@ export function RecentActivity() {
           </div>
         ))}
       </div>
-    );
+    )
   }
 
   // Combine and sort recent activities
-  const activities = [];
+  const activities = []
 
   // Add recent users
   if (usersData?.data) {
@@ -56,8 +54,8 @@ export function RecentActivity() {
         }),
         avatar: "/placeholder.svg?height=32&width=32",
         type: "user",
-      });
-    });
+      })
+    })
   }
 
   // Add recent companies
@@ -66,17 +64,15 @@ export function RecentActivity() {
       activities.push({
         id: `company-${company._id}`,
         user: "Système",
-        action: company.Verified
-          ? "a vérifié l'entreprise"
-          : "a enregistré l'entreprise",
+        action: company.Verified ? "a vérifié l'entreprise" : "a enregistré l'entreprise",
         company: company.CompanyInformation?.CompanyName || "Entreprise",
         time: format(new Date(company.createdAt), "dd/MM/yyyy à HH:mm", {
           locale: fr,
         }),
         avatar: "/placeholder.svg?height=32&width=32",
         type: "company",
-      });
-    });
+      })
+    })
   }
 
   // Add recent documents
@@ -85,30 +81,28 @@ export function RecentActivity() {
       activities.push({
         id: `document-${document._id}`,
         user: "Système",
-        action: document.Validated
-          ? "a validé le document"
-          : "a reçu un nouveau document",
+        action: document.Validated ? "a validé le document" : "a reçu un nouveau document",
         company: document.Title || "Document",
         time: format(new Date(document.createdAt), "dd/MM/yyyy à HH:mm", {
           locale: fr,
         }),
         avatar: "/placeholder.svg?height=32&width=32",
         type: "document",
-      });
-    });
+      })
+    })
   }
 
   // Sort by most recent and take top 6
   const sortedActivities = activities
     .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
-    .slice(0, 6);
+    .slice(0, 6)
 
   if (sortedActivities.length === 0) {
     return (
       <div className="text-center py-8">
         <p className="text-muted-foreground">Aucune activité récente</p>
       </div>
-    );
+    )
   }
 
   return (
@@ -116,10 +110,7 @@ export function RecentActivity() {
       {sortedActivities.map((activity) => (
         <div key={activity.id} className="flex items-center space-x-4">
           <Avatar className="h-8 w-8">
-            <AvatarImage
-              src={activity.avatar ?? "/placeholder.svg"}
-              alt={activity.user}
-            />
+            <AvatarImage src={activity.avatar ?? "/placeholder.svg"} alt={activity.user} />
             <AvatarFallback>
               {activity.user
                 .split(" ")
@@ -130,8 +121,7 @@ export function RecentActivity() {
           </Avatar>
           <div className="flex-1 space-y-1">
             <p className="text-sm font-medium leading-none">
-              <span className="font-semibold">{activity.user}</span>{" "}
-              {activity.action}
+              <span className="font-semibold">{activity.user}</span> {activity.action}
             </p>
             <p className="text-sm text-muted-foreground">
               {activity.company && `${activity.company} • `}
@@ -141,5 +131,5 @@ export function RecentActivity() {
         </div>
       ))}
     </div>
-  );
+  )
 }
