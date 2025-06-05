@@ -1,5 +1,5 @@
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Sidebars } from "./Layout/SideBar/Side-Bar";
+import  Sidebars  from "./Layout/SideBar/Side-Bar";
 import Footer from "../Commen-Pages/Footer";
 import Header from "./Layout/NavBar/Header";
 import { Outlet } from "react-router-dom";

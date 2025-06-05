@@ -9,9 +9,6 @@ const UserManagement = lazy(
 const Permissions = lazy(
   () => import("../Super-Admin/Permissions/permissions")
 );
-const QuickDashboard = lazy(
-  () => import("../Super-Admin/Quick Dashboard/tableau-de-bord")
-);
 const Companies = lazy(
   () => import("../Super-Admin/companies/companies-management")
 );
@@ -49,15 +46,11 @@ const superadminRoutes: RouteType[] = [
     element: <Permissions />,
   },
   {
-    path: "tableau-de-bord",
-    element: <QuickDashboard />,
-  },
-  {
     path: "entreprises",
     element: <Companies />,
   },
   {
-    path: "tableau-de-bords",
+    path: "tableau-de-bord",
     element: <Dashboard />,
   },
   {
