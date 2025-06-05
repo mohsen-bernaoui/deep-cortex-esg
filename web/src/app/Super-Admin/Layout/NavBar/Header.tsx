@@ -23,6 +23,7 @@ import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useGetProfile } from "@/Hooks/Service/Super Admin/Use-Profile";
 import { UserId } from "@/LocalStorageUtils/Local Storage Utils";
+import { useLogout } from "@/Hooks/Service/Commen/Use-Auth";
 
 const quickActions = [
   {
@@ -48,7 +49,11 @@ const quickActions = [
 ];
 
 export default function AdminHeader() {
-  const userid=UserId()
+  const { mutate: logout } = useLogout();
+  const handleLogout = () => {
+    logout();
+  };
+  const userid = UserId();
   const { data: profileData, isLoading } = useGetProfile(userid);
 
   // Extract user information from API response
@@ -228,7 +233,10 @@ export default function AdminHeader() {
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-red-600 p-3 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950">
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="text-red-600 p-3 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950"
+              >
                 <LogOut className="mr-3 h-4 w-4" />
                 <div>
                   <div className="font-medium">Déconnexion</div>
