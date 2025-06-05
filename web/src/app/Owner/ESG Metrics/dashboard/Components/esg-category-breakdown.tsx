@@ -1,4 +1,4 @@
-"use client";
+
 
 import type React from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";

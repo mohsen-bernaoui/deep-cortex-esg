@@ -44,8 +44,8 @@ export default function Header() {
 
   // Process companies data
   const companyData =
-    companiesResponse?.data ||
-    companiesResponse?.CompanyInformation ||
+    companiesResponse?.data ??
+    companiesResponse?.CompanyInformation ??
     companiesResponse;
   const currentCompany =
     companyData && companyIds.includes(companyData.CompanyId)

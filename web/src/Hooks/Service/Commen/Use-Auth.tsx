@@ -47,7 +47,7 @@ export const useLogin = () => {
         const role = data.User.Role;
         switch (role) {
           case "superadmin":
-            navigator("/superadmin/Vue-d'ensemble");
+            navigator("/super-admin/profil");
             break;
           case "owner":
             navigator("/owner/profil");

@@ -10,7 +10,7 @@ const NotFound = () => {
     const timer = setTimeout(() => {
       switch (role) {
         case "superadmin":
-          navigate("/super-admin", { replace: true });
+          navigate("/super-admin/profil", { replace: true });
           break;
         case "owner":
           navigate("/owner/profil", { replace: true });

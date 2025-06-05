@@ -8,6 +8,7 @@ import { pendingRoutes } from "./Pending-Routes";
 import LoadingSpinner from "../Commen-Pages/loading-spinner";
 import { ownerRoutes } from "./Owner-Routes";
 import { employeeRoutes } from "./Employee-Routes";
+import { superadminRoutes } from "./Super-Admin-Routes";
 
 // Create a unified suspense fallback
 const RouteSuspense = ({ children }: { children: React.ReactNode }) => (
@@ -36,6 +37,11 @@ const OwnerRoutes = lazy(() =>
 );
 const EmployeeRoutes = lazy(() =>
   import("../Employee/EmployeeRoutes").then((module) => ({
+    default: module.default,
+  }))
+);
+const SuperAdminRoutes = lazy(() =>
+  import("../Super-Admin/Super-AdminRoutes").then((module) => ({
     default: module.default,
   }))
 );
@@ -73,7 +79,15 @@ const Routes = createBrowserRouter([
     ),
     children: employeeRoutes,
   },
-
+  {
+    path: "/super-admin",
+    element: (
+      <RouteSuspense>
+        <ProtectedRoute element={<SuperAdminRoutes />} role="superadmin" />
+      </RouteSuspense>
+    ),
+    children: superadminRoutes,
+  },
   {
     path: "/not-found",
     element: <NotFound />,

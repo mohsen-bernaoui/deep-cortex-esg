@@ -1,5 +1,5 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "react-query";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 

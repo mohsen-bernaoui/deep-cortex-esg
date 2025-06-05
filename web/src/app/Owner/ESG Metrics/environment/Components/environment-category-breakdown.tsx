@@ -1,4 +1,4 @@
-"use client";
+
 
 import type React from "react";
 import type { Environment } from "@/Types/ESG Metrics/Environment/Environment";

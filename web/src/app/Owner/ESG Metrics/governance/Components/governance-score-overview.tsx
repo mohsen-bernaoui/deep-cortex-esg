@@ -1,4 +1,4 @@
-"use client"
+
 
 import type React from "react"
 import type { Governance } from "@/Types/ESG Metrics/Governance/Governance"

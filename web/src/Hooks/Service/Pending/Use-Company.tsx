@@ -5,7 +5,7 @@ import { CompanyInformation } from "@/Types/Company/Company Information/Company 
 import { Owner } from "@/Types/Company/Roles/Owner";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { setOwners } from "@/Redux/Company/Roles/Owner Slice";
+import { setOwner } from "@/Redux/Company/Roles/Owner Slice";
 import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
 import { setCompanies } from "@/Redux/Company/Company Slice";
 
@@ -89,7 +89,7 @@ export const useCreateCompany = (id: string) => {
         const CompanyInfo = data.CompanyInformation;
         const Owner = data.Owner;
         const Company = data.Company;
-        dispatch(setOwners(Owner));
+        dispatch(setOwner(Owner));
         dispatch(setCompanyInformation(Company));
         dispatch(setCompanies(CompanyInfo));
         toast({
