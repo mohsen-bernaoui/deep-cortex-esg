@@ -12,7 +12,7 @@ function scheduleRagJob() {
     timezone: "UTC"
   });
 
-  console.log('RAG cron job scheduled to run daily at 3 AM UTC');
+  console.log('Scheduled RAG description update for 3 AM daily');
 }
 
 module.exports = {

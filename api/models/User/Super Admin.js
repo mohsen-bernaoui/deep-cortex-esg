@@ -1,11 +1,12 @@
 const mongoose = require("mongoose");
 
-const defaultPermissions = {
-  delete: true,
-  archive: true,
-  promote: true,
-  demote: true,
-};
+const permissionSchema = new mongoose.Schema({
+  delete: { type: Boolean, default: false },
+  archive: { type: Boolean, default: false },
+  promote: { type: Boolean, default: false },
+  demote: { type: Boolean, default: false },
+  verify: { type: Boolean, default: false },
+});
 
 const SuperadminSchema = new mongoose.Schema(
   {
@@ -16,12 +17,15 @@ const SuperadminSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
-    Users: { ...defaultPermissions },
-    Companies: { ...defaultPermissions },
-    Documents: { ...defaultPermissions, verify: true },
-    Employees: { ...defaultPermissions },
-    Owners: { ...defaultPermissions },
-    Superadmins: { delete: true, archive: true },
+    Users: permissionSchema,
+    Companies: permissionSchema,
+    Documents: permissionSchema,
+    Employees: permissionSchema,
+    Owners: permissionSchema,
+    Superadmins: {
+      delete: { type: Boolean, default: false },
+      archive: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );
