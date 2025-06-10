@@ -11,7 +11,6 @@ class EmployeeController {
   async addEmployee(req, res) {
     try {
       const { ownerId, userId, companyId } = req.body;
-
       const company = await Company.findById(companyId);
       if (!company) {
         return res.status(404).send({ error: "Company not found" });
@@ -182,8 +181,12 @@ class EmployeeController {
       if (!company) {
         return res.status(404).send({ error: "Company not found" });
       }
+      const employee = await Employee.findOne({
+        UserId: userId,
+        CompanyId: companyId,
+      });
 
-      if (!company.Employees.includes(userId)) {
+      if (!company.Employees.includes(employee._id)) {
         return res
           .status(400)
           .send({ error: "User is not an employee of this company" });
@@ -194,16 +197,9 @@ class EmployeeController {
           .status(403)
           .send({ error: "Only company owners can remove employees" });
       }
-      company.Employees.pull(userId);
+      company.Employees.pull(employee._id);
       await company.save();
 
-      const employee = await Employee.findOne({
-        UserId: userId,
-        CompanyId: companyId,
-      });
-      if (!employee) {
-        return res.status(404).send({ error: "Employee not found" });
-      }
       employee.Active = false;
       employee.RemovedBy = ownerId;
       await employee.save();
@@ -212,7 +208,14 @@ class EmployeeController {
       if (!user) {
         return res.status(404).send({ error: "User not found" });
       }
-
+      const joinRequests = await JoinRequest.find({
+        CompanyId: companyId,
+        UserId: employee.UserId,
+        Status: "pending",
+      });
+      joinRequests.Status = "rejected";
+      joinRequests.RejectedBy = ownerId;
+      await joinRequests.save();
       user.Company = null;
       user.Role = "pending";
       await user.save();
@@ -241,7 +244,10 @@ class EmployeeController {
       if (!company) {
         return res.status(404).send({ error: "Company not found" });
       }
-      const Employees = await Employee.find({ CompanyId: companyId });
+      const Employees = await Employee.find({
+        CompanyId: companyId,
+        RemovedBy: { $exists: false },
+      });
       if (!Employees) {
         return res.status(404).send({ error: "Employees not found" });
       }
@@ -261,7 +267,7 @@ class EmployeeController {
 
       // Wait for all user information to be fetched
       const employeeDetails = await Promise.all(employeeInfoPromises);
-
+      
       // Filter out employees with errors (in case any UserInformation was not found)
       const validEmployeeDetails = employeeDetails.filter(
         (detail) => !detail.error

@@ -90,7 +90,9 @@ class VerificationDocumentsController {
       const document = await VerificationDocuments.findOne({
         CompanyId: companyId,
         _id: documentId,
+        Active: true,
       })
+
         .populate("UploadedBy")
         .populate("CompanyId")
         .populate("AccessControl");
@@ -112,6 +114,7 @@ class VerificationDocumentsController {
 
       const documents = await VerificationDocuments.find({
         CompanyId: companyId,
+        Active: true,
       });
 
       if (!documents || documents.length === 0) {

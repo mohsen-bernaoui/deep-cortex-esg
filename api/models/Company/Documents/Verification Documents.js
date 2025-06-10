@@ -79,10 +79,7 @@ const VerificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-VerificationSchema.index(
-  { CompanyId: 1, Title: 1, Version: -1 },
-  { unique: true }
-);
+VerificationSchema.index({ CompanyId: 1, Title: 1, Version: -1 });
 VerificationSchema.index({ UploadedBy: 1 });
 VerificationSchema.index({ Type: 1 });
 VerificationSchema.index({ Validated: 1, Active: 1 });

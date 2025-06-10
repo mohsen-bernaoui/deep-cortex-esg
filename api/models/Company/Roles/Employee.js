@@ -14,7 +14,6 @@ const EmployeeSchema = new mongoose.Schema(
     },
     CompanyEmail: {
       type: String,
-      unique: [true, "This email already exists"],
       match: [
         /^([a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})$/,
         "Please enter a valid email",
@@ -23,7 +22,6 @@ const EmployeeSchema = new mongoose.Schema(
     Occupation: { type: String, required: true, maxlength: 50 },
     LinkedInProfile: {
       type: String,
-      unique: true,
       sparse: true,
       trim: true,
       default: "",
