@@ -40,14 +40,14 @@ export function EnvironmentComponents({ item, modelData }: any) {
           />
         </div>
       );
-    case "environment-forecast-chart":
-      return (
-        <div className="h-80">
-          <EnvironmentForecastChart
-            environmentData={ensureArray(modelData)[0]}
-          />
-        </div>
-      );
+    // case "environment-forecast-chart":
+    //   return (
+    //     <div className="h-80">
+    //       <EnvironmentForecastChart
+    //         environmentData={ensureArray(modelData)[0]}
+    //       />
+    //     </div>
+    //   );
     default:
       return null;
   }

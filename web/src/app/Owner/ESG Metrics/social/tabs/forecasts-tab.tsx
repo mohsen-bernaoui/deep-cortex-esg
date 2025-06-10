@@ -30,15 +30,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({
                 Prévisions des métriques sociales
               </CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                onAddToReport("social-forecast-chart", "Prévisions sociales")
-              }
-            >
-              Ajouter au rapport
-            </Button>
+            
           </div>
         </CardHeader>
         <CardContent>

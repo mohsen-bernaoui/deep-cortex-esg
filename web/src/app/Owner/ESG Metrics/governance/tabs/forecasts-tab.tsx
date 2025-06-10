@@ -21,13 +21,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({ governances, onAddToReport 
               <CardTitle>Prévisions de gouvernance</CardTitle>
               <CardDescription>Prévisions des métriques de gouvernance</CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onAddToReport("governance-forecast-chart", "Prévisions de gouvernance")}
-            >
-              Ajouter au rapport
-            </Button>
+
           </div>
         </CardHeader>
         <CardContent>

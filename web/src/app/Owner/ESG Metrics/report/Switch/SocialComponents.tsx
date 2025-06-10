@@ -35,12 +35,12 @@ export function SocialComponents({ item, modelData }: any) {
           <SocialPerformanceMetrics socialData={ensureArray(modelData)} />
         </div>
       );
-    case "social-forecast-chart":
-      return (
-        <div className="h-80">
-          <SocialForecastChart socialData={ensureArray(modelData)[0]} />
-        </div>
-      );
+    // case "social-forecast-chart":
+    //   return (
+    //     <div className="h-80">
+    //       <SocialForecastChart socialData={ensureArray(modelData)[0]} />
+    //     </div>
+    //   );
     default:
       return null;
   }

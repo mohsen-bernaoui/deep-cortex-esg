@@ -31,18 +31,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({
                 Prévisions des métriques environnementales
               </CardDescription>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                onAddToReport(
-                  "environment-forecast-chart",
-                  "Prévisions environnementales"
-                )
-              }
-            >
-              Ajouter au rapport
-            </Button>
+
           </div>
         </CardHeader>
         <CardContent>

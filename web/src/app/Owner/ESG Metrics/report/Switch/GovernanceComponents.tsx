@@ -45,14 +45,14 @@ export function GovernanceComponents({ item, modelData }: any) {
         </div>
       );
 
-    case "governance-forecast-chart":
-      return (
-        <div className="h-80">
-          <GovernanceForecastChart
-            governanceData={Array.isArray(modelData) ? modelData[0] : modelData}
-          />
-        </div>
-      );
+    // case "governance-forecast-chart":
+    //   return (
+    //     <div className="h-80">
+    //       <GovernanceForecastChart
+    //         governanceData={Array.isArray(modelData) ? modelData[0] : modelData}
+    //       />
+    //     </div>
+    //   );
     default:
       return null;
   }
