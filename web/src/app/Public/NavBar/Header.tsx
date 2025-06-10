@@ -16,7 +16,7 @@ export default function Header() {
   const navigationItems = [
     {
       title: "Home",
-      href: "/",
+      to: "/",
       description: "",
     },
     {
@@ -25,19 +25,19 @@ export default function Header() {
       items: [
         {
           title: "Reports",
-          href: "/reports",
+          to: "/reports",
         },
         {
           title: "Statistics",
-          href: "/statistics",
+          to: "/statistics",
         },
         {
           title: "Dashboards",
-          href: "/dashboards",
+          to: "/dashboards",
         },
         {
           title: "Recordings",
-          href: "/recordings",
+          to: "/recordings",
         },
       ],
     },
@@ -47,19 +47,19 @@ export default function Header() {
       items: [
         {
           title: "About us",
-          href: "/about",
+          to: "/about",
         },
         {
           title: "Fundraising",
-          href: "/fundraising",
+          to: "/fundraising",
         },
         {
           title: "Investors",
-          href: "/investors",
+          to: "/investors",
         },
         {
           title: "Contact us",
-          href: "/contact",
+          to: "/contact",
         },
       ],
     },
@@ -75,7 +75,7 @@ export default function Header() {
             <NavigationMenuList className="flex justify-start gap-4 flex-row">
               {navigationItems.map((item) => (
                 <NavigationMenuItem key={item.title}>
-                  {item.href ? (
+                  {item.to ? (
                     <NavigationMenuLink>
                       <Button variant="ghost">{item.title}</Button>
                     </NavigationMenuLink>
@@ -100,7 +100,7 @@ export default function Header() {
                           <div className="flex flex-col text-sm h-full justify-end">
                             {item.items?.map((subItem) => (
                               <NavigationMenuLink
-                                href={subItem.href}
+                                href={subItem.to}
                                 key={subItem.title}
                                 className="flex flex-row justify-between items-center hover:bg-muted py-2 px-4 rounded"
                               >

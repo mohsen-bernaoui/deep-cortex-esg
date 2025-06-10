@@ -22,7 +22,7 @@ export const useGetCompaniesDetails = (id: string) => {
       enabled: !!id,
       onSuccess(data) {
         dispatch(setCompany(data.Company));
-        dispatch(setOwner(data.Owner));
+        dispatch(setOwner(data.Owner.owner));
         dispatch(setCompanyInformation(data.CompanyInformation));
       },
       onError: () => {

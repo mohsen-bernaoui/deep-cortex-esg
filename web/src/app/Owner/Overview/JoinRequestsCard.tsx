@@ -14,7 +14,7 @@ import {
   useRejectEmployee,
   useViewJoinRequests,
 } from "@/Hooks/Service/Owner/Use-Employee";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "@/Redux/Store";
 
 interface JoinRequestsCardProps {
   readonly CompanyId: string;
@@ -27,7 +27,7 @@ interface JoinRequestWithUser extends JoinRequest {
 
 function JoinRequestsCard({ CompanyId }: JoinRequestsCardProps) {
   const { data: joinRequestsData } = useViewJoinRequests(CompanyId);
-  const OwnerId = useSelector((state) => state.Owner.owners._id);
+  const OwnerId = useAppSelector((state) => state.Owner.owner?._id);
   const { mutate: acceptUser } = useAddEmployee();
   const { mutate: rejectUser } = useRejectEmployee();
   const [requests, setRequests] = useState<JoinRequestWithUser[]>([]);

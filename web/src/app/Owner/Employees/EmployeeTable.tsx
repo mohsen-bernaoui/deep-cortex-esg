@@ -34,6 +34,7 @@ import {
 import type { EmployeeFilters } from "./employees";
 import type { Employee } from "@/Types/Company/Roles/Employee";
 import { UserInformation } from "@/Types/User/UserInformation";
+import { useAppSelector } from "@/Redux/Store";
 
 interface EmployeeTableProps {
   filters: EmployeeFilters;
@@ -49,12 +50,14 @@ export default function EmployeeTable({
   companyId,
 }: EmployeeTableProps) {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const OwnerId = useAppSelector((state) => state.Owner.owner?._id);
   const [employeeToDelete, setEmployeeToDelete] =
     useState<CombinedEmployee | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
   const { data, isLoading, error } = useViewCompanyEmployees(companyId);
+
   const { mutate: kickUser } = useRemoveEmployee();
 
   const employees = useMemo(() => {
@@ -133,7 +136,7 @@ export default function EmployeeTable({
     if (!employeeToDelete) return;
 
     kickUser({
-      ownerId: employeeToDelete.userInfo.UserId,
+      ownerId: OwnerId as string,
       userId: employeeToDelete.UserId,
       companyId: companyId,
     });

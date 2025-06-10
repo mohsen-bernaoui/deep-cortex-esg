@@ -187,7 +187,7 @@ export const useDeleteVerificationDocument = () => {
       documentId: string;
       companyId: string;
     }) => {
-      const response = await axios.delete(`${URL}/${documentId}`);
+      const response = await axios.delete(`${URL}/deleteCompanyDocument/${companyId}/${documentId}`);
       return response.data;
     },
     {
