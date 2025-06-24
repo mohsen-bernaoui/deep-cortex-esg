@@ -1,12 +1,25 @@
 import os
-import fitz  # PyMuPDF
+import fitz  
 from datetime import datetime
 import yaml
+import re 
 
 # Configuration
 BASE_DIR = r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER"
 ESG_FOLDERS = ["Environnement", "Gouvernance", "Social"]
 OUTPUT_DIR = os.path.join(BASE_DIR, "ESG_Markdown_Documents")
+
+def clean_text(text):
+    """Clean and normalize the extracted text"""
+    # Replace multiple whitespaces with single space
+    text = re.sub(r'\s+', ' ', text.strip())
+    # Remove null bytes
+    text = text.replace('\x00', '')
+    # Remove BOM (Byte Order Mark)
+    text = text.replace('\ufeff', '')
+    # Remove other non-printable characters
+    text = ''.join(char for char in text if char.isprintable() or char in {'\n', '\t', '\r'})
+    return text
 
 def extract_pdf_metadata(pdf_path):
     """Extract metadata from PDF file"""
@@ -39,7 +52,8 @@ def pdf_to_markdown(pdf_path, md_path):
     doc = fitz.open(pdf_path)
     text = ""
     for page in doc:
-        text += page.get_text("text") + "\n\n"
+        page_text = page.get_text("text")
+        text += clean_text(page_text) + "\n\n"
     
     # Extract metadata
     metadata = extract_pdf_metadata(pdf_path)
