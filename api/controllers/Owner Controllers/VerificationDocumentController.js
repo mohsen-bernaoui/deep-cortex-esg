@@ -1,4 +1,3 @@
-const multer = require("multer");
 const Company = require("../../models/Company/Company");
 const VerificationDocuments = require("../../models/Company/Documents/Verification Documents");
 const Owner = require("../../models/Company/Roles/Owner");
