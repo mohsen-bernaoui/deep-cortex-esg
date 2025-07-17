@@ -1,7 +1,7 @@
 {
     "model_name": "WomenInGovernance",
     "target": "Percentage_Women_Governance",
-    "created": "2025-04-30 10:26:37",
+    "created": "2025-07-14 00:58:46",
     "models": [
         "ARIMA",
         "SARIMAX",

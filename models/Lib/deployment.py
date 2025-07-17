@@ -74,7 +74,15 @@ class DeploymentTools:
                     model_type = type(model_obj).__name__
                     params = {}
 
-                    if model_type != 'str':  # Skip for Naive model
+                    # Special handling for XGBoost models
+                    if model_type in ['XGBRegressor', 'XGBClassifier', 'Booster']:
+                        # Convert XGBoost model to JSON format for better compatibility
+                        if hasattr(model_obj, 'save_config'):
+                            config = model_obj.save_config()
+                            params = {'config': json.loads(config)}
+                        elif hasattr(model_obj, 'get_xgb_params'):
+                            params = model_obj.get_xgb_params()
+                    elif model_type != 'str':  # Skip for Naive model
                         if hasattr(model_obj, 'get_params'):
                             params = model_obj.get_params()
                         elif hasattr(model_obj, 'params'):
@@ -166,9 +174,35 @@ class DeploymentTools:
                 }
             }
 
-            # Save model
+            # Save model - use protocol 4 for better compatibility
             model_filename = save_dir / f"{cfg.model_name}.pkl"
-            joblib.dump(model_components, model_filename,protocol=4, compress=('zlib', 3))
+        
+            # Special handling for XGBoost models in the ensemble
+            try:
+                joblib.dump(model_components, model_filename, protocol=4, compress=('zlib', 3))
+            except Exception as e:
+                print(f"Standard serialization failed, trying alternative approach: {str(e)}")
+                # For XGBoost models, we might need to save them separately
+                if any(model['type'] in ['XGBRegressor', 'XGBClassifier', 'Booster'] 
+                      for model in model_info_dict.values()):
+                    # Create a temporary directory for XGBoost models
+                    xgb_dir = save_dir / "xgb_models"
+                    os.makedirs(xgb_dir, exist_ok=True)
+                
+                    # Save XGBoost models separately
+                    for name, model_info in models_for_ensemble.items():
+                        model_obj = model_info['model']
+                        if type(model_obj).__name__ in ['XGBRegressor', 'XGBClassifier', 'Booster']:
+                            model_obj.save_model(str(xgb_dir / f"{name}.json"))
+                
+                    # Update model components to reference the saved files
+                    for name in model_info_dict:
+                        if model_info_dict[name]['type'] in ['XGBRegressor', 'XGBClassifier', 'Booster']:
+                            model_info_dict[name]['saved_path'] = f"xgb_models/{name}.json"
+                
+                    # Save the main components
+                    joblib.dump(model_components, model_filename, protocol=4, compress=('zlib', 3))
+        
             print(f"Ensemble model saved to {model_filename}")
 
             # Save report

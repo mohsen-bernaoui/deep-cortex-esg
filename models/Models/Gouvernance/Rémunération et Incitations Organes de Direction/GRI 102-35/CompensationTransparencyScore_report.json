@@ -1,7 +1,7 @@
 {
     "model_name": "CompensationTransparencyScore",
     "target": "Publication_politiques_r\u00e9mun\u00e9ration",
-    "created": "2025-04-30 11:09:17",
+    "created": "2025-07-14 00:55:10",
     "models": [
         "Random Forest",
         "SVR",
@@ -13,10 +13,10 @@
         "SVR": 0.2161
     },
     "performance": {
-        "MSE": 0.010819417031876425,
-        "MAE": 0.10052957789655247,
-        "RMSE": 0.10401642674057028,
-        "R2": 0.8223766133775364
+        "MSE": 0.010819417031876418,
+        "MAE": 0.10052957789655244,
+        "RMSE": 0.10401642674057025,
+        "R2": 0.8223766133775365
     },
     "forecast": {
         "period": "5 years",

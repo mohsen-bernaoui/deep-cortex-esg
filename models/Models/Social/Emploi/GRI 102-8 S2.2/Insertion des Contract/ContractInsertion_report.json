@@ -1,7 +1,7 @@
 {
     "model_name": "ContractInsertion",
     "target": "Contrats_insertion",
-    "created": "2025-04-30 11:26:05",
+    "created": "2025-07-14 01:33:15",
     "models": [
         "ARIMA",
         "SARIMAX",

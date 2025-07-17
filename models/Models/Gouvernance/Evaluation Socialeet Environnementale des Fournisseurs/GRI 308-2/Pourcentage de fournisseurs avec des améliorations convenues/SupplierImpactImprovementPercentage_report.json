@@ -1,7 +1,7 @@
 {
     "model_name": "SupplierImpactImprovementPercentage",
     "target": "Pourcentage_de_fournisseurs_avec_ameliorations",
-    "created": "2025-04-30 10:42:22",
+    "created": "2025-07-14 00:52:08",
     "models": [
         "Random Forest",
         "XGBoost",
@@ -14,7 +14,7 @@
     },
     "performance": {
         "MSE": 283795.6489117561,
-        "MAE": 353.18350117987484,
+        "MAE": 353.1835011798748,
         "RMSE": 532.7247402850332,
         "R2": 0.48687473555720984
     },

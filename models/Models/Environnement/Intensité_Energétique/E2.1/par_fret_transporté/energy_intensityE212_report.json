@@ -1,7 +1,7 @@
 {
     "model_name": "energy_intensityE212",
     "target": "Energy Intensity per Freight Transport (kWh/ton-km)",
-    "created": "2025-04-30 10:03:52",
+    "created": "2025-07-14 00:27:32",
     "models": [
         "ElasticNet"
     ],

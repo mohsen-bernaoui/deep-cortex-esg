@@ -1,7 +1,7 @@
 {
     "model_name": "DangerousWaste",
     "target": "Proportion_des_dechets_dangereux",
-    "created": "2025-04-30 09:21:57",
+    "created": "2025-07-14 00:03:36",
     "models": [
         "SVR",
         "VAR",

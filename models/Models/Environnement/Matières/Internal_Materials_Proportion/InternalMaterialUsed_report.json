@@ -1,7 +1,7 @@
 {
     "model_name": "InternalMaterialUsed",
     "target": "Internal_Materials_Proportion",
-    "created": "2025-04-30 10:10:10",
+    "created": "2025-07-14 00:25:10",
     "models": [
         "ARIMA",
         "XGBoost",

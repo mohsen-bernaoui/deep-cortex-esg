@@ -1,7 +1,7 @@
 {
     "model_name": "EmployeesCoveredByNegociationCollective",
     "target": "pct_covered_collective_bargaining",
-    "created": "2025-04-30 10:24:37",
+    "created": "2025-07-14 00:57:05",
     "models": [
         "ARIMA",
         "XGBoost",
