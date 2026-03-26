@@ -174,14 +174,12 @@ class AuthenticationController {
     });
   }
 
-  // Verify user email (not yet implemented)
   verifyEmail(req, res) {
-    /* implementation */
+    return res.status(501).json({ message: "Email verification not yet implemented." });
   }
 
-  // Reset user password (not yet implemented)
   resetPassword(req, res) {
-    /* implementation */
+    return res.status(501).json({ message: "Password reset not yet implemented." });
   }
 
   // Change user password (not yet implemented)

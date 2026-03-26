@@ -75,7 +75,6 @@ class CompanyController {
         user._id,
         user.Active,
         user.Role,
-        true, // isAffiliated
         user.Company
       );
 
@@ -95,7 +94,7 @@ class CompanyController {
   // Delete a company
   async deleteCompany(req, res) {
     const { id } = req.params;
-    const userId = req.user._id;
+    const userId = req.User._id;
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).send({ error: "Invalid company ID" });
@@ -174,14 +173,20 @@ class CompanyController {
 
       try {
         const owner = await Owner.findOne({ UserId: id });
+        if (!owner) {
+          return res.status(404).send({ error: "Owner record not found for this user" });
+        }
 
         const companies = await Company.find({ Owners: owner._id });
-
         const companyInfo = await CompanyInformation.find({
-          CompanyId: companies.map((company) => company._id),
+          CompanyId: { $in: companies.map((c) => c._id) },
         });
 
-        res.status(200).send({ CompanyInformation: companyInfo || [] });
+        res.status(200).send({
+          Company: companies[0] || null,
+          Owner: owner,
+          CompanyInformation: companyInfo[0] || null,
+        });
       } catch (error) {
         res.status(500).send({
           error: "Failed to fetch company details",
@@ -199,7 +204,7 @@ class CompanyController {
   async updateCompanyDetails(req, res) {
     try {
       const { id } = req.params;
-      const userId = req.user._id;
+      const userId = req.User._id;
       const updateData = req.body;
 
       if (!mongoose.isValidObjectId(id)) {
@@ -242,7 +247,7 @@ class CompanyController {
   // Get all companies
   async listCompanies(req, res) {
     try {
-      const userId = req.user._id;
+      const userId = req.User._id;
       const { page = 1, limit = 10 } = req.query;
 
       if (!mongoose.isValidObjectId(userId)) {

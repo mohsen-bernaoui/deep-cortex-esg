@@ -1,7 +1,7 @@
 const Company = require("../../models/Company/Company");
 const CompanyInformation = require("../../models/Company/Company Information/Company Information");
 
-class ComapnyController {
+class CompanyController {
   async getCompany(req, res) {
     try {
       const companyId = req.params.companyId;
@@ -22,4 +22,4 @@ class ComapnyController {
     }
   }
 }
-module.exports = new ComapnyController();
+module.exports = new CompanyController();

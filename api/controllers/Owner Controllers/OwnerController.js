@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Company = require("../../models/Company/Company");
 const Owner = require("../../models/Company/Roles/Owner");
+const UserInformation = require("../../models/User/User Information");
 
 class OwnerController {
   // Get Owner list from the Owner model

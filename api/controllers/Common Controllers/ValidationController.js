@@ -7,14 +7,12 @@ const { GenerateGetRoleToken } = require("../../utils/generateTokens");
 const VerifyCookie = require("../../utils/VerifyCookie");
 
 class ValidationController {
-  // Verify a company or ESG document
   verify(req, res) {
-    /* implementation */
+    return res.status(501).json({ message: "Verification not yet implemented." });
   }
 
-  // Get validation status
   getValidationStatus(req, res) {
-    /* implementation */
+    return res.status(501).json({ message: "Validation status not yet implemented." });
   }
   //Get Role
   async getRole(req, res) {
