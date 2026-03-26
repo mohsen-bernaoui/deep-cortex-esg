@@ -175,6 +175,55 @@ class MetricsController {
       });
     }
   }
+
+  async exportCompanyMetrics(req, res) {
+    try {
+      const { companyId } = req.params;
+      const { period = "30j", format = "csv" } = req.query;
+
+      if (!mongoose.isValidObjectId(companyId)) {
+        return res.status(400).json({ error: "Invalid company ID" });
+      }
+
+      const periodDays = { "7j": 7, "30j": 30, "90j": 90, "1an": 365 }[period] || 30;
+      const since = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000);
+
+      const [employeeCount, documentCount, validatedDocs, totalDocs] = await Promise.all([
+        Employee.countDocuments({ CompanyId: companyId, Active: true }),
+        VerificationDocument.countDocuments({ CompanyId: companyId }),
+        VerificationDocument.countDocuments({ CompanyId: companyId, Status: "verified" }),
+        VerificationDocument.countDocuments({ CompanyId: companyId }),
+      ]);
+
+      const latestESG = await ESGMetrics.findOne({ company: companyId })
+        .sort({ year: -1, quarter: -1 })
+        .lean();
+
+      const validationRate = totalDocs > 0 ? Math.round((validatedDocs / totalDocs) * 100) : 0;
+      const esgScore = latestESG ? Math.round(latestESG.overall_esg_score || 0) : 0;
+
+      const csvRows = [
+        ["Métrique", "Valeur", "Période"],
+        ["Employés actifs", employeeCount, period],
+        ["Documents totaux", documentCount, period],
+        ["Documents validés", validatedDocs, period],
+        ["Taux de validation (%)", validationRate, period],
+        ["Score ESG", esgScore, period],
+      ];
+
+      const csvContent = csvRows.map((row) => row.join(",")).join("\n");
+      const filename = `metrics-${companyId}-${period}.csv`;
+
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      return res.status(200).send(csvContent);
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to export company metrics",
+        details: error.message,
+      });
+    }
+  }
 }
 
 module.exports = new MetricsController();

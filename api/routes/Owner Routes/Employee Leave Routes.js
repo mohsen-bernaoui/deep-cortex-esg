@@ -18,7 +18,7 @@ router.get(
   "/viewEmployeeLeaveHistory",
   EmployeeLeaveController.viewEmployeeLeaveHistory
 );
-router.get(
+router.post(
   "/viewAllEmployeeLeaveRequests",
   EmployeeLeaveController.viewAllEmployeeLeaveRequests
 );

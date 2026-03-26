@@ -20,15 +20,17 @@ router.post(
   ESGDocumentController.uploadESGDocument
 );
 
+// Legacy action-based routes (kept for backwards compat)
 router.post("/updateESGDocument", ESGDocumentController.updateESGDocument);
-router.get("/getESGDocumentStatus", ESGDocumentController.getESGDocumentStatus);
-router.get("/viewESGDocument", ESGDocumentController.viewESGDocument);
-router.get(
-  "/listESGDocuments/:companyId",
-  ESGDocumentController.listESGDocuments
-);
 router.post("/deleteESGDocument", ESGDocumentController.deleteESGDocument);
-
 router.post("/downloadESGDocument", ESGDocumentController.downloadESGDocument);
+
+router.get("/getESGDocumentStatus", ESGDocumentController.getESGDocumentStatus);
+router.get("/listESGDocuments/:companyId", ESGDocumentController.listESGDocuments);
+
+// REST routes matching frontend hooks
+router.get("/viewESGDocument/:documentId", ESGDocumentController.viewESGDocument);
+router.put("/:documentId", ESGDocumentController.updateESGDocument);
+router.delete("/:documentId", ESGDocumentController.deleteESGDocument);
 
 module.exports = router;

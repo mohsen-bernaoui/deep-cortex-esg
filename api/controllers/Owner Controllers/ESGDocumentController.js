@@ -138,8 +138,8 @@ class ESGDocumentController {
   // Get ESG document status
   async getESGDocumentStatus(req, res) {
     try {
-      const documentId = req.params.documentId;
-      const companyId = req.params.companyId;
+      const documentId = req.params.documentId || req.query.documentId;
+      const companyId = req.params.companyId || req.query.companyId;
 
       const categories = [
         SocialDocuments,
@@ -188,7 +188,7 @@ class ESGDocumentController {
   async viewESGDocument(req, res) {
     try {
       const documentId = req.params.documentId;
-      const companyId = req.params.companyId;
+      const companyId = req.params.companyId || req.query.companyId;
 
       const categories = [
         SocialDocuments,
@@ -198,7 +198,8 @@ class ESGDocumentController {
       let foundDoc = null;
 
       for (const Model of categories) {
-        const docs = await Model.findOne({ CompanyId: companyId });
+        const query = companyId ? { CompanyId: companyId } : {};
+        const docs = await Model.findOne(query);
         if (docs) {
           const subcategories = docs.toObject();
           delete subcategories._id;
@@ -288,8 +289,8 @@ class ESGDocumentController {
   // Delete ESG document
   async deleteESGDocument(req, res) {
     try {
-      const documentId = req.params.documentId;
-      const companyId = req.params.companyId;
+      const documentId = req.params.documentId || req.body.documentId;
+      const companyId = req.params.companyId || req.body.companyId;
 
       const categories = [
         SocialDocuments,
@@ -345,9 +346,9 @@ class ESGDocumentController {
   // Update ESG document details
   async updateESGDocument(req, res) {
     try {
-      const documentId = req.params.documentId;
-      const companyId = req.params.companyId;
-      const updates = req.body;
+      const documentId = req.params.documentId || req.body.documentId;
+      const companyId = req.params.companyId || req.body.companyId;
+      const { companyId: _c, documentId: _d, category, subCategory, ...updates } = req.body;
 
       const categories = [
         SocialDocuments,

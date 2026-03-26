@@ -113,6 +113,25 @@ class OwnershipController {
     }
   }
 
+  // GET /ownership/getOwnerList/:companyId — fetch all active owners for a company
+  async getOwnerList(req, res) {
+    try {
+      const { companyId } = req.params;
+
+      if (!mongoose.isValidObjectId(companyId)) {
+        return res.status(400).json({ error: "Invalid company ID" });
+      }
+
+      const owners = await Owner.find({ CompanyId: companyId, Active: true }).lean();
+      res.status(200).json({ owners });
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to fetch owner list",
+        details: error.message,
+      });
+    }
+  }
+
   // Request ownership transfer (when leaving the company, within the same company)
   async requestOwnershipTransfer(req, res) {
     try {

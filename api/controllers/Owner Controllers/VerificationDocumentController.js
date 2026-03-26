@@ -7,8 +7,8 @@ class VerificationDocumentsController {
   //upload company document
   async uploadCompanyDocument(req, res) {
     try {
-      const companyId = req.params.companyId;
-      const uploadedBy = req.params.uploadedBy;
+      const companyId = req.params.companyId || req.body.companyId;
+      const uploadedBy = req.params.uploadedBy || req.body.uploadedBy;
 
       if (!req.file && !req.files) {
         return res.status(400).json({ error: "No files uploaded." });
@@ -86,11 +86,11 @@ class VerificationDocumentsController {
       const companyId = req.params.companyId;
       const documentId = req.params.documentId;
 
-      const document = await VerificationDocuments.findOne({
-        CompanyId: companyId,
-        _id: documentId,
-        Active: true,
-      })
+      const query = companyId
+        ? { CompanyId: companyId, _id: documentId, Active: true }
+        : { _id: documentId, Active: true };
+
+      const document = await VerificationDocuments.findOne(query)
 
         .populate("UploadedBy")
         .populate("CompanyId")
@@ -188,14 +188,15 @@ class VerificationDocumentsController {
   //update company document details
   async updateCompanyDocumentDetail(req, res) {
     try {
-      const companyId = req.params.companyId;
+      const companyId = req.params.companyId || req.body.companyId;
       const documentId = req.params.documentId;
       const { title, description, category, comments, url, version } = req.body;
 
-      const document = await VerificationDocuments.findOne({
-        CompanyId: companyId,
-        _id: documentId,
-      });
+      const query = companyId
+        ? { CompanyId: companyId, _id: documentId }
+        : { _id: documentId };
+
+      const document = await VerificationDocuments.findOne(query);
 
       if (!document) {
         return res.status(404).json({ message: "Document not found." });

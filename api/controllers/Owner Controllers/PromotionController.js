@@ -3,168 +3,178 @@ const Company = require("../../models/Company/Company");
 const Employee = require("../../models/Company/Roles/Employee");
 const PromotionRequest = require("../../models/Company/Company Requests/Promotion Request");
 const Owner = require("../../models/Company/Roles/Owner");
+const User = require("../../models/User/User");
 
 class PromotionController {
-  // Handle employee promotion request approval
-  async handlePromotionRequest(req, res) {
-    try {
-      const { promotionRequestId, ownerId, action } = req.body;
-
-      // Find the promotion request
-      const promotionRequest = await PromotionRequest.findById(
-        promotionRequestId
-      );
-      if (!promotionRequest) {
-        return res.status(404).send({ error: "Promotion request not found" });
-      }
-
-      // Get the company for this promotion request
-      const company = await Company.findById(promotionRequest.CompanyId);
-      if (!company) {
-        return res.status(404).send({ error: "Company not found" });
-      }
-
-      // Find the owner handling this promotion request
-      const owner = await Owner.findById(ownerId);
-      if (!owner || !owner.OwnerShip || !owner.Active) {
-        return res
-          .status(403)
-          .send({ error: "Only active owners can handle promotion requests" });
-      }
-
-      // Check if the owner belongs to the company
-      if (!company.Owners.includes(owner._id)) {
-        return res
-          .status(403)
-          .send({ error: "Owner does not belong to this company" });
-      }
-
-      // Handle the promotion request action (approve or reject)
-      if (action === "approve") {
-        // Approve promotion
-        promotionRequest.Status = "approved";
-        promotionRequest.PromotedBy = owner._id;
-
-        // Find the employee to promote
-        const employee = await Employee.findById(promotionRequest.EmployeeId);
-        if (!employee) {
-          return res.status(404).send({ error: "Employee not found" });
-        }
-
-        // Promote employee by updating their ownership status
-        const employeeOwner = await Owner.findOne({
-          UserId: employee.UserId,
-          CompanyId: promotionRequest.CompanyId,
-        });
-        if (employeeOwner) {
-          return res
-            .status(400)
-            .send({ error: "Employee is already an owner" });
-        }
-
-        // Add employee as an owner
-        const newOwner = new Owner({
-          UserId: employee.UserId,
-          CompanyId: promotionRequest.CompanyId,
-          Occupation: employee.Occupation,
-          LinkedInProfile: employee.LinkedInProfile,
-          UserDescription: employee.UserDescription,
-          DateOfEmployment: employee.DateOfEmployment,
-          PromotionApprovedBy: owner._id,
-          OwnerShip: false,
-        });
-
-        await newOwner.save();
-
-        // Update the company's owners list
-        company.Owners.push(newOwner._id);
-        await company.save();
-      } else if (action === "reject") {
-        // Reject promotion
-        promotionRequest.Status = "rejected";
-        promotionRequest.RejectedBy = owner._id;
-      } else {
-        return res
-          .status(400)
-          .send({ error: "Invalid action. Use 'approve' or 'reject'." });
-      }
-
-      // Save the promotion request after approval/rejection
-      await promotionRequest.save();
-
-      return res.status(200).send({
-        message: "Promotion request processed successfully",
-        promotionRequest,
-      });
-    } catch (error) {
-      return res.status(500).send({
-        error: "An error occurred while processing the promotion request",
-        details: error.message,
-      });
-    }
-  }
-
-  // View promotion request details
-  async viewPromotionRequest(req, res) {
-    try {
-      const { promotionRequestId } = req.params;
-
-      const promotionRequest = await PromotionRequest.findById(
-        promotionRequestId
-      ).populate("EmployeeId CompanyId");
-      if (!promotionRequest) {
-        return res.status(404).send({ error: "Promotion request not found" });
-      }
-
-      return res.status(200).send(promotionRequest);
-    } catch (error) {
-      return res.status(500).send({
-        error: "An error occurred while fetching promotion request details",
-        details: error.message,
-      });
-    }
-  }
-
-  // View promotion request list for the company
+  // GET /owner/promotion-requests/:companyId
   async viewPromotionRequestList(req, res) {
     try {
       const { companyId } = req.params;
 
-      // Get all promotion requests for the company
-      const promotionRequests = await PromotionRequest.find({
-        CompanyId: companyId,
-      }).populate("EmployeeId");
-      if (!promotionRequests || promotionRequests.length === 0) {
-        return res
-          .status(404)
-          .send({ error: "No promotion requests found for this company" });
+      if (!mongoose.isValidObjectId(companyId)) {
+        return res.status(400).json({ error: "Invalid company ID" });
       }
 
-      return res.status(200).send(promotionRequests);
+      const promotionRequests = await PromotionRequest.find({ CompanyId: companyId })
+        .populate({ path: "EmployeeId", populate: { path: "UserId", model: "User" } })
+        .lean();
+
+      return res.status(200).json(promotionRequests);
     } catch (error) {
-      return res.status(500).send({
+      return res.status(500).json({
         error: "An error occurred while fetching promotion requests",
         details: error.message,
       });
     }
   }
 
-  // View promotion request status
-  async viewPromotionStatus(req, res) {
+  // GET /owner/promotion-requests/request/:requestId
+  async viewPromotionRequest(req, res) {
     try {
-      const { promotionRequestId } = req.params;
+      const { requestId } = req.params;
 
-      const promotionRequest = await PromotionRequest.findById(
-        promotionRequestId
-      );
-      if (!promotionRequest) {
-        return res.status(404).send({ error: "Promotion request not found" });
+      if (!mongoose.isValidObjectId(requestId)) {
+        return res.status(400).json({ error: "Invalid request ID" });
       }
 
-      return res.status(200).send({ status: promotionRequest.Status });
+      const promotionRequest = await PromotionRequest.findById(requestId)
+        .populate({ path: "EmployeeId", populate: { path: "UserId", model: "User" } })
+        .populate("CompanyId")
+        .lean();
+
+      if (!promotionRequest) {
+        return res.status(404).json({ error: "Promotion request not found" });
+      }
+
+      return res.status(200).json(promotionRequest);
     } catch (error) {
-      return res.status(500).send({
-        error: "An error occurred while fetching promotion status",
+      return res.status(500).json({
+        error: "An error occurred while fetching promotion request details",
+        details: error.message,
+      });
+    }
+  }
+
+  // POST /owner/promotion-requests/:requestId/approve
+  // Body: { companyId, ownerId }
+  async approvePromotionRequest(req, res) {
+    try {
+      const { requestId } = req.params;
+      const { companyId, ownerId } = req.body;
+
+      if (!mongoose.isValidObjectId(requestId)) {
+        return res.status(400).json({ error: "Invalid request ID" });
+      }
+
+      const promotionRequest = await PromotionRequest.findById(requestId);
+      if (!promotionRequest) {
+        return res.status(404).json({ error: "Promotion request not found" });
+      }
+
+      if (promotionRequest.Status !== "pending") {
+        return res.status(400).json({ error: "This promotion request has already been processed" });
+      }
+
+      const company = await Company.findById(companyId || promotionRequest.CompanyId);
+      if (!company) {
+        return res.status(404).json({ error: "Company not found" });
+      }
+
+      const owner = await Owner.findOne({ UserId: ownerId, CompanyId: company._id, Active: true });
+      if (!owner) {
+        return res.status(403).json({ error: "Only active owners can approve promotion requests" });
+      }
+
+      const employee = await Employee.findById(promotionRequest.EmployeeId);
+      if (!employee) {
+        return res.status(404).json({ error: "Employee not found" });
+      }
+
+      const existingOwner = await Owner.findOne({
+        UserId: employee.UserId,
+        CompanyId: promotionRequest.CompanyId,
+        Active: true,
+      });
+      if (existingOwner) {
+        return res.status(400).json({ error: "Employee is already an owner" });
+      }
+
+      // Create new owner record
+      const newOwner = new Owner({
+        UserId: employee.UserId,
+        CompanyId: promotionRequest.CompanyId,
+        Occupation: employee.Occupation,
+        LinkedInProfile: employee.LinkedInProfile,
+        UserDescription: employee.UserDescription,
+        DateOfEmployment: employee.DateOfEmployment,
+        PromotionApprovedBy: owner._id,
+        OwnerShip: false,
+      });
+      await newOwner.save();
+
+      company.Owners.push(newOwner._id);
+      await company.save();
+
+      // Update user role
+      await User.findByIdAndUpdate(employee.UserId, { Role: "owner" });
+
+      promotionRequest.Status = "approved";
+      promotionRequest.PromotedBy = owner._id;
+      await promotionRequest.save();
+
+      return res.status(200).json({
+        message: "Promotion request approved",
+        promotionRequest,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "An error occurred while approving the promotion request",
+        details: error.message,
+      });
+    }
+  }
+
+  // POST /owner/promotion-requests/:requestId/reject
+  // Body: { companyId, ownerId, reason? }
+  async rejectPromotionRequest(req, res) {
+    try {
+      const { requestId } = req.params;
+      const { companyId, ownerId, reason } = req.body;
+
+      if (!mongoose.isValidObjectId(requestId)) {
+        return res.status(400).json({ error: "Invalid request ID" });
+      }
+
+      const promotionRequest = await PromotionRequest.findById(requestId);
+      if (!promotionRequest) {
+        return res.status(404).json({ error: "Promotion request not found" });
+      }
+
+      if (promotionRequest.Status !== "pending") {
+        return res.status(400).json({ error: "This promotion request has already been processed" });
+      }
+
+      const owner = await Owner.findOne({
+        UserId: ownerId,
+        CompanyId: companyId || promotionRequest.CompanyId,
+        Active: true,
+      });
+      if (!owner) {
+        return res.status(403).json({ error: "Only active owners can reject promotion requests" });
+      }
+
+      promotionRequest.Status = "rejected";
+      promotionRequest.RejectedBy = owner._id;
+      if (reason) promotionRequest.Motivation = reason;
+      await promotionRequest.save();
+
+      return res.status(200).json({
+        message: "Promotion request rejected",
+        promotionRequest,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "An error occurred while rejecting the promotion request",
         details: error.message,
       });
     }
