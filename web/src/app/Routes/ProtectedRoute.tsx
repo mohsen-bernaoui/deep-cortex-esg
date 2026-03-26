@@ -4,6 +4,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useLogout } from "@/Hooks/Service/Commen/Use-Auth";
 import LoadingSpinner from "../Commen-Pages/loading-spinner";
 import { useEffect, useRef, memo } from "react";
+import { isAuthenticated } from "@/LocalStorageUtils/Local Storage Utils";
 
 interface ProtectedRouteProps {
   element: JSX.Element;
@@ -28,7 +29,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = memo(
       }
     }, [isError, userrole, logout]);
 
-    if (!userId) {
+    if (!userId || !isAuthenticated()) {
       return <Navigate to="/seconnecter" state={{ from: location }} replace />;
     }
 

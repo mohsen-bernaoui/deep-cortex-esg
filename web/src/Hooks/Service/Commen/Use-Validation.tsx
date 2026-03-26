@@ -36,6 +36,7 @@ export const useGetRole = (id: string) => {
       return response.data;
     },
     {
+      enabled: !!id && !!localStorage.getItem("token"),
       onSuccess: (data) => {
         const role = data?.Role;
         const token = data?.AccessToken;
