@@ -23,7 +23,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { AlertCircle, Building, Check } from "lucide-react";
 import { UserId } from "@/LocalStorageUtils/Local Storage Utils";
-import { useCreateCompany } from "@/Hooks/Service/Pending/Use-Company";
+import { useCreateCompany } from "@/Hooks/Service/Owner/Use-Company";
 
 export default function AddCompany() {
   const userId = UserId() as string;

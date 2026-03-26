@@ -44,7 +44,7 @@ export const useCompanySettings = (companyId: string | null) => {
     ["companySettings", companyId],
     async () => {
       const response = await axios.get(`${URL}/${companyId}`);
-      return response.data;
+      return response.data.CompanyInformation;
     },
     {
       enabled: !!companyId,
@@ -100,6 +100,7 @@ export const useCreateCompany = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
   return useMutation(
     async (formData: any) => {
       const response = await axios.post(`${URL}/createCompany`, formData);
@@ -109,8 +110,19 @@ export const useCreateCompany = () => {
       onSuccess: (data) => {
         const Company = data.Company;
         const Owner = data.Owner;
+        const CompanyInfo = data.CompanyInformation;
+        if (data.AccessToken) {
+          localStorage.setItem("token", data.AccessToken);
+        }
+        if (Company?._id) {
+          localStorage.setItem("selectedCompanyId", Company._id);
+        }
         dispatch(setCompany(Company));
         dispatch(setOwner(Owner));
+        dispatch(setCompanyInformation(CompanyInfo));
+        queryClient.removeQueries(["role"]);
+        queryClient.invalidateQueries(["getCompanyDetailsById"]);
+        queryClient.invalidateQueries(["getCompanyById"]);
         toast({
           title: "Succès",
           description: "Entreprise créée avec succès",

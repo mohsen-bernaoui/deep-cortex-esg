@@ -13,6 +13,9 @@ import {
   Settings,
   GalleryVerticalEnd,
   ChevronRight,
+  ChevronsUpDown,
+  Plus,
+  Check,
 } from "lucide-react";
 import {
   Sidebar,
@@ -34,9 +37,19 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import SideBarFooter from "./Side-Bar-Footer";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAppSelector } from "@/Redux/Store";
+import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
+import { useGetCompaniesWithNames } from "@/Hooks/Service/Commen/Use-Validation";
+import { UserId } from "@/LocalStorageUtils/Local Storage Utils";
 
 const navigationData = [
   {
@@ -159,6 +172,12 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
     (state) => state.CompanyInformation.companyInformation
   );
   const location = useLocation();
+  const navigate = useNavigate();
+  const userId = UserId() as string;
+  const { selectedCompanyId, setSelectedCompanyId } = useCompanySelection();
+  const { data: companiesData } = useGetCompaniesWithNames(userId);
+  const companies: { CompanyId: string; CompanyName: string; _id: string }[] =
+    companiesData?.Companies || [];
 
   const renderMenuItem = (item: any) => {
     const isActive = location.pathname === item.url;
@@ -225,21 +244,64 @@ export function Sidebars({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader className="pb-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to="/owner/entreprise">
-                <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-green-500 text-white">
-                  <GalleryVerticalEnd className="size-5" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold truncate text-base">
-                    {companyData?.CompanyName ?? "Mon Entreprise"}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    Tableau de bord
-                  </span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton
+                  size="lg"
+                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                >
+                  <div className="flex aspect-square size-9 items-center justify-center rounded-lg bg-green-500 text-white">
+                    <GalleryVerticalEnd className="size-5" />
+                  </div>
+                  <div className="flex flex-col gap-0.5 leading-none flex-1 min-w-0">
+                    <span className="font-semibold truncate text-base">
+                      {companyData?.CompanyName ?? "Mon Entreprise"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      Tableau de bord
+                    </span>
+                  </div>
+                  <ChevronsUpDown className="ml-auto size-4 shrink-0 text-muted-foreground" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="bottom"
+                align="start"
+                className="min-w-[240px] p-1"
+                sideOffset={4}
+              >
+                {companies.map((company) => {
+                  const compId = company.CompanyId?.toString() || company._id?.toString();
+                  const isSelected = compId === selectedCompanyId;
+                  return (
+                    <DropdownMenuItem
+                      key={compId}
+                      onClick={() => {
+                        setSelectedCompanyId(compId);
+                        navigate("/owner/aperçu");
+                      }}
+                      className="flex items-center gap-2 px-3 py-2 cursor-pointer"
+                    >
+                      <div className="flex aspect-square size-6 items-center justify-center rounded bg-green-500 text-white text-xs">
+                        {company.CompanyName?.[0]?.toUpperCase() ?? "E"}
+                      </div>
+                      <span className="flex-1 truncate">{company.CompanyName}</span>
+                      {isSelected && <Check className="size-4 text-green-500" />}
+                    </DropdownMenuItem>
+                  );
+                })}
+                {companies.length > 0 && <DropdownMenuSeparator />}
+                <DropdownMenuItem
+                  onClick={() => navigate("/owner/management/add-company")}
+                  className="flex items-center gap-2 px-3 py-2 cursor-pointer text-muted-foreground"
+                >
+                  <div className="flex aspect-square size-6 items-center justify-center rounded border border-dashed border-muted-foreground">
+                    <Plus className="size-3" />
+                  </div>
+                  <span>Créer une entreprise</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

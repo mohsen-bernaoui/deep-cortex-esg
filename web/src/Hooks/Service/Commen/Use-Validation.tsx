@@ -95,6 +95,19 @@ export const useGetCompanyDetailsbyId = (companyid: string) => {
     }
   );
 };
+export const useGetCompaniesWithNames = (userId: string) => {
+  return useQuery(
+    ["getCompaniesWithNames", userId],
+    async () => {
+      const response = await axios.get(`${URL}/getCompaniesWithNames/${userId}`);
+      return response.data;
+    },
+    {
+      enabled: !!userId,
+    }
+  );
+};
+
 export const useGetCompanyById = (companyid: string) => {
   const { toast } = useToast();
   const dispatch = useDispatch();
