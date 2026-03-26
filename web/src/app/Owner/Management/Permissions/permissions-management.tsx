@@ -45,6 +45,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useGetPermissions,
   useGetUserPermissions,
+  useUpdateUserPermission,
 } from "@/Hooks/Service/Owner/Use-Permissions";
 
 export default function PermissionsManagement() {

@@ -56,6 +56,8 @@ export default function OwnerManagement() {
 
   // Get data from Redux store
   const { owners } = useAppSelector((state) => state.Owner);
+  // No invitations backend yet — keep as empty list to avoid crash
+  const invitations: any[] = [];
 
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [transferDialogOpen, setTransferDialogOpen] = useState(false);

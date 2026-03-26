@@ -31,9 +31,10 @@ export default function PromotionRequestsDashboard() {
   const { mutate: rejectRequest, isLoading: isRejecting } =
     useRejectPromotionRequest();
 
-  // Get data from Redux store
-  const { requests, pendingCount, approvedCount, rejectedCount } =
-    useAppSelector((state) => state.PromotionRequests);
+  // Get data from Redux store — store key is PromotionRequest, field is promotionRequests
+  const { promotionRequests: requests } = useAppSelector(
+    (state) => state.PromotionRequest
+  );
 
   const [selectedRequest, setSelectedRequest] =
     useState<PromotionRequest | null>(null);
@@ -42,9 +43,18 @@ export default function PromotionRequestsDashboard() {
     null
   );
 
-  const pendingRequests = requests.filter((req) => req.Status === "pending");
-  const approvedRequests = requests.filter((req) => req.Status === "approved");
-  const rejectedRequests = requests.filter((req) => req.Status === "rejected");
+  const pendingRequests = (requests ?? []).filter(
+    (req) => req.Status === "pending"
+  );
+  const approvedRequests = (requests ?? []).filter(
+    (req) => req.Status === "approved"
+  );
+  const rejectedRequests = (requests ?? []).filter(
+    (req) => req.Status === "rejected"
+  );
+  const pendingCount = pendingRequests.length;
+  const approvedCount = approvedRequests.length;
+  const rejectedCount = rejectedRequests.length;
 
   const handleAction = (
     request: PromotionRequest,

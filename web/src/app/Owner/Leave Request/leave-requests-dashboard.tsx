@@ -28,9 +28,10 @@ export default function LeaveRequestsDashboard() {
   const { mutate: handleLeaveRequest, isLoading: isProcessing } =
     useHandleEmployeeLeave();
 
-  // Get data from Redux store
-  const { requests, pendingCount, approvedCount, rejectedCount } =
-    useAppSelector((state) => state.LeaveRequest);
+  // Get data from Redux store — slice uses leaveRequests, counts are derived
+  const { leaveRequests: requests } = useAppSelector(
+    (state) => state.LeaveRequest
+  );
 
   const [selectedRequest, setSelectedRequest] = useState<LeaveRequest | null>(
     null
@@ -40,8 +41,19 @@ export default function LeaveRequestsDashboard() {
     null
   );
 
-  const pendingRequests = requests.filter((req) => req.Status === "pending");
-  const processedRequests = requests.filter((req) => req.Status !== "pending");
+  const pendingRequests = (requests ?? []).filter(
+    (req) => req.Status === "pending"
+  );
+  const processedRequests = (requests ?? []).filter(
+    (req) => req.Status !== "pending"
+  );
+  const pendingCount = pendingRequests.length;
+  const approvedCount = (requests ?? []).filter(
+    (req) => req.Status === "approved"
+  ).length;
+  const rejectedCount = (requests ?? []).filter(
+    (req) => req.Status === "rejected"
+  ).length;
 
   const handleAction = (
     request: LeaveRequest,

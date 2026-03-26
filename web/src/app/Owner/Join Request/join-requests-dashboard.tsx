@@ -26,8 +26,9 @@ export default function JoinRequestsDashboard() {
   const { mutate: rejectEmployee, isLoading: isRejecting } =
     useRejectEmployee();
 
-  // Get data from Redux store
-  const { requests, userInfo } = useAppSelector((state) => state.JoinRequest);
+  // Get data from Redux store — slice uses joinRequests, no userInfo field
+  const { joinRequests: requests } = useAppSelector((state) => state.JoinRequest);
+  const userInfo: UserInformation[] = [];
 
   const [selectedRequest, setSelectedRequest] = useState<any | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
