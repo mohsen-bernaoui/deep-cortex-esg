@@ -12,7 +12,7 @@ import { setUser } from "@/Redux/User/User Slice";
 import { setEmployee } from "@/Redux/Company/Roles/Employee Slice";
 import { User } from "@/Types/User/User";
 
-const USER_BASE_URL = "http://localhost:3000/employee/User"; // Replace with your actual API base URL
+const USER_BASE_URL = `${import.meta.env.VITE_API_URL}/employee/User`; // Replace with your actual API base URL
 
 // Types
 export type UserProfileUpdateData = {

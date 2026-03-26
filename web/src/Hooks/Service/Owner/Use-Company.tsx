@@ -7,7 +7,7 @@ import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-const URL = "http://localhost:3000/owner/company";
+const URL = `${import.meta.env.VITE_API_URL}/owner/company`;
 
 export const useGetCompaniesDetails = (id: string) => {
   const { toast } = useToast();
@@ -22,7 +22,7 @@ export const useGetCompaniesDetails = (id: string) => {
       enabled: !!id,
       onSuccess(data) {
         dispatch(setCompany(data.Company));
-        dispatch(setOwner(data.Owner.owner));
+        dispatch(setOwner(data.Owner));
         dispatch(setCompanyInformation(data.CompanyInformation));
       },
       onError: () => {

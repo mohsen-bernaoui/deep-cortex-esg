@@ -7,7 +7,7 @@ import { useDispatch } from "react-redux";
 import { setCompany } from "@/Redux/Company/Company Slice";
 import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
 
-const BASE_URL = "http://localhost:3000/employee/Company"; // Replace with your actual API base URL
+const BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Company`; // Replace with your actual API base URL
 
 export const useGetCompany = (companyId: string) => {
   const { toast } = useToast();

@@ -9,7 +9,7 @@ import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = "http://localhost:3000/employee/Promotion"; // Replace with your actual API base URL
+const BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Promotion`; // Replace with your actual API base URL
 
 export const useRequestPromotion = () => {
   const { toast } = useToast();

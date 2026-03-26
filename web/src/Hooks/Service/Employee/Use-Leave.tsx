@@ -2,7 +2,7 @@ import axios from "axios";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 
-const BASE_URL = "http://localhost:3000/employee/Leave";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Leave`;
 
 export const useApplyLeave = () => {
   const { toast } = useToast();
@@ -103,13 +103,13 @@ export const useCancelLeave = () => {
       return response.data;
     },
     {
-      onSuccess: (data) => {
+      onSuccess: () => {
         toast({
           title: "Success",
           description: "Leave request cancelled successfully",
           variant: "default",
         });
-        queryClient.invalidateQueries(["leaveStatus", data.LeaveRequest._id]);
+        queryClient.invalidateQueries(["leaveStatus"]);
       },
       onError: (error: any) => {
         toast({

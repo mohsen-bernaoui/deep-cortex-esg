@@ -6,7 +6,7 @@ import { setLoading, setUser } from "@/Redux/User/User Slice";
 import { setOwner } from "@/Redux/Company/Roles/Owner Slice";
 import { setUserInformation } from "@/Redux/User/User Information Slice";
 
-const URL = "http://localhost:3000/owner/User";
+const URL = `${import.meta.env.VITE_API_URL}/owner/User`;
 
 export const useGetProfile = (id: string) => {
   const { toast } = useToast();

@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import { setUser } from "@/Redux/User/User Slice";
 import { setUserInformation } from "@/Redux/User/User Information Slice";
 
-const BASE_URL = "http://localhost:3000/superadmin/profile";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/profile`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {

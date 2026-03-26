@@ -5,7 +5,7 @@ import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import { setPromotionRequests } from "@/Redux/Company/Company Request/Promotion Request Slice";
 
-const URL = "http://localhost:3000/owner/promotion-requests";
+const URL = `${import.meta.env.VITE_API_URL}/owner/promotion-requests`;
 
 export const usePromotionRequests = (companyId: string | null) => {
   const { toast } = useToast();

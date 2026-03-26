@@ -37,7 +37,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = memo(
     }
 
     if (logoutCalled.current) {
-      return null;
+      return <LoadingSpinner size={40} color="black" strokeWidth={2} />;
     }
 
     if (role && userrole?.Role !== role) {

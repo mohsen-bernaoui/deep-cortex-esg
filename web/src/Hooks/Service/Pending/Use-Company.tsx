@@ -9,7 +9,7 @@ import { setOwner } from "@/Redux/Company/Roles/Owner Slice";
 import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
 import { setCompanies } from "@/Redux/Company/Company Slice";
 
-const URL = "http://localhost:3000/pending/company";
+const URL = `${import.meta.env.VITE_API_URL}/pending/company`;
 
 export const useGetCompanyInformation = (companyid: string) => {
   const { toast } = useToast();

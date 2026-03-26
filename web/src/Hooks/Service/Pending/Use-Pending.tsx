@@ -9,7 +9,7 @@ import {
 } from "@/Redux/Company/Company Request/Join Request Slice";
 import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
 
-const URL = "http://localhost:3000/pending/pending";
+const URL = `${import.meta.env.VITE_API_URL}/pending/pending`;
 
 export const useJoinCompany = (id: string) => {
   const { toast } = useToast();

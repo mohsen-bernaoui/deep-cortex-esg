@@ -4,7 +4,7 @@ import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import { setMetricsData } from "@/Redux/Company/Metrics/Metrics Slice";
 
-const URL = "http://localhost:3000/owner/metrics";
+const URL = `${import.meta.env.VITE_API_URL}/owner/metrics`;
 
 interface MetricsData {
   employeeCount: number;

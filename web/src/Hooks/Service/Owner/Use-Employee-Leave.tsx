@@ -10,7 +10,7 @@ import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = "http://localhost:3000/owner/employee-leave";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/employee-leave`;
 
 export const useFetchEmployeeLeaveRequests = (companyId: string | null) => {
   const { toast } = useToast();

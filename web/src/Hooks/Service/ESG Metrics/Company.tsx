@@ -16,7 +16,7 @@ import {
 } from "@/Redux/ESG Metrics/GovernanceSlice";
 import { setCurrentSocial, setSocials } from "@/Redux/ESG Metrics/SocialSlice";
 
-const URL = "http://localhost:3000/esgmetrics/companies";
+const URL = `${import.meta.env.VITE_API_URL}/esgmetrics/companies`;
 
 export const useSyncESGData = () => {
   const { toast } = useToast();

@@ -10,7 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { UserInformation } from "@/Types/User/UserInformation";
 
-const URL = "http://localhost:3000/pending/user";
+const URL = `${import.meta.env.VITE_API_URL}/pending/user`;
 
 export const useGetProfile = (id: string) => {
   const { toast } = useToast();

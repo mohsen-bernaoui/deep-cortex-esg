@@ -3,7 +3,7 @@ import { jwtDecode } from "jwt-decode";
 interface IRoute {
   role?: string;
   user?: string;
-  affiliate?: boolean;
+  isAffiliated?: boolean;
   company?: string;
 }
 export const UserRole = () => {
@@ -42,7 +42,7 @@ export const CheckIfAffiliate = () => {
     }
     const decodedToken: IRoute = jwtDecode(token);
 
-    return decodedToken.affiliate;
+    return decodedToken.isAffiliated;
   } catch (error) {
     console.error("Error decoding token:", error);
     return null;

@@ -4,7 +4,7 @@ import type { Owner } from "@/Types/Company/Roles/Owner";
 import type { UserInformation } from "@/Types/User/UserInformation";
 import { useToast } from "@/Hooks/Ui/use-toast";
 
-const URL = "http://localhost:3000/owner/owner-settings";
+const URL = `${import.meta.env.VITE_API_URL}/owner/owner-settings`;
 
 interface OwnerData {
   owner: Owner;

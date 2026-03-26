@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "react-query";
 import axios from "axios";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = "http://localhost:3000/superadmin/company/companies";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/company/companies`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {

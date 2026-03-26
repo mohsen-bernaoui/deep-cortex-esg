@@ -21,7 +21,7 @@ import { clearSocialDocuments } from "@/Redux/Company/Documents/ESG/Social Docum
 import { clearEnvironmentDocuments } from "@/Redux/Company/Documents/ESG/Environment Documents Slice";
 import { clearGovernanceDocuments } from "@/Redux/Company/Documents/ESG/Governance Documents Slice";
 
-const URL = "http://localhost:3000/commen/auth";
+const URL = `${import.meta.env.VITE_API_URL}/commen/auth`;
 
 export const useLogin = () => {
   const { toast } = useToast();

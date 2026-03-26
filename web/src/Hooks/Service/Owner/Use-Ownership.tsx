@@ -5,7 +5,7 @@ import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = "http://localhost:3000/owner/ownership";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/ownership`;
 
 export const useGetOwners = (companyId: string | null) => {
   const { toast } = useToast();

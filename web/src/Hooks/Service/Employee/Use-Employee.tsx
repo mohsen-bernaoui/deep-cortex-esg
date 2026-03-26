@@ -6,7 +6,7 @@ import { updateEmployee } from "@/Redux/Company/Roles/Employee Slice";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 
-const EMPLOYEE_BASE_URL = "http://localhost:3000/employee/Employee"; 
+const EMPLOYEE_BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Employee`; 
 
 // Types
 export type EmployeeProfileUpdateData = {

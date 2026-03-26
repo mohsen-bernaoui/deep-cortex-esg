@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { setVerificationDocuments, updateVerificationDocument } from "@/Redux/Company/Documents/Verification Document Slice";
 import { updateCompany } from "@/Redux/Company/Company Slice";
 
-const URL = "http://localhost:3000/owner/CompanyDocument";
+const URL = `${import.meta.env.VITE_API_URL}/owner/CompanyDocument`;
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 

@@ -2,7 +2,7 @@ import { useToast } from "@/Hooks/Ui/use-toast";
 
 import { useMutation, useQuery, useQueryClient } from "react-query";
 
-const BASE_URL = "http://localhost:3000/owner/permissions";
+const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/permissions`;
 
 // Mock permissions data - replace with actual API call
 const mockPermissions = [
