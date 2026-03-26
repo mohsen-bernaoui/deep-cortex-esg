@@ -4,7 +4,6 @@ const CompanyInformation = require("../../models/Company/Company Information/Com
 const User = require("../../models/User/User");
 const UserInformation = require("../../models/User/User Information");
 const { GenerateGetRoleToken } = require("../../utils/generateTokens");
-const VerifyCookie = require("../../utils/VerifyCookie");
 
 class ValidationController {
   verify(req, res) {
@@ -33,8 +32,8 @@ class ValidationController {
         user.Role,
         user.Company
       );
-      const isAuthenticated = await VerifyCookie(req.cookies);
-      res.status(200).json({ Role, AccessToken, isAuthenticated });
+      // checkToken middleware already verified the access token to reach here
+      res.status(200).json({ Role, AccessToken, isAuthenticated: true });
     } catch (err) {
       res.status(400).json({ error: err.message });
     }
