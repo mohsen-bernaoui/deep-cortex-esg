@@ -69,7 +69,7 @@ export const useLogin = () => {
           variant: "destructive",
         });
       },
-    }
+    },
   );
 };
 export const useRegister = () => {
@@ -97,6 +97,7 @@ export const useRegister = () => {
       const response = await axios.post(`${URL}/register`, data, {
         withCredentials: true,
       });
+
       return response.data;
     },
     {
@@ -117,7 +118,7 @@ export const useRegister = () => {
           variant: "destructive",
         });
       },
-    }
+    },
   );
 };
 export const useLogout = () => {
@@ -131,7 +132,7 @@ export const useLogout = () => {
       const response = await axios.post(
         `${URL}/logout`,
         {},
-        { withCredentials: true }
+        { withCredentials: true },
       );
       return response.data;
     },
@@ -166,6 +167,6 @@ export const useLogout = () => {
           variant: "destructive",
         });
       },
-    }
+    },
   );
 };

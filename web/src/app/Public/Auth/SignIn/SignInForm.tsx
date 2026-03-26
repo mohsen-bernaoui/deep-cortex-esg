@@ -88,7 +88,7 @@ const formSchema = baseSchema.refine(
   {
     message: "Les mots de passe ne correspondent pas.",
     path: ["confirmPassword"],
-  }
+  },
 );
 
 const accountSchema = baseSchema.pick({
@@ -173,10 +173,13 @@ export default function SignInForm() {
     const currentValues = form.getValues();
 
     // Créer un objet avec uniquement les champs de l'étape actuelle
-    const stepData = fieldsToValidate.reduce((acc, field) => {
-      acc[field] = currentValues[field as keyof typeof currentValues];
-      return acc;
-    }, {} as Record<string, any>);
+    const stepData = fieldsToValidate.reduce(
+      (acc, field) => {
+        acc[field] = currentValues[field as keyof typeof currentValues];
+        return acc;
+      },
+      {} as Record<string, any>,
+    );
 
     try {
       // Valider avec le schéma de l'étape actuelle
@@ -228,6 +231,7 @@ export default function SignInForm() {
           Street: values.street,
         },
       };
+      console.log("🚀 ~ handleSubmit ~ formData:", formData);
 
       register(formData);
     } catch (err) {
@@ -248,7 +252,7 @@ export default function SignInForm() {
               key={step.id}
               className={cn(
                 "flex items-center",
-                index < steps.length - 1 ? "w-full" : ""
+                index < steps.length - 1 ? "w-full" : "",
               )}
             >
               <div className="flex flex-col items-center">
@@ -258,8 +262,8 @@ export default function SignInForm() {
                     currentStep > index
                       ? "bg-primary text-primary-foreground border-primary"
                       : currentStep === index
-                      ? "border-primary text-primary"
-                      : "border-muted-foreground text-muted-foreground"
+                        ? "border-primary text-primary"
+                        : "border-muted-foreground text-muted-foreground",
                   )}
                 >
                   {currentStep > index ? (
@@ -273,7 +277,7 @@ export default function SignInForm() {
                     "text-xs mt-1",
                     currentStep === index
                       ? "text-primary font-medium"
-                      : "text-muted-foreground"
+                      : "text-muted-foreground",
                   )}
                 >
                   {step.name}
@@ -285,7 +289,7 @@ export default function SignInForm() {
                     "w-full h-[1px] mx-2",
                     currentStep > index
                       ? "bg-primary"
-                      : "bg-muted-foreground/30"
+                      : "bg-muted-foreground/30",
                   )}
                 />
               )}
@@ -412,7 +416,7 @@ export default function SignInForm() {
                               variant={"outline"}
                               className={cn(
                                 "w-full pl-3 text-left font-normal",
-                                !field.value && "text-muted-foreground"
+                                !field.value && "text-muted-foreground",
                               )}
                             >
                               {field.value ? (
