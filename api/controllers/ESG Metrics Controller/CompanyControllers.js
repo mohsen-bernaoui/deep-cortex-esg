@@ -17,7 +17,11 @@ const syncESGData = async (req, res) => {
 
 const getESGMetrics = async (req, res) => {
   try {
-    const metrics = await ESGMetrics.find()
+    const companyId = req.query.companyId || req.User?.company;
+    const query = companyId
+      ? { company: Array.isArray(companyId) ? { $in: companyId } : companyId }
+      : {};
+    const metrics = await ESGMetrics.find(query)
       .sort({ year: -1, quarter: -1 })
       .limit(10);
     res.json({ success: true, ESGMetric: metrics });
