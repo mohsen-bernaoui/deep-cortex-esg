@@ -27,7 +27,7 @@ const menuItems = [
   },
   {
     title: "Paramètres",
-    url: "/owner/settings/sécurité",
+    url: "/owner/paramètres/sécurité",
     icon: Settings,
   },
 ];

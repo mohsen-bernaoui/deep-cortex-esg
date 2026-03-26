@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
-import { useCompanyMetrics } from "@/Hooks/Service/Owner/Use-company-Metrics";
+import { useCompanyMetrics, useExportMetrics } from "@/Hooks/Service/Owner/Use-company-Metrics";
 import {
   Card,
   CardContent,
@@ -16,6 +16,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   BarChart,
@@ -38,6 +45,7 @@ import {
   Building,
   FileText,
   CheckCircle2,
+  Download,
 } from "lucide-react";
 import MetricsSkeleton from "./Skeleton/metrics-skeleton";
 
@@ -52,8 +60,14 @@ export default function MetricsPage() {
     selectedCompanyId,
     selectedPeriod
   );
+  const { mutate: exportMetrics, isLoading: isExporting } = useExportMetrics();
 
   const isLoading = isCompanyLoading || isMetricsLoading;
+
+  const handleExport = (format: "csv" | "pdf" | "excel") => {
+    if (!selectedCompanyId) return;
+    exportMetrics({ companyId: selectedCompanyId, period: selectedPeriod, format });
+  };
 
   if (isCompanyLoading) {
     return <MetricsSkeleton />;
@@ -71,7 +85,7 @@ export default function MetricsPage() {
           </p>
         </div>
 
-        <div className="mt-4 md:mt-0">
+        <div className="flex items-center gap-2 mt-4 md:mt-0">
           <Select
             value={selectedPeriod}
             onValueChange={(value) =>
@@ -88,6 +102,26 @@ export default function MetricsPage() {
               <SelectItem value="1an">12 derniers mois</SelectItem>
             </SelectContent>
           </Select>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" disabled={isExporting || !selectedCompanyId}>
+                <Download className="h-4 w-4 mr-2" />
+                {isExporting ? "Export..." : "Exporter"}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => handleExport("csv")}>
+                Exporter en CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleExport("pdf")}>
+                Exporter en PDF
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleExport("excel")}>
+                Exporter en Excel
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

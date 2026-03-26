@@ -32,8 +32,7 @@ export const useFetchEmployeeLeaveRequests = (companyId: string | null) => {
     {
       enabled: !!companyId,
       onSuccess: (data) => {
-        const LeaveRequest = data.leaveRequests;
-        dispatch(setLeaveRequests(LeaveRequest));
+        dispatch(setLeaveRequests(data));
         dispatch(setLoading(false));
       },
       onError: () => {
@@ -113,10 +112,7 @@ export const useViewAllEmployeeLeaveRequests = (companyId: string | null) => {
     {
       enabled: !!companyId,
       onSuccess: (data) => {
-        const Employees = data.Employees;
-        const LeaveRequest = data.leaveRequests;
-        dispatch(setLeaveRequests(LeaveRequest));
-        dispatch(setLeaveRequests(Employees));
+        dispatch(setLeaveRequests(data));
         dispatch(setLoading(false));
       },
       onError: () => {

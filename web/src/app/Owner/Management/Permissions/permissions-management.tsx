@@ -56,7 +56,7 @@ export default function PermissionsManagement() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch permissions and user permissions
-  const { isLoading: isPermissionsLoading } = useGetPermissions();
+  const { isLoading: isPermissionsLoading } = useGetPermissions(selectedCompanyId);
   const { isLoading: isUserPermissionsLoading } =
     useGetUserPermissions(selectedCompanyId);
   const { isLoading: isEmployeesLoading } = useViewCompanyEmployees(

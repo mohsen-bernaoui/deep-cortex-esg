@@ -1,106 +1,30 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
-
+import axios from "axios";
 import { useMutation, useQuery, useQueryClient } from "react-query";
+import { useDispatch } from "react-redux";
+import {
+  setPermissions,
+  setUserPermissions,
+} from "@/Redux/Company/Permission/Permissions Slice";
 
 const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/permissions`;
 
-// Mock permissions data - replace with actual API call
-const mockPermissions = [
-  // Employee Management
-  {
-    id: "emp_view",
-    name: "Voir les employés",
-    description: "Peut voir la liste des employés",
-    category: "employee",
-  },
-  {
-    id: "emp_add",
-    name: "Ajouter des employés",
-    description: "Peut ajouter de nouveaux employés",
-    category: "employee",
-  },
-  {
-    id: "emp_edit",
-    name: "Modifier les employés",
-    description: "Peut modifier les informations des employés",
-    category: "employee",
-  },
-  {
-    id: "emp_remove",
-    name: "Supprimer des employés",
-    description: "Peut supprimer des employés",
-    category: "employee",
-  },
-
-  // Document Management
-  {
-    id: "doc_view",
-    name: "Voir les documents",
-    description: "Peut voir les documents de l'entreprise",
-    category: "document",
-  },
-  {
-    id: "doc_add",
-    name: "Ajouter des documents",
-    description: "Peut ajouter de nouveaux documents",
-    category: "document",
-  },
-  {
-    id: "doc_edit",
-    name: "Modifier les documents",
-    description: "Peut modifier les documents existants",
-    category: "document",
-  },
-  {
-    id: "doc_delete",
-    name: "Supprimer des documents",
-    description: "Peut supprimer des documents",
-    category: "document",
-  },
-
-  // Financial Management
-  {
-    id: "fin_view",
-    name: "Voir les finances",
-    description: "Peut voir les informations financières",
-    category: "finance",
-  },
-  {
-    id: "fin_edit",
-    name: "Modifier les finances",
-    description: "Peut modifier les informations financières",
-    category: "finance",
-  },
-
-  // Company Settings
-  {
-    id: "set_view",
-    name: "Voir les paramètres",
-    description: "Peut voir les paramètres de l'entreprise",
-    category: "settings",
-  },
-  {
-    id: "set_edit",
-    name: "Modifier les paramètres",
-    description: "Peut modifier les paramètres de l'entreprise",
-    category: "settings",
-  },
-];
-
-export const useGetPermissions = () => {
+export const useGetPermissions = (companyId: string | null) => {
   const { toast } = useToast();
+  const dispatch = useDispatch();
 
   return useQuery(
-    ["permissions"],
+    ["permissions", companyId],
     async () => {
-      // Replace with actual API call when available
-      // const response = await axios.get(`${BASE_URL}/getPermissions`);
-      // return response.data;
-
-      // Mock data for now
-      return mockPermissions;
+      if (!companyId) return [];
+      const response = await axios.get(`${BASE_URL}/${companyId}`);
+      return response.data.permissions;
     },
     {
+      enabled: !!companyId,
+      onSuccess: (data) => {
+        dispatch(setPermissions(data));
+      },
       onError: () => {
         toast({
           title: "Erreur",
@@ -114,33 +38,29 @@ export const useGetPermissions = () => {
 
 export const useGetUserPermissions = (companyId: string | null) => {
   const { toast } = useToast();
+  const dispatch = useDispatch();
 
   return useQuery(
     ["userPermissions", companyId],
     async () => {
-      return [
-        {
-          userId: "user1",
-          permissions: ["emp_view", "doc_view"],
-        },
-        {
-          userId: "user2",
-          permissions: ["emp_view", "doc_view", "doc_add", "doc_edit"],
-        },
-        {
-          userId: "user3",
-          permissions: ["emp_view", "doc_view", "fin_view", "set_view"],
-        },
-      ];
+      if (!companyId) return [];
+      const response = await axios.get(`${BASE_URL}/${companyId}/users`);
+      return response.data.userPermissions;
     },
     {
       enabled: !!companyId,
-
+      onSuccess: (data: any[]) => {
+        // Map backend UserId → userId for Redux slice
+        const mapped = data.map((up) => ({
+          userId: up.UserId?._id || up.UserId,
+          permissions: up.permissions,
+        }));
+        dispatch(setUserPermissions(mapped));
+      },
       onError: () => {
         toast({
           title: "Erreur",
-          description:
-            "Impossible de récupérer les permissions des utilisateurs",
+          description: "Impossible de récupérer les permissions des utilisateurs",
           variant: "destructive",
         });
       },
@@ -162,20 +82,14 @@ export const useUpdateUserPermission = () => {
       companyId: string;
       permissions: string[];
     }) => {
-      // Replace with actual API call when available
-      // const response = await axios.post(`${BASE_URL}/updateUserPermissions`, {
-      //   userId,
-      //   companyId,
-      //   permissions,
-      // });
-      // return response.data;
-
-      // Mock success response
-      return { success: true };
+      const response = await axios.put(`${BASE_URL}/${companyId}/users/${userId}`, {
+        permissions,
+      });
+      return response.data;
     },
     {
-      onSuccess: (variables) => {
-        queryClient.invalidateQueries(["userPermissions", variables]);
+      onSuccess: (_, variables) => {
+        queryClient.invalidateQueries(["userPermissions", variables.companyId]);
         toast({
           title: "Succès",
           description: "Permissions mises à jour avec succès",
@@ -186,6 +100,48 @@ export const useUpdateUserPermission = () => {
         toast({
           title: "Erreur",
           description: "Impossible de mettre à jour les permissions",
+          variant: "destructive",
+        });
+      },
+    }
+  );
+};
+
+export const useToggleUserPermission = () => {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation(
+    async ({
+      userId,
+      companyId,
+      permissionId,
+      granted,
+    }: {
+      userId: string;
+      companyId: string;
+      permissionId: string;
+      granted: boolean;
+    }) => {
+      const response = await axios.patch(
+        `${BASE_URL}/${companyId}/users/${userId}/toggle`,
+        { permissionId, granted }
+      );
+      return response.data;
+    },
+    {
+      onSuccess: (_, variables) => {
+        queryClient.invalidateQueries(["userPermissions", variables.companyId]);
+        toast({
+          title: "Succès",
+          description: "Permission modifiée avec succès",
+          variant: "default",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Erreur",
+          description: "Impossible de modifier la permission",
           variant: "destructive",
         });
       },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { setSelectedDocument } from "@/Redux/Company/Documents/ESG Document Slice";
-import { useDeleteEsgSubDocument } from "@/Hooks/Service/Owner/Use-ESG-Document";
+import { useDeleteEsgSubDocument, useUpdateEsgSubDocument } from "@/Hooks/Service/Owner/Use-ESG-Document";
 import type { EsgSubDocument } from "@/Types/Company/Documents/E S G/Esg Sub Document";
 import {
   Table,
@@ -13,7 +13,10 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, Trash2, FileText, Leaf, Users, Building } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Eye, Trash2, Pencil, FileText, Leaf, Users, Building } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +27,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { RootState } from "@/Redux/Store";
 
 interface EsgDocumentTableProps {
@@ -36,9 +46,12 @@ export default function EsgDocumentTable({
   onViewDocument,
 }: EsgDocumentTableProps) {
   const dispatch = useDispatch();
-  const { mutate: deleteDocument, isLoading: isDeleting } =
-    useDeleteEsgSubDocument();
+  const { mutate: deleteDocument, isLoading: isDeleting } = useDeleteEsgSubDocument();
+  const { mutate: updateDocument, isLoading: isUpdating } = useUpdateEsgSubDocument();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
   const selectedDocument = useSelector(
     (state: RootState) => state.ESGDocument.selectedDocument
   );
@@ -61,6 +74,13 @@ export default function EsgDocumentTable({
     setDeleteDialogOpen(true);
   };
 
+  const handleEditClick = (document: EsgSubDocument) => {
+    dispatch(setSelectedDocument(document));
+    setEditTitle(document.Title);
+    setEditDescription(document.DocumentDescription || "");
+    setEditDialogOpen(true);
+  };
+
   const handleDelete = () => {
     if (!selectedDocument) return;
 
@@ -74,6 +94,26 @@ export default function EsgDocumentTable({
       {
         onSuccess: () => {
           setDeleteDialogOpen(false);
+          dispatch(setSelectedDocument(null));
+        },
+      }
+    );
+  };
+
+  const handleUpdate = () => {
+    if (!selectedDocument) return;
+
+    updateDocument(
+      {
+        documentId: selectedDocument._id,
+        companyId: selectedDocument.CompanyId,
+        category: selectedDocument.category,
+        subCategory: selectedDocument.subCategory,
+        updates: { Title: editTitle, DocumentDescription: editDescription },
+      },
+      {
+        onSuccess: () => {
+          setEditDialogOpen(false);
           dispatch(setSelectedDocument(null));
         },
       }
@@ -145,6 +185,13 @@ export default function EsgDocumentTable({
                     <Button
                       variant="ghost"
                       size="icon"
+                      onClick={() => handleEditClick(document)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => handleDeleteClick(document)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -177,6 +224,41 @@ export default function EsgDocumentTable({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Modifier le document ESG</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="edit-title">Titre</Label>
+              <Input
+                id="edit-title"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="edit-description">Description</Label>
+              <Textarea
+                id="edit-description"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                rows={3}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleUpdate} disabled={isUpdating || !editTitle}>
+              {isUpdating ? "Enregistrement..." : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

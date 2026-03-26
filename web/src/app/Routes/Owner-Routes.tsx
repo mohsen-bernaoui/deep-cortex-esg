@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import LoadingSpinner from "../Commen-Pages/loading-spinner";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 const Profile = lazy(() => import("../Owner/Profile/Profile"));
 const ManageEmployees = lazy(() => import("../Owner/Employees/employees"));
@@ -51,6 +51,18 @@ const ModelDashboard = lazy(
 );
 const ReportBuilder = lazy(
   () => import("../Owner/ESG Metrics/report/report-builder")
+);
+const SecuritySettings = lazy(
+  () => import("../Owner/Settings/Security/page")
+);
+const EsgDocumentsSocial = lazy(
+  () => import("../Owner/ESG-documents/social-page")
+);
+const EsgDocumentsEnvironnement = lazy(
+  () => import("../Owner/ESG-documents/environnement-page")
+);
+const EsgDocumentsGouvernance = lazy(
+  () => import("../Owner/ESG-documents/gouvernance-page")
 );
 interface RouteType {
   path: string;
@@ -150,6 +162,26 @@ const ownerRoutes: RouteType[] = [
   {
     path: "esg-metrics/report-builder",
     element: <ReportBuilder />,
+  },
+  {
+    path: "paramètres",
+    element: <Navigate to="/owner/paramètres/sécurité" replace />,
+  },
+  {
+    path: "paramètres/sécurité",
+    element: <SecuritySettings />,
+  },
+  {
+    path: "documents-esg/social",
+    element: <EsgDocumentsSocial />,
+  },
+  {
+    path: "documents-esg/environnement",
+    element: <EsgDocumentsEnvironnement />,
+  },
+  {
+    path: "documents-esg/gouvernance",
+    element: <EsgDocumentsGouvernance />,
   },
 ];
 
