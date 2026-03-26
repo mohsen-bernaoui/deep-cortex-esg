@@ -8,6 +8,10 @@ const PendingRoutes = require("./Pending Routes/Index");
 const SuperAdminRoutes = require("./Super Admin Routes/Index");
 const ESGMetricsRoutes = require("./ESG Metrics Routes/Index");
 
+router.get("/", (req, res) => {
+  res.json({ status: "ok", message: "DeepCortex API is running" });
+});
+
 router.use("/commen", CommmenRoutes);
 router.use("/employee", EmployeeRoutes);
 router.use("/owner", OwnerRoutes);
