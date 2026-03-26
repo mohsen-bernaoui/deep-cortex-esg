@@ -74,7 +74,7 @@ const GenerateGetRoleToken = (userId, Active, Role, Company) => {
 };
 const GenerateCreateCompanyTokens = (userId, active, role, company) => {
   if (!active || !userId || !role || !company) {
-    return { AccessToken: null };
+    return null;
   }
 
   const accessTokenPayload = {
@@ -92,7 +92,7 @@ const GenerateCreateCompanyTokens = (userId, active, role, company) => {
     }
   );
 
-  return { AccessToken };
+  return AccessToken;
 };
 module.exports = {
   GenerateRegisterTokens,

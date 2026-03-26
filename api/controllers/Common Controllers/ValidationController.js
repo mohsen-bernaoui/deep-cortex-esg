@@ -82,6 +82,27 @@ class ValidationController {
       });
     }
   }
+  async getCompaniesWithNames(req, res) {
+    try {
+      const { userId } = req.params;
+      if (!mongoose.isValidObjectId(userId)) {
+        return res.status(400).send({ error: "Invalid user ID" });
+      }
+      const user = await User.findById(userId);
+      if (!user) {
+        return res.status(404).send({ error: "User not found" });
+      }
+      const companyIds = user.Company || [];
+      const companyInfos = await CompanyInformation.find(
+        { CompanyId: { $in: companyIds } },
+        { CompanyId: 1, CompanyName: 1 }
+      );
+      res.status(200).send({ Companies: companyInfos });
+    } catch (error) {
+      res.status(500).send({ error: "Failed to fetch companies", details: error.message });
+    }
+  }
+
   async getCompanyById(req, res) {
     try {
       const CompanyId = req.params.companyId;

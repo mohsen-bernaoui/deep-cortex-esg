@@ -10,4 +10,5 @@ router.get(
   ValidationController.getCompanyDetailsById
 );
 router.get("/getCompanyById/:companyId", ValidationController.getCompanyById);
+router.get("/getCompaniesWithNames/:userId", ValidationController.getCompaniesWithNames);
 module.exports = router;
