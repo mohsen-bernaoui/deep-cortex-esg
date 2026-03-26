@@ -1,12 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import type { VerificationDocument } from "@/Types/Company/Documents/Verification Document";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import { setVerificationDocuments, updateVerificationDocument } from "@/Redux/Company/Documents/Verification Document Slice";
 import { updateCompany } from "@/Redux/Company/Company Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/owner/CompanyDocument`;
+const URL = `/owner/CompanyDocument`;
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
@@ -17,7 +17,7 @@ export const useVerificationDocuments = (companyId: string | null) => {
   return useQuery(
     ["verificationDocuments", companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${URL}/listCompanyDocuments/${companyId}`
       );
       return response.data;
@@ -45,7 +45,7 @@ export const useVerificationDocument = (documentId: string | null) => {
   return useQuery<VerificationDocument>(
     ["verificationDocument", documentId],
     async () => {
-      const response = await axios.get(`${URL}/document/${documentId}`);
+      const response = await api.get(`${URL}/document/${documentId}`);
       return response.data;
     },
     {
@@ -106,7 +106,7 @@ export const useUploadDocuments = () => {
         formData.append("documentDescription", documentDescription);
       }
 
-      const response = await axios.post(`${URL}/upload`, formData, {
+      const response = await api.post(`${URL}/upload`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -148,7 +148,7 @@ export const useUpdateVerificationDocument = () => {
       documentId: string;
       data: Partial<VerificationDocument>;
     }) => {
-      const response = await axios.put(`${URL}/${documentId}`, data);
+      const response = await api.put(`${URL}/${documentId}`, data);
       return response.data;
     },
     {
@@ -187,7 +187,7 @@ export const useDeleteVerificationDocument = () => {
       documentId: string;
       companyId: string;
     }) => {
-      const response = await axios.delete(`${URL}/deleteCompanyDocument/${companyId}/${documentId}`);
+      const response = await api.delete(`${URL}/deleteCompanyDocument/${companyId}/${documentId}`);
       return response.data;
     },
     {
@@ -257,7 +257,7 @@ export const useUploadVerificationDocument = () => {
         formData.append("documentDescription", documentDescription);
       }
 
-      const response = await axios.post(
+      const response = await api.post(
         `${URL}/uploadCompanyDocument/${companyId}/${uploadedBy}`,
         formData,
         {

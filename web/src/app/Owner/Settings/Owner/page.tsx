@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
 
 import type { Owner } from "@/Types/Company/Roles/Owner";
@@ -59,12 +59,12 @@ export default function OwnerSettingsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Initialize form data when owner info is loaded
-  useState(() => {
+  useEffect(() => {
     if (ownerData) {
       setOwnerFormData(ownerData.owner || {});
       setUserFormData(ownerData.userInfo || {});
     }
-  });
+  }, [ownerData]);
 
   const handleOwnerInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>

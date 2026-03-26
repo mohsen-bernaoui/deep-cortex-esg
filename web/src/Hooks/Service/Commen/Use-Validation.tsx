@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useQuery } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
@@ -21,7 +21,7 @@ import { clearVerificationDocuments } from "@/Redux/Company/Documents/Verificati
 import { clearEmployees } from "@/Redux/Company/Roles/Employee Slice";
 import { clearOwners } from "@/Redux/Company/Roles/Owner Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/commen/validation`;
+const URL = `/commen/validation`;
 
 export const useGetRole = (id: string) => {
   const { toast } = useToast();
@@ -30,7 +30,7 @@ export const useGetRole = (id: string) => {
   return useQuery(
     ["role", id],
     async () => {
-      const response = await axios.get(`${URL}/role/${id}`, {
+      const response = await api.get(`${URL}/role/${id}`, {
         withCredentials: true,
       });
       return response.data;
@@ -76,7 +76,7 @@ export const useGetCompanyDetailsbyId = (companyid: string) => {
   return useQuery(
     ["getCompanyDetailsById", companyid],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${URL}/getCompanyDetailsById/${companyid}`
       );
       return response.data;
@@ -99,7 +99,7 @@ export const useGetCompaniesWithNames = (userId: string) => {
   return useQuery(
     ["getCompaniesWithNames", userId],
     async () => {
-      const response = await axios.get(`${URL}/getCompaniesWithNames/${userId}`);
+      const response = await api.get(`${URL}/getCompaniesWithNames/${userId}`);
       return response.data;
     },
     {
@@ -114,7 +114,7 @@ export const useGetCompanyById = (companyid: string) => {
   return useQuery(
     ["getCompanyById", companyid],
     async () => {
-      const response = await axios.get(`${URL}/getCompanyById/${companyid}`);
+      const response = await api.get(`${URL}/getCompanyById/${companyid}`);
       return response.data;
     },
     {

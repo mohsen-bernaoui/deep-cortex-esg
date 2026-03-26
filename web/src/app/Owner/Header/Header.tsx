@@ -115,14 +115,11 @@ export default function Header() {
   const { data: companiesResponse, isLoading: isCompaniesLoading } =
     useGetCompaniesDetails(userId);
 
-  // Process companies data
-  const allCompanies: CompanyInformation[] = Array.isArray(companiesResponse)
-    ? companiesResponse
-    : companiesResponse?.data ?? companiesResponse?.CompanyInformation ?? [];
-
-  const userCompanies = allCompanies.filter((company) =>
-    companyIds.includes(company.CompanyId)
-  );
+  // useGetCompaniesDetails returns { Company, Owner, CompanyInformation } — a single object
+  const userCompanies: CompanyInformation[] =
+    companiesResponse?.CompanyInformation
+      ? [companiesResponse.CompanyInformation]
+      : [];
 
   const isLoading = isCompanyLoading || isProfileLoading || isCompaniesLoading;
 

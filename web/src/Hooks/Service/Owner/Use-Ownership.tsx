@@ -1,11 +1,11 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { removeOwner, setOwners } from "@/Redux/Company/Roles/Owner Slice";
 
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/ownership`;
+const BASE_URL = `/owner/ownership`;
 
 export const useGetOwners = (companyId: string | null) => {
   const { toast } = useToast();
@@ -14,13 +14,13 @@ export const useGetOwners = (companyId: string | null) => {
   return useQuery(
     ["owners", companyId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/getOwnerList/${companyId}`);
+      const response = await api.get(`${BASE_URL}/getOwnerList/${companyId}`);
       return response.data;
     },
     {
       enabled: !!companyId,
       onSuccess: (data) => {
-        dispatch(setOwners(data.Owners));
+        dispatch(setOwners(data.Owners || []));
       },
       onError: () => {
         toast({
@@ -48,7 +48,7 @@ export const useTransferOwnership = () => {
       newOwnerId: string;
       companyId: string;
     }) => {
-      const response = await axios.post(`${BASE_URL}/transferOwnership`, {
+      const response = await api.post(`${BASE_URL}/transferOwnership`, {
         oldOwnerId,
         newOwnerId,
         companyId,
@@ -91,7 +91,7 @@ export const useRemoveOwner = () => {
       companyId: string;
       majorityVoteIds: string[];
     }) => {
-      const response = await axios.post(`${BASE_URL}/removeOwner`, {
+      const response = await api.post(`${BASE_URL}/removeOwner`, {
         ownerIdToRemove,
         companyId,
         majorityVoteIds,
@@ -131,7 +131,7 @@ export const useRequestOwnershipTransfer = () => {
       leavingOwnerId: string;
       companyId: string;
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/requestOwnershipTransfer`,
         {
           leavingOwnerId,

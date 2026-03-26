@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import type { Owner } from "@/Types/Company/Roles/Owner";
 import type { UserInformation } from "@/Types/User/UserInformation";
 import { useToast } from "@/Hooks/Ui/use-toast";
 
-const URL = `${import.meta.env.VITE_API_URL}/owner/owner-settings`;
+const URL = `/owner/owner-settings`;
 
 interface UpdateOwnerData {
   owner?: Owner;
@@ -25,7 +25,7 @@ export const useUpdateOwnerSettings = () => {
       companyId: string;
       data: UpdateOwnerData;
     }) => {
-      const response = await axios.put(
+      const response = await api.put(
         `${URL}/${userId}?companyId=${companyId}`,
         data
       );

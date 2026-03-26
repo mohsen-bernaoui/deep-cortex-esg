@@ -1,11 +1,11 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/Redux/User/User Slice";
 import { setUserInformation } from "@/Redux/User/User Information Slice";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/profile`;
+const BASE_URL = `/superadmin/profile`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -25,7 +25,7 @@ export const useGetProfile = (id: string) => {
   return useQuery(
     ["getProfile", id],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${id}`);
+      const response = await api.get(`${BASE_URL}/${id}`);
       return response.data;
     },
     {
@@ -45,7 +45,7 @@ export const useUpdateProfile = (id: string) => {
 
   return useMutation(
     async (data: any) => {
-      const response = await axios.put(`${BASE_URL}/${id}`, data);
+      const response = await api.put(`${BASE_URL}/${id}`, data);
       return response.data;
     },
     {
@@ -69,7 +69,7 @@ export const useDeleteAdmin = () => {
 
   return useMutation(
     async (id: string) => {
-      const response = await axios.delete(`${BASE_URL}/admin/${id}`);
+      const response = await api.delete(`${BASE_URL}/admin/${id}`);
       return response.data;
     },
     {
@@ -91,7 +91,7 @@ export const useArchiveAdmin = () => {
 
   return useMutation(
     async ({ id, archive }: { id: string; archive: boolean }) => {
-      const response = await axios.patch(`${BASE_URL}/admin/${id}/archive`, {
+      const response = await api.patch(`${BASE_URL}/admin/${id}/archive`, {
         archive,
       });
       return response.data;
@@ -116,7 +116,7 @@ export const useUpdatePermissions = (id: string) => {
 
   return useMutation(
     async (permissions: any) => {
-      const response = await axios.patch(`${BASE_URL}/${id}/permissions`, {
+      const response = await api.patch(`${BASE_URL}/${id}/permissions`, {
         permissions,
       });
       return response.data;
@@ -144,7 +144,7 @@ export const useGetAllUsers = (params?: {
     ["getAllUsers", params],
     async () => {
       const query = new URLSearchParams(params as any).toString();
-      const response = await axios.get(`${BASE_URL}?${query}`);
+      const response = await api.get(`${BASE_URL}?${query}`);
       return response.data;
     },
     {

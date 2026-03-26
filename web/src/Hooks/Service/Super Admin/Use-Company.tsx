@@ -2,10 +2,10 @@ import { useToast } from "@/Hooks/Ui/use-toast";
 import { Company } from "@/Types/Company/Company";
 import { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/company/companies`;
+const BASE_URL = `/superadmin/company/companies`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -25,7 +25,7 @@ export const useGetCompanyDetails = (companyId: string) => {
   return useQuery(
     ["company", companyId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${companyId}`);
+      const response = await api.get(`${BASE_URL}/${companyId}`);
       return response.data;
     },
     {
@@ -46,7 +46,7 @@ export const useGetAllCompanies = (params: {
   return useQuery(
     ["companies", params],
     async () => {
-      const response = await axios.get(BASE_URL, { params });
+      const response = await api.get(BASE_URL, { params });
       return response.data;
     },
     {
@@ -64,7 +64,7 @@ export const useGetAllCompanyEmployees = (
   return useQuery(
     ["companyEmployees", companyId, params],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${companyId}/employees`, {
+      const response = await api.get(`${BASE_URL}/${companyId}/employees`, {
         params,
       });
       return response.data;
@@ -85,7 +85,7 @@ export const useGetAllCompanyOwners = (
   return useQuery(
     ["companyOwners", companyId, params],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${companyId}/owners`, {
+      const response = await api.get(`${BASE_URL}/${companyId}/owners`, {
         params,
       });
       return response.data;
@@ -108,7 +108,7 @@ export const useCreateCompany = () => {
       companyInfoData: CompanyInformation;
       ownerId: string;
     }) => {
-      const response = await axios.post(BASE_URL, data);
+      const response = await api.post(BASE_URL, data);
       return response.data;
     },
     {
@@ -130,7 +130,7 @@ export const useVerifyCompany = () => {
 
   return useMutation(
     async (companyId: string) => {
-      const response = await axios.patch(`${BASE_URL}/${companyId}/verify`, {});
+      const response = await api.patch(`${BASE_URL}/${companyId}/verify`, {});
       return response.data;
     },
     {
@@ -153,7 +153,7 @@ export const useRejectCompany = () => {
 
   return useMutation(
     async ({ companyId, reason }: { companyId: string; reason: string }) => {
-      const response = await axios.patch(`${BASE_URL}/${companyId}/reject`, {
+      const response = await api.patch(`${BASE_URL}/${companyId}/reject`, {
         reason,
       });
       return response.data;
@@ -178,7 +178,7 @@ export const useArchiveCompany = () => {
 
   return useMutation(
     async (companyId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${companyId}/archive`,
         {}
       );
@@ -204,7 +204,7 @@ export const useRestoreCompany = () => {
 
   return useMutation(
     async (companyId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${companyId}/restore`,
         {}
       );
@@ -230,7 +230,7 @@ export const useDeleteCompany = () => {
 
   return useMutation(
     async (companyId: string) => {
-      const response = await axios.delete(`${BASE_URL}/${companyId}`);
+      const response = await api.delete(`${BASE_URL}/${companyId}`);
       return response.data;
     },
     {
@@ -261,7 +261,7 @@ export const useUpdateCompanyDetails = () => {
       companyData: Company;
       companyInfoData: CompanyInformation;
     }) => {
-      const response = await axios.put(`${BASE_URL}/${companyId}`, {
+      const response = await api.put(`${BASE_URL}/${companyId}`, {
         companyData,
         companyInfoData,
       });
@@ -299,7 +299,7 @@ export const useAddOwnerToCompany = () => {
       linkedInProfile: string;
       userDescription: string;
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/${companyId}/owners/${userId}`,
         { occupation, linkedInProfile, userDescription }
       );
@@ -325,7 +325,7 @@ export const useRemoveOwnerFromCompany = () => {
 
   return useMutation(
     async ({ companyId, ownerId }: { companyId: string; ownerId: string }) => {
-      const response = await axios.delete(
+      const response = await api.delete(
         `${BASE_URL}/${companyId}/owners/${ownerId}`
       );
       return response.data;

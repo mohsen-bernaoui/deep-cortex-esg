@@ -1,9 +1,9 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/user/users`;
+const BASE_URL = `/superadmin/user/users`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -24,7 +24,7 @@ export const useGetUserDetails = (userId: string) => {
   return useQuery(
     ["user", userId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${userId}`);
+      const response = await api.get(`${BASE_URL}/${userId}`);
       return response.data;
     },
     {
@@ -50,7 +50,7 @@ export const useListAllUsers = (params: {
   return useQuery(
     ["users", params],
     async () => {
-      const response = await axios.get(BASE_URL, { params });
+      const response = await api.get(BASE_URL, { params });
       return response.data;
     },
     {
@@ -66,7 +66,7 @@ export const useArchiveUser = () => {
 
   return useMutation(
     async (userId: string) => {
-      const response = await axios.patch(`${BASE_URL}/${userId}/archive`, {});
+      const response = await api.patch(`${BASE_URL}/${userId}/archive`, {});
       return response.data;
     },
     {
@@ -89,7 +89,7 @@ export const useRestoreUser = () => {
 
   return useMutation(
     async (userId: string) => {
-      const response = await axios.patch(`${BASE_URL}/${userId}/restore`, {});
+      const response = await api.patch(`${BASE_URL}/${userId}/restore`, {});
       return response.data;
     },
     {
@@ -112,7 +112,7 @@ export const useDeleteUser = () => {
 
   return useMutation(
     async (userId: string) => {
-      const response = await axios.delete(`${BASE_URL}/${userId}`);
+      const response = await api.delete(`${BASE_URL}/${userId}`);
       return response.data;
     },
     {
@@ -135,7 +135,7 @@ export const useUpdateUserRole = () => {
 
   return useMutation(
     async ({ userId, role }: { userId: string; role: string }) => {
-      const response = await axios.patch(`${BASE_URL}/${userId}/role`, {
+      const response = await api.patch(`${BASE_URL}/${userId}/role`, {
         role,
       });
       return response.data;

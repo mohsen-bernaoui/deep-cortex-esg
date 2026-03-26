@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/Redux/ESG Metrics/GovernanceSlice";
 import { setCurrentSocial, setSocials } from "@/Redux/ESG Metrics/SocialSlice";
 
-const URL = `${import.meta.env.VITE_API_URL}/esgmetrics/companies`;
+const URL = `/esgmetrics/companies`;
 
 export const useSyncESGData = () => {
   const { toast } = useToast();
@@ -24,7 +24,7 @@ export const useSyncESGData = () => {
 
   return useMutation(
     async () => {
-      const response = await axios.post(`${URL}/sync`);
+      const response = await api.post(`${URL}/sync`);
       dispatch(setLoading(false));
       return response.data;
     },
@@ -58,13 +58,13 @@ export const useFetchESGMetrics = () => {
   return useQuery(
     "fetchESGMetrics",
     async () => {
-      const response = await axios.get(`${URL}/metrics`);
+      const response = await api.get(`${URL}/metrics`);
       dispatch(setLoading(false));
       return response.data;
     },
     {
       onSuccess: (data) => {
-        const ESGMetric = data.ESGMetric[0];
+        const ESGMetric = data.ESGMetric?.[0] ?? null;
         dispatch(setCurrentMetrics(ESGMetric));
       },
       onError: () => {
@@ -87,7 +87,7 @@ export const useFetchESGMetricById = ({ id }: { id: string }) => {
   return useQuery(
     ["fetchESGMetricById", id],
     async () => {
-      const response = await axios.get(`${URL}/metrics/${id}`);
+      const response = await api.get(`${URL}/metrics/${id}`);
       dispatch(setLoading(false));
       return response.data;
     },
@@ -99,9 +99,9 @@ export const useFetchESGMetricById = ({ id }: { id: string }) => {
         const SocialMetrics = data.SocialMetrics;
         const GovernanceMetrics = data.GovernanceMetrics;
         dispatch(setCurrentMetrics(ESGMetric));
-        dispatch(setEnvironments(EnvironmentMetrics));
-        dispatch(setSocials(SocialMetrics));
-        dispatch(setGovernances(GovernanceMetrics));
+        dispatch(setEnvironments(EnvironmentMetrics ?? []));
+        dispatch(setSocials(SocialMetrics ?? []));
+        dispatch(setGovernances(GovernanceMetrics ?? []));
       },
       onError: () => {
         toast({
@@ -135,7 +135,7 @@ export const useFetchCategoryMetrics = ({
       if (model_path) params.append("model_path", model_path);
       if (target_name) params.append("target_name", target_name);
 
-      const response = await axios.get(
+      const response = await api.get(
         `${URL}/${category}/metrics?${params.toString()}`
       );
       dispatch(setLoading(false));
@@ -144,9 +144,7 @@ export const useFetchCategoryMetrics = ({
     {
       enabled: !!category,
       onSuccess: (data) => {
-        const ESGMetric = data.ESGMetric;
         const specificData = data[0];
-        dispatch(setCurrentMetrics(ESGMetric));
         if (category === "environment") {
           dispatch(setCurrentEnvironment(specificData));
         } else if (category === "social") {

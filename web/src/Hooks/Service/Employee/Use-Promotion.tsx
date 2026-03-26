@@ -5,11 +5,11 @@ import {
 } from "@/Redux/Company/Company Request/Promotion Request Slice";
 import { updateCompany } from "@/Redux/Company/Company Slice";
 import { updateEmployee } from "@/Redux/Company/Roles/Employee Slice";
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Promotion`; // Replace with your actual API base URL
+const BASE_URL = `/employee/Promotion`; // Replace with your actual API base URL
 
 export const useRequestPromotion = () => {
   const { toast } = useToast();
@@ -26,7 +26,7 @@ export const useRequestPromotion = () => {
       employeeId: string;
       motivation: string;
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/requestPromotion/${employeeId}/${companyId}`,
         { Motivation: motivation }
       );
@@ -78,7 +78,7 @@ export const useViewPromotionStatus = (
         throw new Error("CompanyId et EmployeeId sont requis");
       }
 
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/status/${employeeId}/${companyId}`
       );
       return response.data;
@@ -132,7 +132,7 @@ export const useCancelPromotionRequest = () => {
       companyId: string;
       employeeId: string;
     }) => {
-      const response = await axios.delete(
+      const response = await api.delete(
         `${BASE_URL}/cancelPromotionRequest/${employeeId}/${companyId}`
       );
       return response.data;

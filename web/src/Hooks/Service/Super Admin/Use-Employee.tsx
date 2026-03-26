@@ -1,9 +1,9 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/employee/employees`;
+const BASE_URL = `/superadmin/employee/employees`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -24,7 +24,7 @@ export const useGetEmployeeDetails = (employeeId: string) => {
   return useQuery(
     ["employee", employeeId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${employeeId}`);
+      const response = await api.get(`${BASE_URL}/${employeeId}`);
       return response.data;
     },
     {
@@ -50,7 +50,7 @@ export const useGetAllEmployees = (params: {
   return useQuery(
     ["employees", params],
     async () => {
-      const response = await axios.get(BASE_URL, { params });
+      const response = await api.get(BASE_URL, { params });
       return response.data;
     },
     {
@@ -66,7 +66,7 @@ export const useAddEmployee = () => {
 
   return useMutation(
     async (joinRequestId: string) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/join-requests/${joinRequestId}/approve`,
         {}
       );
@@ -98,7 +98,7 @@ export const useRemoveEmployee = () => {
       employeeId: string;
       leaveReason?: string;
     }) => {
-      const response = await axios.patch(`${BASE_URL}/${employeeId}/remove`, {
+      const response = await api.patch(`${BASE_URL}/${employeeId}/remove`, {
         leaveReason,
       });
       return response.data;
@@ -123,7 +123,7 @@ export const useArchiveEmployee = () => {
 
   return useMutation(
     async (employeeId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${employeeId}/archive`,
         {}
       );
@@ -149,7 +149,7 @@ export const useRestoreEmployee = () => {
 
   return useMutation(
     async (employeeId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${employeeId}/restore`,
         {}
       );
@@ -175,7 +175,7 @@ export const useDeleteEmployee = () => {
 
   return useMutation(
     async (employeeId: string) => {
-      const response = await axios.delete(`${BASE_URL}/${employeeId}`);
+      const response = await api.delete(`${BASE_URL}/${employeeId}`);
       return response.data;
     },
     {
@@ -204,7 +204,7 @@ export const useUpdateEmployeeDetails = () => {
       employeeId: string;
       updateData: any;
     }) => {
-      const response = await axios.put(`${BASE_URL}/${employeeId}`, updateData);
+      const response = await api.put(`${BASE_URL}/${employeeId}`, updateData);
       return response.data;
     },
     {
@@ -237,7 +237,7 @@ export const usePromoteEmployee = () => {
         userDescription?: string;
       };
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/${employeeId}/promote`,
         promotionData
       );

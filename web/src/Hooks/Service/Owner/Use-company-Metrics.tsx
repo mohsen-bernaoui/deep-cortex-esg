@@ -1,10 +1,10 @@
 import { useQuery, useMutation } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import { setMetricsData } from "@/Redux/Company/Metrics/Metrics Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/owner/metrics`;
+const URL = `/owner/metrics`;
 
 interface MetricsData {
   employeeCount: number;
@@ -29,7 +29,7 @@ export const useCompanyMetrics = (companyId: string | null, period = "30j") => {
   return useQuery<MetricsData>(
     ["companyMetrics", companyId, period],
     async () => {
-      const response = await axios.get(`${URL}/${companyId}?period=${period}`);
+      const response = await api.get(`${URL}/${companyId}?period=${period}`);
       return response.data;
     },
     {
@@ -61,7 +61,7 @@ export const useExportMetrics = () => {
       period: string;
       format?: "pdf" | "csv" | "excel";
     }) => {
-      const response = await axios.get(`${URL}/${companyId}/export`, {
+      const response = await api.get(`${URL}/${companyId}/export`, {
         params: { period, format },
         responseType: "blob",
       });

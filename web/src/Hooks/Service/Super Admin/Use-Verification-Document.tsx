@@ -1,9 +1,9 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/verification`;
+const BASE_URL = `/superadmin/verification`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -23,7 +23,7 @@ export const useGetVerificationStatus = (companyId: string) => {
   return useQuery(
     ["verificationStatus", companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/companies/${companyId}/verification-status`
       );
       return response.data;
@@ -48,7 +48,7 @@ export const useVerifyCompanyAndDocuments = () => {
       companyId: string;
       comments?: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/companies/${companyId}/verify`,
         { comments }
       );
@@ -76,7 +76,7 @@ export const useRejectVerification = () => {
 
   return useMutation(
     async ({ companyId, reason }: { companyId: string; reason: string }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/companies/${companyId}/reject-verification`,
         { reason }
       );

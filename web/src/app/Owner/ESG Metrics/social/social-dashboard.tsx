@@ -43,7 +43,7 @@ const SocialDashboard: React.FC = () => {
     return <LoadingState color="blue" />;
   }
 
-  if (!currentMetrics || socials.length === 0) {
+  if (!currentMetrics || !Array.isArray(socials) || socials.length === 0) {
     return <EmptyState type="social" />;
   }
 

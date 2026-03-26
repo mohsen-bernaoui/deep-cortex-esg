@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery } from "react-query";
 import { Company } from "@/Types/Company/Company";
@@ -7,7 +7,7 @@ import { useDispatch } from "react-redux";
 import { setCompany } from "@/Redux/Company/Company Slice";
 import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Company`; // Replace with your actual API base URL
+const BASE_URL = `/employee/Company`; // Replace with your actual API base URL
 
 export const useGetCompany = (companyId: string) => {
   const { toast } = useToast();
@@ -15,7 +15,7 @@ export const useGetCompany = (companyId: string) => {
   return useQuery(
     ["company", companyId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/getCompany/${companyId}`);
+      const response = await api.get(`${BASE_URL}/getCompany/${companyId}`);
       return response.data as {
         Company: Company;
         CompanyInformation: CompanyInformation;

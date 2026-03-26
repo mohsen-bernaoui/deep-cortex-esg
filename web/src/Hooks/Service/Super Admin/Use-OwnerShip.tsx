@@ -1,9 +1,9 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/ownership`;
+const BASE_URL = `/superadmin/ownership`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -24,7 +24,7 @@ export const useGetOwnershipDetails = (ownerId: string) => {
   return useQuery(
     ["owner", ownerId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/owners/${ownerId}`);
+      const response = await api.get(`${BASE_URL}/owners/${ownerId}`);
       return response.data;
     },
     {
@@ -51,7 +51,7 @@ export const useGetAllOwners = (params: {
   return useQuery(
     ["owners", params],
     async () => {
-      const response = await axios.get(`${BASE_URL}/owners`, { params });
+      const response = await api.get(`${BASE_URL}/owners`, { params });
       return response.data;
     },
     {
@@ -67,7 +67,7 @@ export const useOverrideOwnershipRemoval = () => {
 
   return useMutation(
     async (ownerId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/owners/${ownerId}/override-removal`,
         {}
       );
@@ -103,7 +103,7 @@ export const usePromoteEmployeeToOwner = () => {
         userDescription?: string;
       };
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/employees/${employeeId}/promote-to-owner`,
         promotionData
       );
@@ -136,7 +136,7 @@ export const useTransferOwnership = () => {
       fromOwnerId: string;
       toOwnerId: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/owners/${fromOwnerId}/transfer-to/${toOwnerId}`,
         {}
       );
@@ -163,7 +163,7 @@ export const useRemoveOwner = () => {
 
   return useMutation(
     async ({ ownerId, reason }: { ownerId: string; reason: string }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/owners/${ownerId}/remove`,
         { reason }
       );
@@ -198,7 +198,7 @@ export const useDemoteOwner = () => {
         companyEmail?: string;
       };
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/owners/${ownerId}/demote-to-employee`,
         demotionData
       );

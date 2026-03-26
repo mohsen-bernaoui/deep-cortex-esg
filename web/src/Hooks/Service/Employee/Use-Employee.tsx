@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 import { Employee } from "@/Types/Company/Roles/Employee";
 import { UserInformation } from "@/Types/User/UserInformation";
@@ -6,7 +6,7 @@ import { updateEmployee } from "@/Redux/Company/Roles/Employee Slice";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 
-const EMPLOYEE_BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Employee`; 
+const EMPLOYEE_BASE_URL = `/employee/Employee`; 
 
 // Types
 export type EmployeeProfileUpdateData = {
@@ -22,7 +22,7 @@ export const useViewEmployeeList = (companyId: string) => {
   return useQuery(
     ["employees", companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${EMPLOYEE_BASE_URL}/viewEmployeeList/${companyId}`
       );
       return response.data.EmployeesDetail as Array<{
@@ -51,7 +51,7 @@ export const useUpdateEmployeeProfile = (employeeId: string) => {
 
   return useMutation(
     async (updateData: EmployeeProfileUpdateData) => {
-      const response = await axios.put(
+      const response = await api.put(
         `${EMPLOYEE_BASE_URL}/updateProfile/${employeeId}`,
         updateData
       );

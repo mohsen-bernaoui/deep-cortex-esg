@@ -1,11 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import type { PromotionRequest } from "@/Types/Company/Company Request/Promotion Request";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import { setPromotionRequests } from "@/Redux/Company/Company Request/Promotion Request Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/owner/promotion-requests`;
+const URL = `/owner/promotion-requests`;
 
 export const usePromotionRequests = (companyId: string | null) => {
   const { toast } = useToast();
@@ -14,7 +14,7 @@ export const usePromotionRequests = (companyId: string | null) => {
   return useQuery<PromotionRequest[]>(
     ["promotionRequests", companyId],
     async () => {
-      const response = await axios.get(`${URL}/${companyId}`);
+      const response = await api.get(`${URL}/${companyId}`);
       return response.data;
     },
     {
@@ -39,7 +39,7 @@ export const usePromotionRequest = (requestId: string | null) => {
   return useQuery<PromotionRequest>(
     ["promotionRequest", requestId],
     async () => {
-      const response = await axios.get(`${URL}/request/${requestId}`);
+      const response = await api.get(`${URL}/request/${requestId}`);
       return response.data;
     },
     {
@@ -71,7 +71,7 @@ export const useApprovePromotionRequest = () => {
       ownerId: string;
       setDialogOpen?: (open: boolean) => void;
     }) => {
-      const response = await axios.post(`${URL}/${requestId}/approve`, {
+      const response = await api.post(`${URL}/${requestId}/approve`, {
         companyId,
         ownerId,
       });
@@ -130,7 +130,7 @@ export const useRejectPromotionRequest = () => {
       reason?: string;
       setDialogOpen?: (open: boolean) => void;
     }) => {
-      const response = await axios.post(`${URL}/${requestId}/reject`, {
+      const response = await api.post(`${URL}/${requestId}/reject`, {
         companyId,
         ownerId,
         reason,

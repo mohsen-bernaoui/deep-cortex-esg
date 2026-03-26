@@ -1,9 +1,9 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/esgDocument`;
+const BASE_URL = `/superadmin/esgDocument`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -27,7 +27,7 @@ export const useGetEsgDocumentDetails = (
   return useQuery(
     ["esgDocument", documentType, documentId, companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/${documentType}/documents/${documentId}`,
         { data: { companyId } }
       );
@@ -55,7 +55,7 @@ export const useGetAllEsgDocuments = (
   return useQuery(
     ["esgDocuments", documentType, params],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/${documentType}/documents`,
         {
           params,
@@ -76,7 +76,7 @@ export const useGetEsgSummary = (companyId: string) => {
   return useQuery(
     ["esgSummary", companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/companies/${companyId}/summary`
       );
       return response.data;
@@ -103,7 +103,7 @@ export const useValidateEsgDocument = () => {
       documentId: string;
       companyId: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentType}/documents/${documentId}/validate`,
         { companyId }
       );
@@ -145,7 +145,7 @@ export const useApproveEsgDocument = () => {
       companyId: string;
       comments?: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentType}/documents/${documentId}/approve`,
         { companyId, comments }
       );
@@ -187,7 +187,7 @@ export const useRejectEsgDocument = () => {
       companyId: string;
       comments?: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentType}/documents/${documentId}/reject`,
         { companyId, comments }
       );
@@ -227,7 +227,7 @@ export const useArchiveEsgDocument = () => {
       documentId: string;
       companyId: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentType}/documents/${documentId}/archive`,
         { companyId }
       );
@@ -267,7 +267,7 @@ export const useRestoreEsgDocument = () => {
       documentId: string;
       companyId: string;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentType}/documents/${documentId}/restore`,
         { companyId }
       );
@@ -307,7 +307,7 @@ export const useDeleteEsgDocument = () => {
       documentId: string;
       companyId: string;
     }) => {
-      const response = await axios.delete(
+      const response = await api.delete(
         `${BASE_URL}/${documentType}/documents/${documentId}`,
         { data: { companyId } }
       );
@@ -343,7 +343,7 @@ export const useUpdateEsgDocumentDetails = () => {
       companyId: string;
       updateData: any;
     }) => {
-      const response = await axios.put(
+      const response = await api.put(
         `${BASE_URL}/${documentType}/documents/${documentId}`,
         { ...updateData, companyId }
       );

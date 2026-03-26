@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQueryClient } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +21,7 @@ import { clearSocialDocuments } from "@/Redux/Company/Documents/ESG/Social Docum
 import { clearEnvironmentDocuments } from "@/Redux/Company/Documents/ESG/Environment Documents Slice";
 import { clearGovernanceDocuments } from "@/Redux/Company/Documents/ESG/Governance Documents Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/commen/auth`;
+const URL = `/commen/auth`;
 
 export const useLogin = () => {
   const { toast } = useToast();
@@ -30,7 +30,7 @@ export const useLogin = () => {
 
   return useMutation(
     async (data: { Email: string; Password: string }) => {
-      const response = await axios.post(`${URL}/login`, data, {
+      const response = await api.post(`${URL}/login`, data, {
         withCredentials: true,
       });
       return response.data;
@@ -94,7 +94,7 @@ export const useRegister = () => {
         street: string;
       };
     }) => {
-      const response = await axios.post(`${URL}/register`, data, {
+      const response = await api.post(`${URL}/register`, data, {
         withCredentials: true,
       });
 
@@ -129,7 +129,7 @@ export const useLogout = () => {
 
   return useMutation(
     async () => {
-      const response = await axios.post(
+      const response = await api.post(
         `${URL}/logout`,
         {},
         { withCredentials: true },

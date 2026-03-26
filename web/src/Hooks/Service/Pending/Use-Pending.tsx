@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
@@ -9,7 +9,7 @@ import {
 } from "@/Redux/Company/Company Request/Join Request Slice";
 import { setCompanyInformation } from "@/Redux/Company/Company Information/Company Information Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/pending/pending`;
+const URL = `/pending/pending`;
 
 export const useJoinCompany = (id: string) => {
   const { toast } = useToast();
@@ -23,7 +23,7 @@ export const useJoinCompany = (id: string) => {
       userDescription: string;
       companyEmail?: string;
     }) => {
-      const response = await axios.post(`${URL}/join-company/${id}`, data);
+      const response = await api.post(`${URL}/join-company/${id}`, data);
       return response.data;
     },
     {
@@ -54,7 +54,7 @@ export const useCancelJoinCompany = (id: string, companyid: string) => {
 
   return useMutation(
     async () => {
-      const response = await axios.put(
+      const response = await api.put(
         `${URL}/cancel-request/${id}/${companyid}`
       );
       return response.data;
@@ -93,7 +93,7 @@ export const useViewRequest = (id: string) => {
         throw new Error("Invalid parameters: id is missing");
       }
 
-      const response = await axios.get(`${URL}/view-request/${id}`);
+      const response = await api.get(`${URL}/view-request/${id}`);
       return response.data;
     },
     {
@@ -129,7 +129,7 @@ export const useViewRequestFromCompany = (id: string, companyid: string) => {
         throw new Error("Invalid parameters: id is missing");
       }
 
-      const response = await axios.get(
+      const response = await api.get(
         `${URL}/get-request-company/${id}/${companyid}`
       );
       return response.data;

@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
@@ -10,7 +10,7 @@ import { setCompanyInformation } from "@/Redux/Company/Company Information/Compa
 import { setCompany } from "@/Redux/Company/Company Slice";
 import { updateUser } from "@/Redux/User/User Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/pending/company`;
+const URL = `/pending/company`;
 
 export const useGetCompanyInformation = (companyid: string) => {
   const { toast } = useToast();
@@ -19,7 +19,7 @@ export const useGetCompanyInformation = (companyid: string) => {
   return useQuery(
     ["getCompanyInfo", companyid], // Query key (company info + company ID)
     async () => {
-      const response = await axios.get(`${URL}/getCompanyInfo/${companyid}`);
+      const response = await api.get(`${URL}/getCompanyInfo/${companyid}`);
       return response.data; // Assuming the response contains company data
     },
     {
@@ -48,7 +48,7 @@ export const useGetAvailableCompanies = () => {
   return useQuery(
     "getAvailableCompanies", // Query key to uniquely identify this query
     async () => {
-      const response = await axios.get(`${URL}/getAvailableCompanies`);
+      const response = await api.get(`${URL}/getAvailableCompanies`);
       return response.data; // Return the response data for use in the component
     },
     {
@@ -78,7 +78,7 @@ export const useCreateCompany = (id: string) => {
       companyData: Partial<CompanyInformation>;
       ownerAttributes: Partial<Owner>;
     }) => {
-      const response = await axios.post(`${URL}/createCompany/${id}`, {
+      const response = await api.post(`${URL}/createCompany/${id}`, {
         companyData,
         ownerAttributes,
       });

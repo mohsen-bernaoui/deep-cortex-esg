@@ -6,11 +6,11 @@ import {
   updateLeaveRequest,
 } from "@/Redux/Company/Company Request/Leave Request Slice";
 
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/employee-leave`;
+const BASE_URL = `/owner/employee-leave`;
 
 export const useFetchEmployeeLeaveRequests = (companyId: string | null) => {
   const { toast } = useToast();
@@ -20,11 +20,11 @@ export const useFetchEmployeeLeaveRequests = (companyId: string | null) => {
     ["leaveRequests", companyId],
     async () => {
       dispatch(setLoading(true));
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/fetchEmployeeLeaveRequests`,
         {
           companyId,
-          ownerId: localStorage.getItem("userId"),
+          ownerId: UserId(),
         }
       );
       return response.data.leaveRequests;
@@ -61,7 +61,7 @@ export const useHandleEmployeeLeave = () => {
       status: "approved" | "rejected";
       ownerId: string;
     }) => {
-      const response = await axios.post(`${BASE_URL}/handleEmployeeLeave`, {
+      const response = await api.post(`${BASE_URL}/handleEmployeeLeave`, {
         leaveRequestId,
         status,
         ownerId,
@@ -100,7 +100,7 @@ export const useViewAllEmployeeLeaveRequests = (companyId: string | null) => {
     ["allLeaveRequests", companyId],
     async () => {
       dispatch(setLoading(true));
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/viewAllEmployeeLeaveRequests`,
         {
           companyId,

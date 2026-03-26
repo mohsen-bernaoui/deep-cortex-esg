@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import {
   Card,
   CardContent,
@@ -41,7 +41,7 @@ import {
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
 
-const SECURITY_URL = `${import.meta.env.VITE_API_URL}/owner/owner-security`;
+const SECURITY_URL = `/owner/owner-security`;
 
 interface SecurityLog {
   type: string;
@@ -75,7 +75,7 @@ export default function SecuritySettingsPage() {
   const { data: twoFAData, refetch: refetch2FA } = useQuery(
     ["2faStatus", userId],
     async () => {
-      const res = await axios.get(`${SECURITY_URL}/get-2fa-status?userId=${userId}`);
+      const res = await api.get(`${SECURITY_URL}/get-2fa-status?userId=${userId}`);
       return res.data;
     },
     { enabled: !!userId, retry: false }
@@ -86,7 +86,7 @@ export default function SecuritySettingsPage() {
   const { data: logsData, isLoading: isLogsLoading } = useQuery(
     ["securityLogs", userId],
     async () => {
-      const res = await axios.get(`${SECURITY_URL}/get-security-logs?userId=${userId}`);
+      const res = await api.get(`${SECURITY_URL}/get-security-logs?userId=${userId}`);
       return res.data;
     },
     { enabled: !!userId, retry: false }
@@ -111,7 +111,7 @@ export default function SecuritySettingsPage() {
 
     setIsChangingPassword(true);
     try {
-      await axios.put(`${SECURITY_URL}/change-owner-password`, {
+      await api.put(`${SECURITY_URL}/change-owner-password`, {
         userId,
         currentPassword,
         newPassword,
@@ -131,7 +131,7 @@ export default function SecuritySettingsPage() {
   const handleToggle2FA = async (enabled: boolean) => {
     setIsTogglingTwoFA(true);
     try {
-      await axios.put(`${SECURITY_URL}/enable-disable-2fa`, { userId, enabled });
+      await api.put(`${SECURITY_URL}/enable-disable-2fa`, { userId, enabled });
       refetch2FA();
       toast({
         title: enabled ? "2FA activée" : "2FA désactivée",
@@ -148,7 +148,7 @@ export default function SecuritySettingsPage() {
 
   const handleDeleteProfile = async () => {
     try {
-      await axios.delete(`${SECURITY_URL}/delete-profile`, { data: { userId } });
+      await api.delete(`${SECURITY_URL}/delete-profile`, { data: { userId } });
       toast({ title: "Compte désactivé", description: "Votre compte a été désactivé. Vous allez être déconnecté." });
     } catch {
       toast({ title: "Erreur", description: "Impossible de supprimer le profil", variant: "destructive" });

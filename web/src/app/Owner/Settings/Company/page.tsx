@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
 
 import type { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
@@ -48,11 +48,11 @@ export default function CompanySettingsPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Initialize form data when company info is loaded
-  useState(() => {
+  useEffect(() => {
     if (companyInfo) {
       setFormData(companyInfo);
     }
-  });
+  }, [companyInfo]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>

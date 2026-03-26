@@ -45,7 +45,7 @@ const GovernanceDashboard: React.FC = () => {
     return <LoadingState color="purple" />;
   }
 
-  if (!currentMetrics || governances.length === 0) {
+  if (!currentMetrics || !Array.isArray(governances) || governances.length === 0) {
     return <EmptyState type="governance" />;
   }
 

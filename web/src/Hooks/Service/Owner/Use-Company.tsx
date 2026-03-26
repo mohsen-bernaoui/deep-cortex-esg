@@ -3,11 +3,11 @@ import { setCompanyInformation } from "@/Redux/Company/Company Information/Compa
 import { setCompany } from "@/Redux/Company/Company Slice";
 import { setOwner } from "@/Redux/Company/Roles/Owner Slice";
 import { CompanyInformation } from "@/Types/Company/Company Information/Company Information";
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-const URL = `${import.meta.env.VITE_API_URL}/owner/company`;
+const URL = `/owner/company`;
 
 export const useGetCompaniesDetails = (id: string) => {
   const { toast } = useToast();
@@ -15,7 +15,7 @@ export const useGetCompaniesDetails = (id: string) => {
   return useQuery(
     ["getCompaniesDetails", id],
     async () => {
-      const response = await axios.get(`${URL}/getCompaniesDetails/${id}`);
+      const response = await api.get(`${URL}/getCompaniesDetails/${id}`);
       return response.data;
     },
     {
@@ -43,7 +43,7 @@ export const useCompanySettings = (companyId: string | null) => {
   return useQuery<CompanyInformation>(
     ["companySettings", companyId],
     async () => {
-      const response = await axios.get(`${URL}/${companyId}`);
+      const response = await api.get(`${URL}/${companyId}`);
       return response.data.CompanyInformation;
     },
     {
@@ -71,7 +71,7 @@ export const useUpdateCompanySettings = () => {
       companyId: string;
       data: CompanyInformation;
     }) => {
-      const response = await axios.put(`${URL}/${companyId}`, data);
+      const response = await api.put(`${URL}/${companyId}`, data);
       return response.data;
     },
     {
@@ -103,7 +103,7 @@ export const useCreateCompany = () => {
   const queryClient = useQueryClient();
   return useMutation(
     async (formData: any) => {
-      const response = await axios.post(`${URL}/createCompany`, formData);
+      const response = await api.post(`${URL}/createCompany`, formData);
       return response.data;
     },
     {

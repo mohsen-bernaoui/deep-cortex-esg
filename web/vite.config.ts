@@ -9,4 +9,19 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react-router-dom",
+      "react-query",
+      "react-redux",
+      "@reduxjs/toolkit",
+      "axios",
+      "recharts",
+      "lucide-react",
+      "jwt-decode",
+      "date-fns",
+    ],
+  },
 })

@@ -10,6 +10,16 @@ const MetricsSummaryCards: React.FC<MetricsSummaryCardsProps> = ({
   currentMetrics,
   governances,
 }) => {
+  const formatScore = (score?: number) => {
+    if (score === undefined || score === null) return "N/A";
+    return `${score.toFixed(1)}/100`;
+  };
+
+  const getRatingText = (score?: number) => {
+    if (score === undefined || score === null) return "Non disponible";
+    return score > 70 ? "Excellent" : score > 50 ? "Bon" : score > 30 ? "Moyen" : "Faible";
+  };
+
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
       <Card>
@@ -20,16 +30,10 @@ const MetricsSummaryCards: React.FC<MetricsSummaryCardsProps> = ({
         </CardHeader>
         <CardContent>
           <div className="text-3xl font-bold">
-            {currentMetrics.governance_score.toFixed(1)}/100
+            {formatScore(currentMetrics?.governance_score)}
           </div>
           <p className="text-xs text-muted-foreground">
-            {currentMetrics.governance_score > 70
-              ? "Excellent"
-              : currentMetrics.governance_score > 50
-              ? "Bon"
-              : currentMetrics.governance_score > 30
-              ? "Moyen"
-              : "Faible"}
+            {getRatingText(currentMetrics?.governance_score)}
           </p>
         </CardContent>
       </Card>
@@ -56,14 +60,16 @@ const MetricsSummaryCards: React.FC<MetricsSummaryCardsProps> = ({
         </CardHeader>
         <CardContent>
           <div className="text-3xl font-bold">
-            {(
-              (governances.reduce(
-                (acc, gov) => acc + (gov.performance_metrics.R2 ?? 0),
-                0
-              ) /
-                governances.length) *
-              100
-            ).toFixed(1)}
+            {governances.length > 0
+              ? (
+                  (governances.reduce(
+                    (acc, gov) => acc + (gov.performance_metrics?.R2 ?? 0),
+                    0
+                  ) /
+                    governances.length) *
+                  100
+                ).toFixed(1)
+              : "0.0"}
             %
           </div>
           <p className="text-xs text-muted-foreground">R² moyen des modèles</p>

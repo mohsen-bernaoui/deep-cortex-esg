@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
 import type { EsgSubDocument } from "@/Types/Company/Documents/E S G/Esg Sub Document";
@@ -12,7 +12,7 @@ import {
   updateDocument,
 } from "@/Redux/Company/Documents/ESG Document Slice";
 
-const URL = `${import.meta.env.VITE_API_URL}/owner/ESGDocument`;
+const URL = `/owner/ESGDocument`;
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
@@ -26,7 +26,7 @@ export const useEsgDocuments = (companyId: string | null | undefined) => {
       if (!companyId) return [];
       dispatch(setLoading(true));
       try {
-        const response = await axios.get(
+        const response = await api.get(
           `${URL}/listESGDocuments/${companyId}`
         );
         dispatch(setDocuments(response.data));
@@ -59,7 +59,7 @@ export const useUploadEsgSubDocument = () => {
 
   return useMutation(
     async (formData: FormData) => {
-      const response = await axios.post(`${URL}/uploadESGDocument/`, formData, {
+      const response = await api.post(`${URL}/uploadESGDocument/`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -108,7 +108,7 @@ export const useDeleteEsgSubDocument = () => {
       category: string;
       subCategory: string;
     }) => {
-      const response = await axios.delete(`${URL}/${documentId}`, {
+      const response = await api.delete(`${URL}/${documentId}`, {
         data: { companyId, category, subCategory },
       });
       return { documentId, ...response.data };
@@ -155,7 +155,7 @@ export const useUpdateEsgSubDocument = () => {
       subCategory: string;
       updates: Partial<EsgSubDocument>;
     }) => {
-      const response = await axios.put(`${URL}/${documentId}`, {
+      const response = await api.put(`${URL}/${documentId}`, {
         companyId,
         category,
         subCategory,
@@ -193,7 +193,7 @@ export const useEsgDocumentDetails = (documentId: string | null) => {
     ["esgDocument", documentId],
     async () => {
       if (!documentId) return null;
-      const response = await axios.get(`${URL}/viewESGDocument/${documentId}`);
+      const response = await api.get(`${URL}/viewESGDocument/${documentId}`);
       return response.data;
     },
     {

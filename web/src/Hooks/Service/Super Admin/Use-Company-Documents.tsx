@@ -1,9 +1,9 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useQuery, useMutation, useQueryClient } from "react-query";
-import axios from "axios";
+import api from "@/lib/api";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/superadmin/companyDocument/documents`;
+const BASE_URL = `/superadmin/companyDocument/documents`;
 
 // Helper function for error handling
 const handleError = (error: any, toast: any) => {
@@ -23,7 +23,7 @@ export const useGetDocumentDetails = (documentId: string) => {
   return useQuery(
     ["document", documentId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/${documentId}`);
+      const response = await api.get(`${BASE_URL}/${documentId}`);
       return response.data;
     },
     {
@@ -46,7 +46,7 @@ export const useGetAllDocuments = (params: {
   return useQuery(
     ["documents", params],
     async () => {
-      const response = await axios.get(BASE_URL, { params });
+      const response = await api.get(BASE_URL, { params });
       return response.data;
     },
     {
@@ -62,7 +62,7 @@ export const useValidateDocument = () => {
 
   return useMutation(
     async (documentId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentId}/validate`,
         {}
       );
@@ -94,7 +94,7 @@ export const useApproveDocument = () => {
       documentId: string;
       comments?: string;
     }) => {
-      const response = await axios.patch(`${BASE_URL}/${documentId}/approve`, {
+      const response = await api.patch(`${BASE_URL}/${documentId}/approve`, {
         comments,
       });
       return response.data;
@@ -125,7 +125,7 @@ export const useRejectDocument = () => {
       documentId: string;
       comments?: string;
     }) => {
-      const response = await axios.patch(`${BASE_URL}/${documentId}/reject`, {
+      const response = await api.patch(`${BASE_URL}/${documentId}/reject`, {
         comments,
       });
       return response.data;
@@ -150,7 +150,7 @@ export const useArchiveDocument = () => {
 
   return useMutation(
     async (documentId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentId}/archive`,
         {}
       );
@@ -176,7 +176,7 @@ export const useRestoreDocument = () => {
 
   return useMutation(
     async (documentId: string) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${documentId}/restore`,
         {}
       );
@@ -202,7 +202,7 @@ export const useDeleteDocument = () => {
 
   return useMutation(
     async (documentId: string) => {
-      const response = await axios.delete(`${BASE_URL}/${documentId}`);
+      const response = await api.delete(`${BASE_URL}/${documentId}`);
       return response.data;
     },
     {
@@ -231,7 +231,7 @@ export const useUpdateDocumentDetails = () => {
       documentId: string;
       updateData: any;
     }) => {
-      const response = await axios.put(`${BASE_URL}/${documentId}`, updateData);
+      const response = await api.put(`${BASE_URL}/${documentId}`, updateData);
       return response.data;
     },
     {

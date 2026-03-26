@@ -1,5 +1,5 @@
 import { useToast } from "@/Hooks/Ui/use-toast";
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 import {
@@ -7,7 +7,7 @@ import {
   setUserPermissions,
 } from "@/Redux/Company/Permission/Permissions Slice";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/permissions`;
+const BASE_URL = `/owner/permissions`;
 
 export const useGetPermissions = (companyId: string | null) => {
   const { toast } = useToast();
@@ -17,7 +17,7 @@ export const useGetPermissions = (companyId: string | null) => {
     ["permissions", companyId],
     async () => {
       if (!companyId) return [];
-      const response = await axios.get(`${BASE_URL}/${companyId}`);
+      const response = await api.get(`${BASE_URL}/${companyId}`);
       return response.data.permissions;
     },
     {
@@ -44,7 +44,7 @@ export const useGetUserPermissions = (companyId: string | null) => {
     ["userPermissions", companyId],
     async () => {
       if (!companyId) return [];
-      const response = await axios.get(`${BASE_URL}/${companyId}/users`);
+      const response = await api.get(`${BASE_URL}/${companyId}/users`);
       return response.data.userPermissions;
     },
     {
@@ -82,7 +82,7 @@ export const useUpdateUserPermission = () => {
       companyId: string;
       permissions: string[];
     }) => {
-      const response = await axios.put(`${BASE_URL}/${companyId}/users/${userId}`, {
+      const response = await api.put(`${BASE_URL}/${companyId}/users/${userId}`, {
         permissions,
       });
       return response.data;
@@ -123,7 +123,7 @@ export const useToggleUserPermission = () => {
       permissionId: string;
       granted: boolean;
     }) => {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${BASE_URL}/${companyId}/users/${userId}/toggle`,
         { permissionId, granted }
       );

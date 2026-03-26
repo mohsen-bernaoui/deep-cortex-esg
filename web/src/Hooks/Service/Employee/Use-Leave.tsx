@@ -1,8 +1,8 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/employee/Leave`;
+const BASE_URL = `/employee/Leave`;
 
 export const useApplyLeave = () => {
   const { toast } = useToast();
@@ -18,7 +18,7 @@ export const useApplyLeave = () => {
       employeeId: string;
       data: any;
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/apply/${companyId}/${employeeId}`,
         data
       );
@@ -59,7 +59,7 @@ export const useLeaveCompany = () => {
       employeeId: string;
       data: any;
     }) => {
-      const response = await axios.post(
+      const response = await api.post(
         `${BASE_URL}/leaveCompany/${companyId}/${employeeId}`,
         data
       );
@@ -88,7 +88,7 @@ export const useLeaveCompany = () => {
 
 export const useViewLeaveStatus = (leaveRequestId: string) => {
   return useQuery(["leaveStatus", leaveRequestId], async () => {
-    const response = await axios.get(`${BASE_URL}/status/${leaveRequestId}`);
+    const response = await api.get(`${BASE_URL}/status/${leaveRequestId}`);
     return response.data.LeaveRequest;
   });
 };
@@ -99,7 +99,7 @@ export const useCancelLeave = () => {
 
   return useMutation(
     async (leaveRequestId: string) => {
-      const response = await axios.delete(`${BASE_URL}/cancel/${leaveRequestId}`);
+      const response = await api.delete(`${BASE_URL}/cancel/${leaveRequestId}`);
       return response.data;
     },
     {

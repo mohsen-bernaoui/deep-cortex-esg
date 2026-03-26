@@ -2,11 +2,11 @@ import { useToast } from "@/Hooks/Ui/use-toast";
 import { setJoinRequests } from "@/Redux/Company/Company Request/Join Request Slice";
 import { updateCompany } from "@/Redux/Company/Company Slice";
 import { setEmployees, updateEmployee } from "@/Redux/Company/Roles/Employee Slice";
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "react-query";
 import { useDispatch } from "react-redux";
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/owner/employee`;
+const BASE_URL = `/owner/employee`;
 
 export const useAddEmployee = () => {
   const { toast } = useToast();
@@ -16,7 +16,7 @@ export const useAddEmployee = () => {
 
   return useMutation(
     async (payload: { ownerId: string; userId: string; companyId: string }) => {
-      const response = await axios.post(`${BASE_URL}/addEmployee`, payload);
+      const response = await api.post(`${BASE_URL}/addEmployee`, payload);
       return response.data;
     },
     {
@@ -48,7 +48,7 @@ export const useRejectEmployee = () => {
 
   return useMutation(
     async (payload: { ownerId: string; userId: string; companyId: string }) => {
-      const response = await axios.post(`${BASE_URL}/rejectEmployee`, payload);
+      const response = await api.post(`${BASE_URL}/rejectEmployee`, payload);
       return response.data;
     },
     {
@@ -76,7 +76,7 @@ export const useGetEmployeeDetails = (userId: string, companyId: string) => {
   return useQuery(
     ["employeeDetails", userId, companyId],
     async () => {
-      const response = await axios.get(`${BASE_URL}/getEmployeeDetails`, {
+      const response = await api.get(`${BASE_URL}/getEmployeeDetails`, {
         params: { userId, companyId },
       });
       return response.data;
@@ -100,7 +100,7 @@ export const useRemoveEmployee = () => {
 
   return useMutation(
     async (payload: { ownerId: string; userId: string; companyId: string }) => {
-      const response = await axios.post(`${BASE_URL}/removeEmployee`, payload);
+      const response = await api.post(`${BASE_URL}/removeEmployee`, payload);
       return response.data;
     },
     {
@@ -129,7 +129,7 @@ export const useViewCompanyEmployees = (companyId: string) => {
   return useQuery(
     ["companyEmployees", companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/viewCompanyEmployees/${companyId}`
       );
       return response.data;
@@ -137,7 +137,12 @@ export const useViewCompanyEmployees = (companyId: string) => {
     {
       enabled: !!companyId,
       onSuccess: (data) => {
-        const employees = data.Employees;
+        const employees = (data.validEmployeeDetails || []).map(
+          ({ employee, userInfo }: { employee: any; userInfo: any }) => ({
+            ...employee,
+            ...userInfo,
+          })
+        );
         dispatch(setEmployees(employees));
       },
       onError: () => {
@@ -157,7 +162,7 @@ export const useViewJoinRequests = (companyId: string) => {
   return useQuery(
     ["joinRequests", companyId],
     async () => {
-      const response = await axios.get(
+      const response = await api.get(
         `${BASE_URL}/viewJoinRequests/${companyId}`
       );
       return response.data;

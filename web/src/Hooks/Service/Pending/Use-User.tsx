@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "@/lib/api";
 import { useMutation, useQuery } from "react-query";
 import { useToast } from "@/Hooks/Ui/use-toast";
 import { useDispatch } from "react-redux";
@@ -10,7 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { UserInformation } from "@/Types/User/UserInformation";
 
-const URL = `${import.meta.env.VITE_API_URL}/pending/user`;
+const URL = `/pending/user`;
 
 export const useGetProfile = (id: string) => {
   const { toast } = useToast();
@@ -19,7 +19,7 @@ export const useGetProfile = (id: string) => {
   return useQuery(
     ["getProfile", id],
     async () => {
-      const response = await axios.get(`${URL}/profile/${id}`);
+      const response = await api.get(`${URL}/profile/${id}`);
       return response.data;
     },
     {
@@ -48,7 +48,7 @@ export const useUpdateProfile = (id: string) => {
 
   return useMutation(
     async (data: Partial<UserInformation>) => {
-      const response = await axios.put(`${URL}/profile/${id}`, data);
+      const response = await api.put(`${URL}/profile/${id}`, data);
       return response.data;
     },
     {
@@ -78,7 +78,7 @@ export const useDeleteProfile = (id: string) => {
   const navigate = useNavigate();
   return useMutation(
     async () => {
-      const response = await axios.delete(`${URL}/profile/${id}`);
+      const response = await api.delete(`${URL}/profile/${id}`);
       return response.data;
     },
     {
