@@ -55,10 +55,13 @@ export const useSyncESGData = () => {
 export const useFetchESGMetrics = () => {
   const { toast } = useToast();
   const dispatch = useDispatch();
+  const companyId = localStorage.getItem("selectedCompanyId");
   return useQuery(
-    "fetchESGMetrics",
+    ["fetchESGMetrics", companyId],
     async () => {
-      const response = await api.get(`${URL}/metrics`);
+      const response = await api.get(`${URL}/metrics`, {
+        params: companyId ? { companyId } : undefined,
+      });
       dispatch(setLoading(false));
       return response.data;
     },

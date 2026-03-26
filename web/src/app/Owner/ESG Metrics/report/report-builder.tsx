@@ -22,6 +22,7 @@ import { ReportSummary } from "./components/report-summary";
 export default function ReportPreview() {
   const { reportItems, clearReport } = useReportStore();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [progress, setProgress] = useState(0);
   const reportRef = useRef<HTMLDivElement>(null);
 
   const currentMetricsArray = useAppSelector(
@@ -35,6 +36,7 @@ export default function ReportPreview() {
     if (!reportRef.current) return;
 
     setIsGenerating(true);
+    setProgress(0);
 
     try {
       const pdf = new jsPDF({
@@ -53,6 +55,7 @@ export default function ReportPreview() {
 
       // Get all sections
       const sections = reportRef.current.querySelectorAll("[data-pdf-section]");
+      const pdfPageHeight = 277; // A4 usable height in mm (297 - 10 top - 10 bottom)
 
       for (let i = 0; i < sections.length; i++) {
         const section = sections[i] as HTMLElement;
@@ -63,7 +66,7 @@ export default function ReportPreview() {
 
         try {
           const canvas = await html2canvas(section, {
-            scale: 2,
+            scale: 1,
             useCORS: true,
             allowTaint: true,
             backgroundColor: "#ffffff",
@@ -71,19 +74,26 @@ export default function ReportPreview() {
 
           const imgWidth = 190;
           const imgHeight = (canvas.height * imgWidth) / canvas.width;
-          const imgData = canvas.toDataURL("image/png");
+          const imgData = canvas.toDataURL("image/jpeg", 0.8);
 
-          pdf.addImage(
-            imgData,
-            "PNG",
-            10,
-            10,
-            imgWidth,
-            Math.min(imgHeight, 270)
-          );
+          // Slice tall sections across multiple A4 pages
+          let heightLeft = imgHeight;
+          let position = 10;
+
+          pdf.addImage(imgData, "JPEG", 10, position, imgWidth, imgHeight);
+          heightLeft -= pdfPageHeight;
+
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight + 10;
+            pdf.addPage();
+            pdf.addImage(imgData, "JPEG", 10, position, imgWidth, imgHeight);
+            heightLeft -= pdfPageHeight;
+          }
         } catch (error) {
           console.error("Error capturing section:", error);
         }
+
+        setProgress(Math.round(((i + 1) / sections.length) * 100));
       }
 
       pdf.save(`rapport-esg-${new Date().toISOString().split("T")[0]}.pdf`);
@@ -92,6 +102,7 @@ export default function ReportPreview() {
       alert("Erreur lors de la génération du PDF. Veuillez réessayer.");
     } finally {
       setIsGenerating(false);
+      setProgress(0);
     }
   };
 
@@ -156,7 +167,7 @@ export default function ReportPreview() {
               ) : (
                 <Download className="w-4 h-4 mr-2" />
               )}
-              {isGenerating ? "Génération..." : "Télécharger PDF"}
+              {isGenerating ? `Génération... ${progress}%` : "Télécharger PDF"}
             </Button>
           </div>
         </div>
