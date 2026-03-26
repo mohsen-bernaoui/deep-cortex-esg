@@ -8,6 +8,6 @@ router.post(
   LeaveController.leaveCompany
 );
 router.get("/status/:leaverequestId", LeaveController.viewLeaveStatus);
-router.post("/cancel/:leaverequestId", LeaveController.cancelLeave);
+router.delete("/cancel/:leaverequestId", LeaveController.cancelLeave);
 
 module.exports = router;

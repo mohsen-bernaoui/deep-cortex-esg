@@ -292,6 +292,51 @@ class CompanyController {
       });
     }
   }
+  async getCompanySettings(req, res) {
+    try {
+      const { companyId } = req.params;
+      if (!mongoose.isValidObjectId(companyId)) {
+        return res.status(400).send({ error: "Invalid company ID" });
+      }
+      const company = await Company.findById(companyId);
+      if (!company) {
+        return res.status(404).send({ error: "Company not found" });
+      }
+      const companyInfo = await CompanyInformation.findById(company.CompanyInformation);
+      if (!companyInfo) {
+        return res.status(404).send({ error: "Company information not found" });
+      }
+      res.status(200).send({ Company: company, CompanyInformation: companyInfo });
+    } catch (error) {
+      res.status(500).send({ error: "Failed to fetch company settings", details: error.message });
+    }
+  }
+
+  async updateCompanyById(req, res) {
+    try {
+      const { companyId } = req.params;
+      const updateData = req.body;
+      if (!mongoose.isValidObjectId(companyId)) {
+        return res.status(400).send({ error: "Invalid company ID" });
+      }
+      const company = await Company.findById(companyId);
+      if (!company) {
+        return res.status(404).send({ error: "Company not found" });
+      }
+      const companyInfo = await CompanyInformation.findById(company.CompanyInformation);
+      if (!companyInfo) {
+        return res.status(404).send({ error: "Company information not found" });
+      }
+      Object.assign(companyInfo, updateData);
+      await companyInfo.save();
+      res.status(200).send({
+        message: "Company settings updated successfully",
+        CompanyInformation: companyInfo,
+      });
+    } catch (error) {
+      res.status(500).send({ error: "Failed to update company settings", details: error.message });
+    }
+  }
 }
 
 module.exports = new CompanyController();

@@ -13,5 +13,7 @@ router.get(
 router.post("/updateCompanyDetails", CompanyController.updateCompanyDetails);
 router.get("/listCompanies", CompanyController.listCompanies);
 router.get("/getCompanyIds/:id", CompanyController.getCompanyIds);
+router.get("/:companyId", CompanyController.getCompanySettings);
+router.put("/:companyId", CompanyController.updateCompanyById);
 
 module.exports = router;
