@@ -7,6 +7,8 @@ const OnwerSecurityRoutes = require("./Owner Security Routes");
 const OwnershipRoutes = require("./Ownership Routes");
 const UserRoutes = require("./User Routes");
 const PromptionRoutes = require("./Promotion Routes");
+const MetricsRoutes = require("./Metrics Routes");
+const OwnerSettingsRoutes = require("./Owner Settings Routes");
 
 const express = require("express");
 const router = express.Router();
@@ -20,5 +22,7 @@ router.use("/Owner Security", OnwerSecurityRoutes);
 router.use("/Ownership", OwnershipRoutes);
 router.use("/User", UserRoutes);
 router.use("/Promotion", PromptionRoutes);
+router.use("/metrics", MetricsRoutes);
+router.use("/owner-settings", OwnerSettingsRoutes);
 
 module.exports = router;
