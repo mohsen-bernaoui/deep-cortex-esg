@@ -35,31 +35,19 @@ const initializeMiddlewares = () => {
       windowMs: 1080 * 60 * 1000,
       max: 1000,
       message: "Too many requests from this IP, please try again later.",
-    })
+    }),
   );
   app.use(loggerMiddleware);
+  app.use((req, res, next) => {
+    logger.info(`Incoming request: ${req.method} ${req.url} - Client IP: ${req.ip}`);
+    next();
+  });
 };
-app.use((req, res, next) => {
-  logger.info(
-    `Incoming request: ${req.method} ${req.url} - Client IP: ${
-      req.ip
-    } - Hardware: ${res.get("X-Powered-By")}`
-  );
-  next();
-});
 const initializeRoutes = () => {
   app.use("/", Routes);
 };
-app.use((err, req, res, next) => {
-  logger.error(`Error: ${err.message}`);
-  res.status(500).json({ message: err.message });
-});
 const initializeErrorHandler = () => {
   app.use(errorHandler);
-};
-const initializeCronJobs = () => {
-  scheduleMetricsUpdate();
-  scheduleRagJob();
 };
 const initializeApp = async () => {
   try {
@@ -67,11 +55,15 @@ const initializeApp = async () => {
     initializeMiddlewares();
     initializeRoutes();
     initializeErrorHandler();
+    logger.info("Routes running");
     initializeCronJobs();
   } catch (error) {
     logger.error("Error during app initialization: ", error);
     throw error;
   }
 };
-
+const initializeCronJobs = () => {
+  scheduleMetricsUpdate();
+  scheduleRagJob();
+};
 module.exports = { app, initializeApp };

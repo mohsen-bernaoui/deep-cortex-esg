@@ -11,9 +11,9 @@ const startServer = async () => {
 
     const server = http.createServer(app);
 
-    const PORT = process.env.PORT;
+    const PORT = process.env.PORT || 3000;
     server.listen(PORT, () => {
-      logger.info(`Server running`);
+      logger.info(`Server running on port ${PORT}`);
     });
 
     process.on("SIGINT", () => {
