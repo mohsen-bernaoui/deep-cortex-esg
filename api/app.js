@@ -17,7 +17,7 @@ const app = express();
 const allowedOrigins = [
   process.env.FRONTEND_URL_LOCAL,
   process.env.FRONTEND_URL,
-].filter(Boolean);
+].filter(Boolean).map((url) => url.replace(/\/$/, ""));
 
 const corsOptions = {
   origin: (origin, callback) => {
