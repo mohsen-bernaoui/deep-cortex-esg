@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const User = require("../models/User/User");
 const auth = (req, res, next) => {
   const token = req.headers.authorization;
 
@@ -35,7 +35,7 @@ const checkPermissions = (...requiredPermissions) => {
   };
 };
 
-const checkToken = (req, res, next) => {
+const checkToken = async (req, res, next) => {
   try {
     const token = req.headers.authorization;
     if (!token) {
@@ -63,16 +63,25 @@ const checkToken = (req, res, next) => {
             refreshToken,
             process.env.REFRESH_TOKEN_SECRET
           );
+          const user = await User.findById(decodedRefreshToken.userId);
+          if (!user) {
+            return res.status(401).json({ message: "User not found" });
+          }
+          const tokenPayload = {
+            user: user._id,
+            active: user.Active,
+            role: user.Role,
+          };
+          if (user.Company && user.Company.length > 0) {
+            tokenPayload.company = user.Company;
+          }
           const newAccessToken = jwt.sign(
-            {
-              user: decodedRefreshToken.userId,
-              active: decodedRefreshToken.active,
-            },
+            tokenPayload,
             process.env.ACCESS_TOKEN_SECRET,
             { expiresIn: "15m" }
           );
           res.setHeader("authorization", newAccessToken);
-          req.User = decodedRefreshToken;
+          req.User = tokenPayload;
           next();
         } catch (err) {
           return res.status(401).json({ message: "Invalid refresh token" });

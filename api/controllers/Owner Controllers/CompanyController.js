@@ -67,7 +67,7 @@ class CompanyController {
 
       // Assign the company to the owner
       user.Role = "owner";
-      user.Company = company._id;
+      user.Company.push(company._id);
       await user.save();
 
       // Generate access tokens

@@ -123,7 +123,7 @@ class OwnershipController {
       }
 
       const owners = await Owner.find({ CompanyId: companyId, Active: true }).lean();
-      res.status(200).json({ owners });
+      res.status(200).json({ Owners: owners });
     } catch (error) {
       res.status(500).json({
         error: "Failed to fetch owner list",

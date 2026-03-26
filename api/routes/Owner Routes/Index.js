@@ -10,9 +10,12 @@ const PromotionRoutes = require("./Promotion Routes");
 const MetricsRoutes = require("./Metrics Routes");
 const OwnerSettingsRoutes = require("./Owner Settings Routes");
 const PermissionsRoutes = require("./Permissions Routes");
+const { checkToken } = require("../../middlewares/authMiddleware");
 
 const express = require("express");
 const router = express.Router();
+
+router.use(checkToken);
 
 router.use("/CompanyDocument", VerificationDocumentRoutes);
 router.use("/Company", CompanyRoutes);
