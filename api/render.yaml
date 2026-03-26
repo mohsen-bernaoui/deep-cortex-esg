@@ -16,7 +16,7 @@ services:
       - key: REFRESH_TOKEN_SECRET
         sync: false
       - key: FRONTEND_URL
-        sync: false
+        value: https://peppy-selkie-252fb4.netlify.app/
       - key: FRONTEND_URL_LOCAL
         value: http://localhost:5173
       - key: CLOUDINARY_CLOUD_NAME
