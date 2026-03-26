@@ -14,8 +14,19 @@ const { scheduleRagJob } = require("./services/cron/scheduleRagJob");
 const logger = require("./config/logger");
 const app = express();
 
+const allowedOrigins = [
+  process.env.FRONTEND_URL_LOCAL,
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
 const corsOptions = {
-  origin: process.env.FRONTEND_URL_LOCAL,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS: origin ${origin} not allowed`));
+    }
+  },
   credentials: true,
   methods: "GET,POST,PUT,DELETE,OPTIONS,HEAD,PATCH",
   allowedHeaders: [
