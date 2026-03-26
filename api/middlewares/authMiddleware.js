@@ -46,7 +46,7 @@ const checkToken = (req, res, next) => {
     try {
       decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
       //check if User is active
-      if (!decoded.active === false) {
+      if (!decoded.active) {
         return res.status(401).json({ message: "User is not active" });
       }
       req.User = decoded;
@@ -71,7 +71,6 @@ const checkToken = (req, res, next) => {
             process.env.ACCESS_TOKEN_SECRET,
             { expiresIn: "15m" }
           );
-          req.setHeader("authorization", newAccessToken);
           res.setHeader("authorization", newAccessToken);
           req.User = decodedRefreshToken;
           next();
