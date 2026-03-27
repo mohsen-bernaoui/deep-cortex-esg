@@ -32,8 +32,15 @@ export function ModelComponents({ item, modelData }: ModelComponentsProps) {
     );
   }
 
-  // Extract base component ID (remove unique suffixes)
-  const baseId = item.id.split("-").slice(0, -3).join("-"); // Remove category-modelPath-targetName suffix
+  // Extract base component ID by stripping the known suffix that was appended in report-store
+  // Format: `${baseId}-${category}-${modelPath}-${targetName}` — modelPath/targetName may contain hyphens
+  let baseId: string;
+  if (item.isModelSpecific && item.category != null && item.modelPath != null && item.targetName != null) {
+    const suffix = `-${item.category}-${item.modelPath}-${item.targetName}`;
+    baseId = item.id.endsWith(suffix) ? item.id.slice(0, -suffix.length) : item.id;
+  } else {
+    baseId = item.id;
+  }
 
   // RAG Description Component
   const RagDescription = () => {
