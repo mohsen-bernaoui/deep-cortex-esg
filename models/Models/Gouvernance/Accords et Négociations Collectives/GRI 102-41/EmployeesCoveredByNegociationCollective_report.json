@@ -1,0 +1,39 @@
+{
+    "model_name": "EmployeesCoveredByNegociationCollective",
+    "target": "pct_covered_collective_bargaining",
+    "created": "2025-07-14 00:57:05",
+    "models": [
+        "ARIMA",
+        "XGBoost",
+        "ElasticNet"
+    ],
+    "weights": {
+        "ElasticNet": 0.3924,
+        "XGBoost": 0.32,
+        "ARIMA": 0.2876
+    },
+    "performance": {
+        "MSE": 0.05140877914732367,
+        "MAE": 0.17989090276026737,
+        "RMSE": 0.2267350417278363,
+        "R2": 0.9140283760728308
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            74.34505415735397,
+            74.3522448468903,
+            74.3584683722413,
+            74.36259425393754,
+            74.36882012647848
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

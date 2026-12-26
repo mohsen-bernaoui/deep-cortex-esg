@@ -1,0 +1,39 @@
+{
+    "model_name": "AdministrationIndependence",
+    "target": "Le pourcentage des administrateurs ind\u00e9pendants",
+    "created": "2025-07-14 01:00:12",
+    "models": [
+        "ARIMA",
+        "SVR",
+        "ElasticNet"
+    ],
+    "weights": {
+        "ElasticNet": 0.719,
+        "SVR": 0.1434,
+        "ARIMA": 0.1376
+    },
+    "performance": {
+        "MSE": 3643.456247505728,
+        "MAE": 43.09827438168681,
+        "RMSE": 60.361049092156506,
+        "R2": 0.9491565915024877
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            52.70961099954085,
+            53.13411292148944,
+            53.559892213892084,
+            53.986961523981016,
+            54.415333498988446
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

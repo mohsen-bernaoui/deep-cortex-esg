@@ -1,0 +1,39 @@
+{
+    "model_name": "EstimatedMaterialProportion",
+    "target": "Estimated_Materials_Proportion",
+    "created": "2025-07-14 00:27:33",
+    "models": [
+        "Random Forest",
+        "LSTM",
+        "ElasticNet"
+    ],
+    "weights": {
+        "ElasticNet": 0.6239,
+        "LSTM": 0.2019,
+        "Random Forest": 0.1742
+    },
+    "performance": {
+        "MSE": 7.455857637146406e-07,
+        "MAE": 0.0008445839325822343,
+        "RMSE": 0.0008634730822177612,
+        "R2": 0.9084466439803749
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            0.11639041533477992,
+            0.11537160299019776,
+            0.11408526759259306,
+            0.11292851370641388,
+            0.11165179887100496
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

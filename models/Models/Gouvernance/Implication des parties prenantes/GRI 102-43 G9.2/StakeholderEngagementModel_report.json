@@ -1,0 +1,39 @@
+{
+    "model_name": "StakeholderEngagementModel",
+    "target": "stakeholder_engagement_score",
+    "created": "2025-07-14 01:01:01",
+    "models": [
+        "Naive",
+        "Random Forest",
+        "SES"
+    ],
+    "weights": {
+        "Random Forest": 0.3635,
+        "SES": 0.3183,
+        "Naive": 0.3183
+    },
+    "performance": {
+        "MSE": 189481399.55145878,
+        "MAE": 12984.246722976877,
+        "RMSE": 13765.224282642792,
+        "R2": 0.20147557965266027
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            2560.5583137984004,
+            2562.06642128676,
+            2561.0517701653644,
+            2560.991794272604,
+            2559.8891382768315
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

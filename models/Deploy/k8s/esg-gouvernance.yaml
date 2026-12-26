@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: esg-gouvernance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: esg-gouvernance
+  template:
+    metadata:
+      labels:
+        app: esg-gouvernance
+    spec:
+      containers:
+        - name: esg-gouvernance
+          image: esg-gouvernance
+          ports:
+            - containerPort: 8002
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: esg-gouvernance
+spec:
+  selector:
+    app: esg-gouvernance
+  ports:
+    - protocol: TCP
+      port: 8002
+      targetPort: 8002

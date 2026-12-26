@@ -1,0 +1,39 @@
+{
+    "model_name": "StakeholderComplianceModel",
+    "target": "stakeholder_concerns_addressed",
+    "created": "2025-07-14 01:00:43",
+    "models": [
+        "Random Forest",
+        "MLP",
+        "LSTM"
+    ],
+    "weights": {
+        "Random Forest": 0.3427,
+        "LSTM": 0.3354,
+        "MLP": 0.3219
+    },
+    "performance": {
+        "MSE": 915788929.5701787,
+        "MAE": 22278.766710086427,
+        "RMSE": 30262.004718296153,
+        "R2": -0.5032289378297599
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            2042.618408203125,
+            2044.64697265625,
+            2048.531982421875,
+            2051.9013671875,
+            2054.983642578125
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

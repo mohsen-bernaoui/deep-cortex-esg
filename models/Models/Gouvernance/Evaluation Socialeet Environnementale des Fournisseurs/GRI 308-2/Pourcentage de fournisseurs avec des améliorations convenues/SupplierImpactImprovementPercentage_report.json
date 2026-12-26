@@ -1,0 +1,39 @@
+{
+    "model_name": "SupplierImpactImprovementPercentage",
+    "target": "Pourcentage_de_fournisseurs_avec_ameliorations",
+    "created": "2025-07-14 00:52:08",
+    "models": [
+        "Random Forest",
+        "XGBoost",
+        "MLP"
+    ],
+    "weights": {
+        "XGBoost": 0.4247,
+        "Random Forest": 0.3237,
+        "MLP": 0.2516
+    },
+    "performance": {
+        "MSE": 283795.6489117561,
+        "MAE": 353.1835011798748,
+        "RMSE": 532.7247402850332,
+        "R2": 0.48687473555720984
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            36.419460470459775,
+            36.293791895610404,
+            36.16812332076103,
+            36.04245474591167,
+            35.91678617106229
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "model_name": "energy_reductionE22",
+    "target": "reduction_in_energy_consumption",
+    "created": "2025-07-14 00:27:11",
+    "models": [
+        "ARIMA",
+        "LinearRegression",
+        "ElasticNet"
+    ],
+    "weights": {
+        "ElasticNet": 0.5108,
+        "ARIMA": 0.2446,
+        "LinearRegression": 0.2446
+    },
+    "performance": {
+        "MSE": 8.529365026030822e+30,
+        "MAE": 2530991909518554.5,
+        "RMSE": 2920507665805865.0,
+        "R2": 0.6026106219779482
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            -577661147.090485,
+            -584387156.2956872,
+            -591113165.5008895,
+            -597839174.7060918,
+            -604565183.911294
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

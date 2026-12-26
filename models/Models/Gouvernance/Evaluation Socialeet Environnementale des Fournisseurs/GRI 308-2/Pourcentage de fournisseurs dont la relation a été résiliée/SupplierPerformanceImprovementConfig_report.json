@@ -1,0 +1,39 @@
+{
+    "model_name": "SupplierPerformanceImprovementConfig",
+    "target": "Supplier_Termination_Pct",
+    "created": "2025-07-14 00:54:07",
+    "models": [
+        "Naive",
+        "SVR",
+        "XGBoost"
+    ],
+    "weights": {
+        "SVR": 0.373,
+        "Naive": 0.3143,
+        "XGBoost": 0.3126
+    },
+    "performance": {
+        "MSE": 153354.97008423385,
+        "MAE": 349.7114385475379,
+        "RMSE": 391.60563081272704,
+        "R2": 0.3658561865414901
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            54.765037536621094,
+            54.785789489746094,
+            54.80696105957031,
+            54.82855224609375,
+            54.75483703613281
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}

@@ -1,0 +1,39 @@
+{
+    "model_name": "EstimatedTrainingHoursPerEmployee",
+    "target": "Estimated_Training_Hours",
+    "created": "2025-07-14 01:33:56",
+    "models": [
+        "Random Forest",
+        "ElasticNet",
+        "SES"
+    ],
+    "weights": {
+        "Random Forest": 0.5022,
+        "ElasticNet": 0.3059,
+        "SES": 0.1918
+    },
+    "performance": {
+        "MSE": 4514.50860458473,
+        "MAE": 46.572084562408364,
+        "RMSE": 67.19009305384783,
+        "R2": -0.2825059258541367
+    },
+    "forecast": {
+        "period": "5 years",
+        "steps": 5,
+        "values": [
+            284.261426740953,
+            284.242030195142,
+            284.22263364933093,
+            284.2032371035199,
+            284.18384055770883
+        ],
+        "dates": [
+            "2024-12-31",
+            "2025-12-31",
+            "2026-12-31",
+            "2027-12-31",
+            "2028-12-31"
+        ]
+    }
+}
