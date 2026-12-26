@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  esg-api:
+    build:
+      context: ..
+      dockerfile: Deploy/Dockerfile
+    volumes:
+      - ../chroma_db:/app/chroma_db
+    ports:
+      - "70:70"
+    environment:
+      - CHROMA_DIR=/app/chroma_db
+      # Use host.docker.internal to access host services from container
+      - OLLAMA_EMBED_ENDPOINT=http://host.docker.internal:90/nomic-embed-text/api/embeddings
+      # LLM endpoints will be dynamically constructed using host.docker.internal
+      - LLM_HOST=host.docker.internal
+      - LLM_PORT=90
+    restart: unless-stopped
+    # Add extra_hosts for Linux compatibility
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Use host network mode as alternative (uncomment if host.docker.internal doesn't work)
+    # network_mode: "host"
