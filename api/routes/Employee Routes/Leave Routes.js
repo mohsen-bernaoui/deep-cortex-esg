@@ -1,5 +1,7 @@
+const { protect } = require("../../middlewares/access");
 const express = require("express");
 const router = express.Router();
+protect(router, { companyId: "member", employeeId: "ownEmployee", leaverequestId: "ownLeave" });
 const LeaveController = require("../../controllers/Employee Controllers/LeaveController");
 
 router.post("/apply/:employeeId/:companyId", LeaveController.applyLeave);

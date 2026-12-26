@@ -1,5 +1,7 @@
+const { protect } = require("../../middlewares/access");
 const express = require("express");
 const router = express.Router();
+protect(router, { companyId: "member", employeeId: "ownEmployee" });
 const PromotionController = require("../../controllers/Employee Controllers/PromotionController");
 
 router.post(

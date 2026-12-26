@@ -198,9 +198,8 @@ class ESGDocumentController {
       let foundDoc = null;
 
       for (const Model of categories) {
-        const query = companyId ? { CompanyId: companyId } : {};
-        const docs = await Model.findOne(query);
-        if (docs) {
+        // Without a company, look only in the caller's own.
+        for (const docs of await Model.find({ CompanyId: companyId || { $in: req.account.companies } })) {
           const subcategories = docs.toObject();
           delete subcategories._id;
           delete subcategories.CompanyId;
@@ -291,6 +290,7 @@ class ESGDocumentController {
     try {
       const documentId = req.params.documentId || req.body.documentId;
       const companyId = req.params.companyId || req.body.companyId;
+      if (!companyId) return res.status(400).json({ message: "companyId is required" });
 
       const categories = [
         SocialDocuments,
@@ -348,7 +348,12 @@ class ESGDocumentController {
     try {
       const documentId = req.params.documentId || req.body.documentId;
       const companyId = req.params.companyId || req.body.companyId;
+      if (!companyId) return res.status(400).json({ message: "companyId is required" });
       const { companyId: _c, documentId: _d, category, subCategory, ...updates } = req.body;
+      // Approval belongs to the reviewer, not to the company that uploaded.
+      delete updates.Status;
+      delete updates.ReviewedBy;
+      delete updates._id;
 
       const categories = [
         SocialDocuments,

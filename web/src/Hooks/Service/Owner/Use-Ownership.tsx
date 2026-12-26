@@ -99,12 +99,12 @@ export const useRemoveOwner = () => {
       return response.data;
     },
     {
-      onSuccess: (variables) => {
+      onSuccess: (data) => {
         dispatch(removeOwner(variables.ownerIdToRemove));
         queryClient.invalidateQueries(["owners", variables.companyId]);
         toast({
           title: "Succès",
-          description: "Propriétaire retiré avec succès",
+          description: data?.message ?? "Propriétaire retiré avec succès",
           variant: "default",
         });
       },

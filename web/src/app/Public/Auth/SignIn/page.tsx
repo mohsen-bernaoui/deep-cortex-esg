@@ -1,7 +1,5 @@
-import { Button } from "@/components/ui/button";
 import SvgComponent from "./SignIn-svg";
 import SignInForm from "./SignInForm";
-import Google from "../connexion/Google-svg";
 import { Link } from "react-router";
 
 function SignIn() {
@@ -15,11 +13,6 @@ function SignIn() {
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-2xl">
             <SignInForm />
-            <Button variant="outline" className="w-full mb-4">
-              <Google />
-              S'inscrire avec Google
-            </Button>
-
             <div className="text-center text-sm mt-4 mb-10">
               Vous avez déjà un compte ?{" "}
               <Link

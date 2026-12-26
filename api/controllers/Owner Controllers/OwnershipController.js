@@ -63,7 +63,7 @@ class OwnershipController {
   // Remove an owner with majority vote from the same company
   async removeOwner(req, res) {
     try {
-      const { ownerIdToRemove, companyId, majorityVoteIds } = req.body;
+      const { ownerIdToRemove, companyId } = req.body;
 
       // Fetch the company details
       const company = await Company.findById(companyId);
@@ -85,16 +85,28 @@ class OwnershipController {
           });
       }
 
-      // Ensure majority vote for removal
-      if (majorityVoteIds.length <= Math.floor(company.Owners.length / 2)) {
-        return res.status(400).send({
-          error: "Majority vote not met for removal",
+      // Each owner casts their own vote; removal needs more than half of the owners.
+      const owners = { CompanyId: companyId, OwnerShip: true, Active: true };
+      if (!(await Owner.exists({ ...owners, UserId: req.account.id }))) {
+        return res.status(403).send({ error: "Only an owner of the company can vote" });
+      }
+      const target = await Owner.findByIdAndUpdate(
+        ownerToRemove._id,
+        { $addToSet: { RemovalVotes: req.account.id } },
+        { new: true }
+      );
+      const votes = await Owner.countDocuments({ ...owners, UserId: { $in: target.RemovalVotes } });
+      const total = await Owner.countDocuments(owners);
+      if (votes <= Math.floor(total / 2)) {
+        return res.status(202).send({
+          message: `Vote enregistré (${votes} sur ${Math.floor(total / 2) + 1} nécessaires)`,
         });
       }
 
       // Set OwnerShip of the owner to false (effectively removing them)
       ownerToRemove.OwnerShip = false;
-      ownerToRemove.RemovedBy = majorityVoteIds; // You could set this to the first voter or another specific condition
+      ownerToRemove.RemovedBy = target.RemovalVotes;
+      ownerToRemove.RemovalVotes = [];
       await ownerToRemove.save();
 
       // Remove the owner from the company’s Owners list
@@ -102,7 +114,7 @@ class OwnershipController {
       await company.save();
 
       return res.status(200).send({
-        message: "Owner removed successfully",
+        message: "Propriétaire retiré avec succès",
         company,
       });
     } catch (error) {

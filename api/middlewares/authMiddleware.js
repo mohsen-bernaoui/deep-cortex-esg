@@ -53,7 +53,7 @@ const checkToken = async (req, res, next) => {
       next();
     } catch (err) {
       if (err.name === "TokenExpiredError") {
-        const refreshToken = req.cookies.refreshToken;
+        const refreshToken = req.cookies.RefreshToken;
         if (!refreshToken || refreshToken === "undefined") {
           return res.status(401).json({ message: "No refresh token provided" });
         }

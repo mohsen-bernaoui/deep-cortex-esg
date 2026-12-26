@@ -100,7 +100,9 @@ class AuthenticationController {
   // User login
   async login(req, res) {
     try {
-      const { Email, Password } = req.body;
+      // Plain strings only: an object here would be read as a query.
+      const Email = String(req.body.Email ?? "");
+      const Password = String(req.body.Password ?? "");
 
       const missingFieldError = validateRequiredFields({
         Email,
@@ -163,15 +165,17 @@ class AuthenticationController {
     res.status(200).json({ message: "User logged out" });
   }
 
+  // Issues a new access token from the httpOnly cookie, never from anything in the body.
   async refreshToken(req, res) {
-    const { accessToken } = req.body;
-    if (!accessToken) return res.status(401).json({ error: "No access token" });
-
-    jwt.verify(accessToken, process.env.ACCESS_TOKEN_SECRET, (err, decoded) => {
-      if (err) return res.status(403).json({ error: "Invalid access token" });
-      const tokens = GenerateRegisterTokens(decoded.userId, true);
-      return res.json(tokens);
-    });
+    try {
+      const { userId } = jwt.verify(req.cookies.RefreshToken, process.env.REFRESH_TOKEN_SECRET);
+      const user = await User.findById(userId);
+      if (!user || !user.Active) throw new Error("inactive");
+      const { accessToken } = GenerateLoginTokens(user._id, user.Active, user.Role, user.Company);
+      return res.json({ AccessToken: accessToken });
+    } catch {
+      return res.status(401).json({ error: "Please sign in again" });
+    }
   }
 
   verifyEmail(req, res) {
@@ -185,9 +189,13 @@ class AuthenticationController {
   // Change user password (not yet implemented)
   async changePassword(req, res) {
     try {
-      const { id, newPassword, oldPassword } = req.body;
+      const { newPassword, oldPassword } = req.body;
+      const id = req.account.id;
+      if (typeof newPassword !== "string" || newPassword.length < 8) {
+        return res.status(400).json({ message: "Use at least 8 characters" });
+      }
 
-      const existingUser = await User.findOne({ _id: id });
+      const existingUser = await User.findOne({ _id: id }).select("+Password");
       if (!existingUser) {
         return res.status(400).json({ message: "User does not exist" });
       }

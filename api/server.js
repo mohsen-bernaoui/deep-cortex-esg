@@ -1,6 +1,9 @@
 require("dotenv").config();
 const http = require("http");
 const { app, initializeApp } = require("./app");
+
+// Uploads are written here before they go to Cloudinary.
+require("fs").mkdirSync("uploads", { recursive: true });
 const logger = require("./config/logger");
 
 const startServer = async () => {

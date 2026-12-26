@@ -1,3 +1,4 @@
+const { allow } = require("../../middlewares/access");
 const express = require("express");
 const router = express.Router();
 const { checkToken } = require("../../middlewares/authMiddleware");
@@ -9,6 +10,7 @@ const UserRouter = require("./User Routes");
 const PendingRouter = require("./Pending Routes");
 
 router.use(checkToken);
+router.use(allow());
 router.use("/company", CompanyRouter);
 router.use("/promotion", PromotionRouter);
 router.use("/security", SecurityRouter);

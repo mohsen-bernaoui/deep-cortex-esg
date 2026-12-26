@@ -1,7 +1,9 @@
+const { protect, checkInput } = require("../../middlewares/access");
 const multer = require("multer");
 const ESGDocumentController = require("../../controllers/Owner Controllers/ESGDocumentController");
 const express = require("express");
 const router = express.Router();
+protect(router, { companyId: "member" });
 const upload = multer({
   storage: multer.diskStorage({
     destination: function (req, file, cb) {
@@ -17,6 +19,7 @@ const upload = multer({
 router.post(
   "/uploadESGDocument",
   upload.single("files"),
+  checkInput,
   ESGDocumentController.uploadESGDocument
 );
 

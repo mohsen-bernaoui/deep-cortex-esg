@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+logs/
+uploads/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+chroma_db/
+ESG Documents/

@@ -1,5 +1,7 @@
+const { protect } = require("../../middlewares/access");
 const express = require("express");
 const router = express.Router();
+protect(router, { id: "self" });
 const PendingController = require("../../controllers/Pending User Controllers/PendingController");
 
 router.post("/join-company/:id", PendingController.joinCompany);

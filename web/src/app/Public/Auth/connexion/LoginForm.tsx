@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "react-router";
-import Google from "./Google-svg";
 import { useState } from "react";
 import { useLogin } from "@/Hooks/Service/Commen/Use-Auth";
 
@@ -60,12 +59,6 @@ const LoginForm = () => {
         <div className="grid gap-2">
           <div className="flex items-center">
             <Label htmlFor="password">Mot de passe</Label>
-            <Link
-              to="#"
-              className="ml-auto text-sm underline-offset-4 hover:underline hover:text-green-500"
-            >
-              Mot de passe oublié ?
-            </Link>
           </div>
           <Input
             id="password"
@@ -83,15 +76,6 @@ const LoginForm = () => {
           className="w-full bg-green-500 hover:bg-green-600"
         >
           Se connecter
-        </Button>
-        <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
-          <span className="relative z-10 bg-background px-2 text-muted-foreground">
-            Ou connectez-vous avec
-          </span>
-        </div>
-        <Button variant="outline" className="w-full">
-          <Google />
-          Se connecter avec Google
         </Button>
       </div>
       <div className="text-center text-sm">

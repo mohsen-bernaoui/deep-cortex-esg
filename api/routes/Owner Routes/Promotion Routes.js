@@ -1,5 +1,7 @@
+const { protect } = require("../../middlewares/access");
 const express = require("express");
 const router = express.Router();
+protect(router, { companyId: "member", requestId: "companyRequest" });
 const PromotionController = require("../../controllers/Owner Controllers/PromotionController");
 
 // REST routes matching frontend hooks (base: /owner/promotion-requests)

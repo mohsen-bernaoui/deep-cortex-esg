@@ -1,3 +1,4 @@
+const { allow } = require("../../middlewares/access");
 const VerificationDocumentRoutes = require("./Verifications Document Routes");
 const CompanyRoutes = require("./Company Routes");
 const EmployeeLeaveRoutes = require("./Employee Leave Routes");
@@ -16,6 +17,7 @@ const express = require("express");
 const router = express.Router();
 
 router.use(checkToken);
+router.use(allow("owner"));
 
 router.use("/CompanyDocument", VerificationDocumentRoutes);
 router.use("/Company", CompanyRoutes);

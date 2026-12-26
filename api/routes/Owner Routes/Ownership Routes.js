@@ -1,5 +1,7 @@
+const { protect } = require("../../middlewares/access");
 const express = require("express");
 const router = express.Router();
+protect(router, { companyId: "member" });
 const OwnershipController = require("../../controllers/Owner Controllers/OwnershipController");
 
 router.get("/getOwnerList/:companyId", OwnershipController.getOwnerList);

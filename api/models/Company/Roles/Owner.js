@@ -30,6 +30,7 @@ const OwnerSchema = new mongoose.Schema(
     DateOfEmployment: { type: Date, default: Date.now },
     RemovedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "Owner" }],
     OwnerShip: { type: Boolean, default: false, required: true },
+    RemovalVotes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     PromotionApprovedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner" },
     Active: { type: Boolean, default: true },
   },

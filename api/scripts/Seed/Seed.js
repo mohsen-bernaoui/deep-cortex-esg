@@ -6,8 +6,9 @@ const { connectDB } = require("../../config/db");
 
 const runSeed = async () => {
   try {
-    connectDB();
+    await connectDB();
     await seedSuperadmin();
+    await mongoose.disconnect();
   } catch (err) {
     console.error("Seeding failed:", err);
     process.exit(1);

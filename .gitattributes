@@ -1,0 +1,2 @@
+# The notebooks are experiments; keep them out of the language statistics.
+*.ipynb linguist-documentation

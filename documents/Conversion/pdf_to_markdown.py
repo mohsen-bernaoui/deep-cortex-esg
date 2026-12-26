@@ -5,7 +5,7 @@ import yaml
 import re 
 
 # Configuration
-BASE_DIR = r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER"
+BASE_DIR = os.getenv("BASE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ESG_FOLDERS = ["Environnement", "Gouvernance", "Social"]
 OUTPUT_DIR = os.path.join(BASE_DIR, "ESG_Markdown_Documents")
 

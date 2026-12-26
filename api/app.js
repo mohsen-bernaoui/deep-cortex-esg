@@ -28,6 +28,7 @@ const corsOptions = {
     }
   },
   credentials: true,
+  exposedHeaders: ["authorization"],
   methods: "GET,POST,PUT,DELETE,OPTIONS,HEAD,PATCH",
   allowedHeaders: [
     "Content-Type",

@@ -15,7 +15,7 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 # Configuration
-BASE_DIR = r"C:\Users\PC\Desktop\ESG DEEP CORTEX CHROMA DB DOCKER"
+BASE_DIR = os.getenv("BASE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ESG_FOLDERS = ["Environnement", "Gouvernance", "Social"]
 MARKDOWN_DIR = os.path.join(BASE_DIR, "ESG_Markdown_Documents")
 CHROMA_DIR = os.path.join(BASE_DIR, "chroma_db")
