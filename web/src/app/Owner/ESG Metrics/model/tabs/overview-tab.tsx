@@ -28,7 +28,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("historical-trends", "Évolution Historique")
             }
@@ -42,7 +42,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() => onAddToReport("forecast-chart", "Prévisions")}
           >
             <PlusCircle className="h-4 w-4 mr-1" />
@@ -57,7 +57,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() => onAddToReport("model-weights", "Poids des Modèles")}
           >
             <PlusCircle className="h-4 w-4 mr-1" />
@@ -69,7 +69,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("performance-metrics", "Métriques de Performance")
             }
@@ -87,7 +87,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
             <Button
               size="sm"
               variant="ghost"
-              className="absolute top-4 right-4"
+              className="mt-1 flex ml-auto"
               onClick={() =>
                 onAddToReport("energy-distribution", "Distribution Énergétique")
               }
@@ -101,7 +101,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
             <Button
               size="sm"
               variant="ghost"
-              className="absolute top-4 right-4"
+              className="mt-1 flex ml-auto"
               onClick={() => onAddToReport("emissions-chart", "Émissions")}
             >
               <PlusCircle className="h-4 w-4 mr-1" />
@@ -113,7 +113,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
             <Button
               size="sm"
               variant="ghost"
-              className="absolute top-4 right-4"
+              className="mt-1 flex ml-auto"
               onClick={() =>
                 onAddToReport("yearly-comparison", "Comparaison Annuelle")
               }

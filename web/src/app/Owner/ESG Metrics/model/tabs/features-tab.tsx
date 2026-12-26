@@ -20,7 +20,7 @@ const FeaturesTab: React.FC<FeaturesTabProps> = ({
         <Button
           size="sm"
           variant="ghost"
-          className="absolute top-4 right-4"
+          className="mt-1 flex ml-auto"
           onClick={() =>
             onAddToReport(
               "feature-importance",
@@ -37,7 +37,7 @@ const FeaturesTab: React.FC<FeaturesTabProps> = ({
         <Button
           size="sm"
           variant="ghost"
-          className="absolute top-4 right-4"
+          className="mt-1 flex ml-auto"
           onClick={() =>
             onAddToReport(
               "feature-correlation",

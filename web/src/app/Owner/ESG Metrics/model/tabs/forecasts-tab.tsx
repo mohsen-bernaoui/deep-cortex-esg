@@ -22,7 +22,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("forecast-chart-large", "Prévisions Détaillées")
             }
@@ -39,7 +39,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport(
                 "model-forecast-comparison",
@@ -56,7 +56,7 @@ const ForecastsTab: React.FC<ForecastsTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("forecast-table", "Tableau des Prévisions")
             }

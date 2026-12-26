@@ -26,7 +26,7 @@ app.add_middleware(
 
 # Use relative path for Docker compatibility
 project_root = Path(__file__).parent.parent
-MODELS_BASE = project_root / "Models"
+MODELS_BASE = Path(os.environ.get("MODELS_BASE") or project_root / "Models")
 
 class ForecastRequest(BaseModel):
     steps: int = 12

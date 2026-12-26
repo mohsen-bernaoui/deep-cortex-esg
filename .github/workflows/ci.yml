@@ -62,5 +62,30 @@ jobs:
           curl --retry 30 --retry-delay 3 --retry-all-errors -fsS -X POST http://localhost:4901/commen/auth/login \
             -H "content-type: application/json" -d '{"Email":"admin@example.com","Password":"Demo-pass-2026"}' >/dev/null
           curl -fsS http://localhost:4900/ >/dev/null
+          curl --retry 30 --retry-delay 3 --retry-all-errors -fsS http://localhost:4900/ >/dev/null
+          docker compose exec -T api wget -qO- --tries=30 http://models/environnement/models | grep -q DangerousWaste
       - if: failure()
         run: docker compose logs --tail 80
+
+  publish:
+    name: Publish images
+    runs-on: ubuntu-latest
+    needs: [docker]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: |
+          prefix=ghcr.io/${GITHUB_REPOSITORY,,}
+          image=$prefix-api
+          docker build -t $image:latest -t $image:$GITHUB_SHA api
+          docker push --all-tags $image
+          image=$prefix-web
+          docker build -t $image:latest -t $image:$GITHUB_SHA web
+          docker push --all-tags $image
+          image=$prefix-models
+          docker build -t $image:latest -t $image:$GITHUB_SHA models
+          docker push --all-tags $image

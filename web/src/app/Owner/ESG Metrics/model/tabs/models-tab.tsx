@@ -19,7 +19,7 @@ const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("model-comparison", "Comparaison des Modèles")
             }
@@ -33,7 +33,7 @@ const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport(
                 "model-weights-detailed",
@@ -52,7 +52,7 @@ const ModelsTab: React.FC<ModelsTabProps> = ({ modelData, onAddToReport }) => {
         <Button
           size="sm"
           variant="ghost"
-          className="absolute top-4 right-4"
+          className="mt-1 flex ml-auto"
           onClick={() => onAddToReport("model-details", "Détails des Modèles")}
         >
           <PlusCircle className="h-4 w-4 mr-1" />

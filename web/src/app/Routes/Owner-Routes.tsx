@@ -35,16 +35,16 @@ const PermissionsManagement = lazy(
   () => import("../Owner/Management/Permissions/permissions-management")
 );
 const ESGDashboard = lazy(
-  () => import("../Owner/ESG Metrics/dashboard/general-dashboard")
+  () => import("../Owner/ESG Metrics/board/overview-page")
 );
-const EnvironmentDashboard = lazy(
-  () => import("../Owner/ESG Metrics/environment/environment-dashboard")
+const EnvironmentDashboard = lazy(() =>
+  import("../Owner/ESG Metrics/board/pillar-page").then((m) => ({ default: m.EnvironmentPage }))
 );
-const SocialDashboard = lazy(
-  () => import("../Owner/ESG Metrics/social/social-dashboard")
+const SocialDashboard = lazy(() =>
+  import("../Owner/ESG Metrics/board/pillar-page").then((m) => ({ default: m.SocialPage }))
 );
-const GovernanceDashboard = lazy(
-  () => import("../Owner/ESG Metrics/governance/governance-dashboard")
+const GovernanceDashboard = lazy(() =>
+  import("../Owner/ESG Metrics/board/pillar-page").then((m) => ({ default: m.GovernancePage }))
 );
 const ModelDashboard = lazy(
   () => import("../Owner/ESG Metrics/model/model-dashboard")

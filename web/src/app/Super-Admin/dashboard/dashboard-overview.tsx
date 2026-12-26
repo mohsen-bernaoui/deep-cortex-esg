@@ -1,244 +1,125 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Users,
-  Building2,
-  FileText,
-  UserCheck,
-  TrendingUp,
-  Activity,
-  Eye,
-  BarChart3,
-  PieChart,
-  Calendar,
-  Layers,
-} from "lucide-react"
-import { StatsCard } from "./stats-card"
-import { RecentActivity } from "./recent-activity"
-import { QuickActions } from "./quick-actions"
-import { StatsChart } from "./stats-chart"
-import { UserGrowthChart } from "./user-growth-chart"
-import { CompanyDistributionChart } from "./company-distribution-chart"
-import { DocumentStatusChart } from "./document-status-chart"
-import { ActivityHeatmap } from "./activity-heatmap"
-import { DetailedDataTable } from "./detailed-data-table"
-import { MetricsOverview } from "./metrics-overview"
-import { PerformanceRadar } from "./performance-radar"
-import { TrendAnalysis } from "./trend-analysis"
-import { RoleDistributionChart } from "./role-distribution-chart"
-import { DocumentSizeAnalysis } from "./document-size-analysis"
-import { CompanyTimelineChart } from "./company-timeline-chart"
-import { EmployeeCompanyMatrix } from "./employee-company-matrix"
-import { useGetAllUsers } from "@/Hooks/Service/Super Admin/Use-Profile"
-import { useGetAllCompanies } from "@/Hooks/Service/Super Admin/Use-Company"
-import { useGetAllDocuments } from "@/Hooks/Service/Super Admin/Use-Company-Documents"
-import { useGetAllEmployees } from "@/Hooks/Service/Super Admin/Use-Employee"
-import { DashboardSkeleton } from "./dashboard-skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Link } from "react-router-dom";
+import { useQueryClient } from "react-query";
+import { ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useGetAllUsers } from "@/Hooks/Service/Super Admin/Use-Profile";
+import { useGetAllCompanies } from "@/Hooks/Service/Super Admin/Use-Company";
+import { useGetAllDocuments } from "@/Hooks/Service/Super Admin/Use-Company-Documents";
+import { useGetAllEmployees } from "@/Hooks/Service/Super Admin/Use-Employee";
+import { useSyncESGData } from "@/Hooks/Service/ESG Metrics/Company";
+import { PILLARS, Pillar, statusOf, useBoard } from "../../Owner/ESG Metrics/board/board-data";
+import { ReliabilityBar } from "../../Owner/ESG Metrics/board/parts";
+import { DashboardSkeleton } from "./dashboard-skeleton";
+
+const all = { page: 1, limit: 1000 };
+const pillars = Object.keys(PILLARS) as Pillar[];
 
 export default function DashboardOverview() {
-  const { data: usersData, isLoading: usersLoading } = useGetAllUsers({
-    page: 1,
-    limit: 1000,
-  })
-  const { data: companiesData, isLoading: companiesLoading } = useGetAllCompanies({ page: 1, limit: 1000 })
-  const { data: documentsData, isLoading: documentsLoading } = useGetAllDocuments({ page: 1, limit: 1000 })
-  const { data: employeesData, isLoading: employeesLoading } = useGetAllEmployees({ page: 1, limit: 1000 })
+  const users = useGetAllUsers(all);
+  const companies = useGetAllCompanies(all);
+  const documents = useGetAllDocuments(all);
+  const employees = useGetAllEmployees(all);
 
-  const isLoading = usersLoading || companiesLoading || documentsLoading || employeesLoading
-
-  if (isLoading) {
-    return <DashboardSkeleton />
+  if (users.isLoading || companies.isLoading || documents.isLoading || employees.isLoading) {
+    return <DashboardSkeleton />;
   }
 
-  // Calculate statistics
-  const totalUsers = usersData?.totalUsers ?? 0
-  const activeUsers = usersData?.data?.filter((user: any) => user.User.Active)?.length ?? 0
-  const totalCompanies = companiesData?.data?.length ?? 0
-  const verifiedCompanies = companiesData?.data?.filter((company: any) => company.Verified)?.length ?? 0
-  const totalDocuments = documentsData?.data?.length ?? 0
-  const validatedDocuments = documentsData?.data?.filter((doc: any) => doc.Validated)?.length ?? 0
-  const totalEmployees = employeesData?.data?.length ?? 0
-  const activeEmployees = employeesData?.data?.filter((emp: any) => emp.Employee.Active)?.length ?? 0
+  const userRows: any[] = users.data?.data ?? [];
+  const companyRows: any[] = companies.data?.data ?? [];
+  const documentRows: any[] = documents.data?.data ?? [];
 
-  // Calculate trends
-  const userGrowth = totalUsers > 0 ? ((activeUsers / totalUsers) * 100).toFixed(1) : "0"
-  const companyVerificationRate = totalCompanies > 0 ? ((verifiedCompanies / totalCompanies) * 100).toFixed(1) : "0"
-  const documentValidationRate = totalDocuments > 0 ? ((validatedDocuments / totalDocuments) * 100).toFixed(1) : "0"
-  const employeeActivityRate = totalEmployees > 0 ? ((activeEmployees / totalEmployees) * 100).toFixed(1) : "0"
+  const queue = [
+    { to: "/super-admin/entreprises", count: companyRows.filter((c) => !c.Verified).length, label: "entreprises à vérifier" },
+    { to: "/super-admin/documents", count: documentRows.filter((d) => !d.Validated).length, label: "documents à valider" },
+    { to: "/super-admin/utilisateurs-gestion", count: userRows.filter((u) => u.User?.Role === "pending").length, label: "comptes en attente d'une entreprise" },
+  ].filter((item) => item.count > 0);
 
-  const dashboardData = {
-    users: { total: totalUsers, active: activeUsers, data: usersData?.data },
-    companies: { total: totalCompanies, verified: verifiedCompanies, data: companiesData?.data },
-    documents: { total: totalDocuments, validated: validatedDocuments, data: documentsData?.data },
-    employees: { total: totalEmployees, active: activeEmployees, data: employeesData?.data },
-  }
+  const figures = [
+    ["Utilisateurs", users.data?.totalUsers ?? userRows.length],
+    ["Entreprises", companyRows.length],
+    ["Documents", documentRows.length],
+    ["Employés", employees.data?.data?.length ?? 0],
+  ] as const;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      {/* Vue d'ensemble des métriques */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatsCard
-          title="Utilisateurs Totaux"
-          value={totalUsers.toString()}
-          description={`${userGrowth}% d'utilisateurs actifs`}
-          icon={Users}
-          trend="up"
-        />
-        <StatsCard
-          title="Entreprises"
-          value={totalCompanies.toString()}
-          description={`${companyVerificationRate}% vérifiées`}
-          icon={Building2}
-          trend={Number.parseFloat(companyVerificationRate) > 50 ? "up" : "down"}
-        />
-        <StatsCard
-          title="Documents"
-          value={totalDocuments.toString()}
-          description={`${documentValidationRate}% validés`}
-          icon={FileText}
-          trend={Number.parseFloat(documentValidationRate) > 70 ? "up" : "down"}
-        />
-        <StatsCard
-          title="Employés"
-          value={totalEmployees.toString()}
-          description={`${employeeActivityRate}% actifs`}
-          icon={UserCheck}
-          trend={Number.parseFloat(employeeActivityRate) > 80 ? "up" : "down"}
-        />
-      </div>
+    <div className="mx-auto w-full max-w-5xl space-y-8 p-6">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">Tableau de bord</h1>
+        <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+          {figures.map(([label, value]) => (
+            <div key={label} className="flex items-baseline gap-2">
+              <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+              <dt className="text-sm text-muted-foreground">{label.toLowerCase()}</dt>
+            </div>
+          ))}
+        </dl>
+      </header>
 
-      {/* Métriques avancées */}
-      <MetricsOverview data={dashboardData} />
+      <section aria-labelledby="queue">
+        <h2 id="queue" className="mb-3 text-lg font-semibold">À traiter</h2>
+        {queue.length ? (
+          <ul className="divide-y rounded-lg border bg-card">
+            {queue.map(({ to, count, label }) => (
+              <li key={to}>
+                <Link to={to} className="group flex items-center gap-3 p-4 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                  <span className="w-8 text-right text-xl font-semibold tabular-nums">{count}</span>
+                  <span className="flex-1">{label}</span>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="flex items-center gap-2 rounded-lg border bg-card p-4 text-sm">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
+            Rien à traiter pour le moment.
+          </p>
+        )}
+      </section>
 
-      {/* Onglets pour organiser les vues */}
-      <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="overview" className="flex items-center gap-2">
-            <Eye className="h-4 w-4" />
-            Vue d'ensemble
-          </TabsTrigger>
-          <TabsTrigger value="analytics" className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" />
-            Analytiques
-          </TabsTrigger>
-          <TabsTrigger value="distribution" className="flex items-center gap-2">
-            <PieChart className="h-4 w-4" />
-            Distribution
-          </TabsTrigger>
-          <TabsTrigger value="trends" className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4" />
-            Tendances
-          </TabsTrigger>
-          <TabsTrigger value="activity" className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            Activité
-          </TabsTrigger>
-          <TabsTrigger value="advanced" className="flex items-center gap-2">
-            <Layers className="h-4 w-4" />
-            Avancé
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="overview" className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-            <Card className="col-span-4">
-              <CardHeader>
-                <CardTitle>Statistiques Détaillées</CardTitle>
-                <CardDescription>Répartition des données par catégorie</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <StatsChart data={dashboardData} />
-              </CardContent>
-            </Card>
-
-            <Card className="col-span-3">
-              <CardHeader>
-                <CardTitle>Actions Rapides</CardTitle>
-                <CardDescription>Raccourcis vers les tâches courantes</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <QuickActions />
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Activité Récente</CardTitle>
-                <CardDescription>Dernières actions effectuées sur la plateforme</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <RecentActivity />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Métriques de Performance</CardTitle>
-                <CardDescription>Indicateurs clés de performance</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Activity className="h-4 w-4 text-blue-500" />
-                      <span className="text-sm font-medium">Taux de Vérification</span>
-                    </div>
-                    <span className="text-sm font-bold">{companyVerificationRate}%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <TrendingUp className="h-4 w-4 text-green-500" />
-                      <span className="text-sm font-medium">Documents Validés</span>
-                    </div>
-                    <span className="text-sm font-bold">{documentValidationRate}%</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Users className="h-4 w-4 text-purple-500" />
-                      <span className="text-sm font-medium">Utilisateurs Actifs</span>
-                    </div>
-                    <span className="text-sm font-bold">{userGrowth}%</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="analytics" className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            <UserGrowthChart data={dashboardData.users} />
-            <PerformanceRadar data={dashboardData} />
-          </div>
-          <DetailedDataTable data={dashboardData} />
-        </TabsContent>
-
-        <TabsContent value="distribution" className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            <CompanyDistributionChart data={dashboardData.companies} />
-            <RoleDistributionChart data={dashboardData.users} />
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <DocumentStatusChart data={dashboardData.documents} />
-            <DocumentSizeAnalysis data={dashboardData.documents} />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="trends" className="space-y-6">
-          <TrendAnalysis data={dashboardData} />
-          <CompanyTimelineChart data={dashboardData.companies} />
-        </TabsContent>
-
-        <TabsContent value="activity" className="space-y-6">
-          <ActivityHeatmap data={dashboardData} />
-        </TabsContent>
-
-        <TabsContent value="advanced" className="space-y-6">
-          <EmployeeCompanyMatrix employeeData={dashboardData.employees} companyData={dashboardData.companies} />
-        </TabsContent>
-      </Tabs>
+      <Models />
     </div>
-  )
+  );
+}
+
+/** Only a super administrator may run the forecasting models again. */
+function Models() {
+  const queryClient = useQueryClient();
+  const { data: board, isLoading } = useBoard();
+  const sync = useSyncESGData();
+  const run = () => sync.mutate(undefined, { onSuccess: () => queryClient.invalidateQueries("esg-board") });
+  const total = board ? pillars.flatMap((p) => board[p]) : [];
+
+  return (
+    <section aria-labelledby="models">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="models" className="text-lg font-semibold">Modèles de prévision</h2>
+          <p className="text-sm text-muted-foreground">
+            {board
+              ? `${total.filter((m) => statusOf(m) === "reliable").length} sur ${total.length} sont fiables. Synchronisés le ${new Date(board.syncedAt).toLocaleString("fr-FR")}.`
+              : isLoading
+                ? "Chargement…"
+                : "Les modèles n'ont pas encore été synchronisés."}
+          </p>
+        </div>
+        <Button onClick={run} disabled={sync.isLoading}>
+          <RefreshCw className={`mr-2 h-4 w-4 ${sync.isLoading ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden />
+          {sync.isLoading ? "Synchronisation…" : "Synchroniser les modèles"}
+        </Button>
+      </div>
+      {board && (
+        <div className="grid gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
+          {pillars.map((pillar) => (
+            <div key={pillar} className="bg-card p-4">
+              <h3 className={`mb-3 text-sm font-semibold ${PILLARS[pillar].accent}`}>
+                {PILLARS[pillar].label} <span className="font-normal text-muted-foreground">· {board[pillar].length} modèles</span>
+              </h3>
+              <ReliabilityBar metrics={board[pillar]} />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }

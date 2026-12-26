@@ -8,6 +8,24 @@ services:
       interval: 5s
       retries: 20
 
+  # Forecasting models (the .pkl files in models/Models), one service per pillar.
+  models-environment:
+    build: ./models
+    image: deepcortex-models
+    environment: { MODELS_SCOPE: Environnement }
+  models-social: &model
+    image: deepcortex-models
+    pull_policy: never
+    environment: { MODELS_SCOPE: Social }
+    depends_on: [models-environment]
+  models-governance:
+    <<: *model
+    environment: { MODELS_SCOPE: Gouvernance }
+  models:
+    image: nginx:1.29-alpine
+    volumes: [./models/gateway.conf:/etc/nginx/conf.d/default.conf:ro]
+    depends_on: [models-environment, models-social, models-governance]
+
   api:
     build: ./api
     ports: ["127.0.0.1:4901:3000"]
@@ -17,6 +35,7 @@ services:
       ACCESS_TOKEN_SECRET: local-demo-access-secret
       REFRESH_TOKEN_SECRET: local-demo-refresh-secret
       FRONTEND_URL_LOCAL: http://localhost:4900
+      MODEL_API_URL: http://models
       SUPERADMIN_EMAIL: admin@example.com
       SUPERADMIN_PASSWORD: Demo-pass-2026
       # Document uploads need your own free Cloudinary account.
@@ -25,6 +44,7 @@ services:
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
     depends_on:
       mongo: { condition: service_healthy }
+      models: { condition: service_started }
 
   # Creates the first administrator, then stops.
   seed:

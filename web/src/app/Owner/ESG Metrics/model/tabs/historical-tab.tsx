@@ -22,7 +22,7 @@ const HistoricalTab: React.FC<HistoricalTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport(
                 "historical-trends-large",
@@ -42,7 +42,7 @@ const HistoricalTab: React.FC<HistoricalTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("yearly-comparison", "Comparaison Annuelle")
             }
@@ -56,7 +56,7 @@ const HistoricalTab: React.FC<HistoricalTabProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="absolute top-4 right-4"
+            className="mt-1 flex ml-auto"
             onClick={() =>
               onAddToReport("prediction-accuracy", "Précision des Prédictions")
             }

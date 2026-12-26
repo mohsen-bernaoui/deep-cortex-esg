@@ -1,4 +1,5 @@
 const axios = require("axios");
+const { scoreModels } = require("../../utils/reliability");
 const {
   EnvironmentModelMetrics,
   SocialModelMetrics,
@@ -180,39 +181,6 @@ async function syncAllESGModels() {
   }
 }
 
-async function calculateESGScores(results) {
-  const getAverageR2 = (metrics) => {
-    if (!metrics || !metrics.length) return 0;
-    const validMetrics = metrics.filter(
-      (m) => m.performance_metrics?.R2 !== undefined
-    );
-    if (!validMetrics.length) return 0;
-    return (
-      validMetrics.reduce((sum, m) => sum + m.performance_metrics.R2, 0) /
-      validMetrics.length
-    );
-  };
-
-  const envR2 = getAverageR2(results.environment || []);
-  const socialR2 = getAverageR2(results.social || []);
-  const govR2 = getAverageR2(results.governance || []);
-
-  return {
-    environment: Math.round(envR2 * 100),
-    social: Math.round(socialR2 * 100),
-    governance: Math.round(govR2 * 100),
-    overall: Math.round((envR2 * 0.3 + socialR2 * 0.3 + govR2 * 0.4) * 100),
-    dataQuality: (envR2 + socialR2 + govR2) / 3,
-    dataCompleteness: Math.min(
-      1,
-      ((results.environment?.length || 0) +
-        (results.social?.length || 0) +
-        (results.governance?.length || 0)) /
-        30
-    ),
-  };
-}
-
 async function updateESGMetrics(results) {
   try {
     const now = new Date();
@@ -220,7 +188,7 @@ async function updateESGMetrics(results) {
     const quarter = Math.floor(now.getMonth() / 3) + 1;
     const company = "DefaultCompany";
 
-    const scores = await calculateESGScores(results);
+    const scores = scoreModels(results);
 
     const metrics = await ESGMetrics.findOneAndUpdate(
       { company, year, quarter },
@@ -257,6 +225,5 @@ module.exports = {
   saveModelMetrics,
   syncCategoryModels,
   syncAllESGModels,
-  calculateESGScores,
   updateESGMetrics,
 };

@@ -40,7 +40,6 @@ export default function AdminSidebar() {
       title: "Tableau de Bord",
       url: "/super-admin/tableau-de-bord",
       icon: LayoutDashboard,
-      badge: null,
       show: true,
     },
 
@@ -48,39 +47,30 @@ export default function AdminSidebar() {
       title: "Utilisateurs",
       url: "/super-admin/utilisateurs-gestion",
       icon: Users,
-      badge: permissions?.Users ? "Actif" : null,
       show: !!permissions?.Users,
     },
     {
       title: "Entreprises",
       url: "/super-admin/entreprises",
       icon: Building2,
-      badge: permissions?.Companies ? "Actif" : null,
       show: !!permissions?.Companies,
     },
     {
       title: "Employés",
       url: "/super-admin/employes",
       icon: UserCheck,
-      badge: permissions?.Employees ? "Actif" : null,
       show: !!permissions?.Employees,
     },
     {
       title: "Propriétaires",
       url: "/super-admin/proprietaires",
       icon: Crown,
-      badge: permissions?.Owners ? "Actif" : null,
       show: !!permissions?.Owners,
     },
     {
       title: "Documents",
       url: "/super-admin/documents",
       icon: FileText,
-      badge: permissions?.Documents?.verify
-        ? "Vérif"
-        : permissions?.Documents
-        ? "Actif"
-        : null,
       show: !!permissions?.Documents,
     },
   ];
@@ -90,7 +80,6 @@ export default function AdminSidebar() {
       title: "Permissions",
       url: "/super-admin/permissions",
       icon: Shield,
-      badge: permissions?.Superadmins ? "Admin" : null,
       show: true,
     },
   ];
@@ -134,16 +123,6 @@ export default function AdminSidebar() {
                       >
                         <item.icon className="h-4 w-4 flex-shrink-0" />
                         <span className="flex-1 font-medium">{item.title}</span>
-                        {item.badge && (
-                          <Badge
-                            variant={
-                              pathname === item.url ? "default" : "secondary"
-                            }
-                            className="ml-auto text-xs px-2 py-0.5"
-                          >
-                            {item.badge}
-                          </Badge>
-                        )}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -173,16 +152,6 @@ export default function AdminSidebar() {
                       >
                         <item.icon className="h-4 w-4 flex-shrink-0" />
                         <span className="flex-1 font-medium">{item.title}</span>
-                        {item.badge && (
-                          <Badge
-                            variant={
-                              pathname === item.url ? "default" : "secondary"
-                            }
-                            className="ml-auto text-xs px-2 py-0.5"
-                          >
-                            {item.badge}
-                          </Badge>
-                        )}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
