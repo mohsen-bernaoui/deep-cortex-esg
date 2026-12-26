@@ -81,11 +81,11 @@ jobs:
       - run: |
           prefix=ghcr.io/${GITHUB_REPOSITORY,,}
           image=$prefix-api
-          docker build -t $image:latest -t $image:$GITHUB_SHA api
+          docker build --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA api
           docker push --all-tags $image
           image=$prefix-web
-          docker build -t $image:latest -t $image:$GITHUB_SHA web
+          docker build --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA web
           docker push --all-tags $image
           image=$prefix-models
-          docker build -t $image:latest -t $image:$GITHUB_SHA models
+          docker build --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA models
           docker push --all-tags $image
