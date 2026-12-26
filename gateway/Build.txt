@@ -1,0 +1,17 @@
+# Build the docker compose
+docker-compose up -d --build
+
+# Api Output
+
+Qwen3-06B: http://localhost:90/qwen3-06b/
+
+Smollm2-360M: http://localhost:90/smollm2-360m/
+
+LLaMA3.2-1B: http://localhost:90/llama3-1b/
+
+Use  /api/reponse
+{
+    "model": "Name of the Model",
+    "prompt": "Write a prompt here",
+    "stream": false
+}
