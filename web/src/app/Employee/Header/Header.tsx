@@ -1,0 +1,228 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Menu,
+  MoveRight,
+  X,
+  CircleUser,
+  Building2,
+  TableProperties,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from "@/components/ui/navigation-menu";
+import { Separator } from "@/components/ui/separator";
+import { ModeToggle } from "@/app/Commen-Pages/ModeToggle";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import HeaderSkeleton from "./HeaderSkeleton";
+import CompanySelector from "./CompanySelector";
+import { useCompanySelection } from "@/Hooks/Utility/use-Company-Selection";
+import { useViewPersonalInfo } from "@/Hooks/Service/Employee/Use-User";
+import { useGetCompany } from "@/Hooks/Service/Employee/Use-Company";
+
+export default function Header() {
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Data fetching
+  const {
+    userId,
+    selectedCompanyId,
+    companyIds,
+    isLoading: isCompanyLoading,
+  } = useCompanySelection();
+
+  const { data: user, isLoading: isProfileLoading } =
+    useViewPersonalInfo(userId);
+  const { data: companiesResponse, isLoading: isCompaniesLoading } =
+    useGetCompany(selectedCompanyId as string);
+
+  // Process companies data
+  const companyData =
+    companiesResponse?.data ??
+    companiesResponse?.CompanyInformation ??
+    companiesResponse;
+  const currentCompany =
+    companyData && companyIds.includes(companyData.CompanyId)
+      ? companyData
+      : null;
+
+  // Navigation items
+  const navigationItems = [
+    {
+      title: "Tableau de bord",
+      href: "/employee/tableau-de-bord",
+      description: "Vue d'ensemble de votre activité",
+      icon: TableProperties,
+    },
+    {
+      title: "Profil",
+      href: "/employee/profil",
+      description: "Gérer votre profil personnel",
+      icon: CircleUser,
+    },
+    {
+      title: "Entreprise",
+      href: "/employee/entreprise",
+      description: "Gérer vos informations d'entreprise",
+      icon: Building2,
+    },
+  ];
+
+  const isLoading = isCompanyLoading || isProfileLoading || isCompaniesLoading;
+
+  if (isLoading || !user) {
+    return <HeaderSkeleton />;
+  }
+
+  return (
+    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 md:px-6">
+      <div className="flex w-full items-center justify-between gap-4">
+        {/* Left section - Logo and desktop nav */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="h-6" />
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex">
+            <NavigationMenu>
+              <NavigationMenuList className="gap-1">
+                {navigationItems.map((item) => (
+                  <NavigationMenuItem key={item.title} className="relative">
+                    {item.href ? (
+                      <Link to={item.href}>
+                        <NavigationMenuLink asChild>
+                          <Button
+                            variant="ghost"
+                            className="text-sm font-medium"
+                          >
+                            {item.title}
+                          </Button>
+                        </NavigationMenuLink>
+                      </Link>
+                    ) : (
+                      <>
+                        <NavigationMenuTrigger className="text-sm font-medium">
+                          {item.title}
+                        </NavigationMenuTrigger>
+                        <NavigationMenuContent className="w-[500px] p-4  ">
+                          <div className="grid gap-3">
+                            <div className="flex items-center gap-2">
+                              {item.icon && <item.icon className="h-5 w-5" />}
+                              <p className="font-medium">{item.title}</p>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                              {item.description}
+                            </p>
+                          </div>
+                        </NavigationMenuContent>
+                      </>
+                    )}
+                  </NavigationMenuItem>
+                ))}
+              </NavigationMenuList>
+            </NavigationMenu>
+          </nav>
+        </div>
+
+        {/* Mobile title (centered) */}
+        <div className="lg:hidden flex-1 text-center">
+          <p className="font-semibold">Deep Cortex</p>
+        </div>
+
+        {/* Right section - Controls */}
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2">
+            <CompanySelector
+              company={currentCompany}
+              className="w-full px-3 py-2"
+            />
+            <ModeToggle />
+          </div>
+
+          {/* Mobile menu button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="lg:hidden"
+            onClick={() => setMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 top-16 z-50 lg:hidden">
+          <div
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative border-t bg-background shadow-lg animate-in slide-in-from-top-4">
+            <div className="container py-4 space-y-3">
+              {navigationItems.map((item) => (
+                <div key={item.title} className="space-y-1">
+                  {item.href ? (
+                    <Link
+                      to={item.href}
+                      className="flex items-center justify-between py-2 px-3 rounded-md hover:bg-accent transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <span className="font-medium">{item.title}</span>
+                      <MoveRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  ) : (
+                    <div className="px-3 py-2">
+                      <p className="font-medium flex items-center gap-2">
+                        {item.icon && <item.icon className="h-4 w-4" />}
+                        {item.title}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {item.description}
+                      </p>
+                    </div>
+                  )}
+                  {item.items?.map((subItem) => (
+                    <Link
+                      key={subItem.title}
+                      to={subItem.href}
+                      className="flex items-center justify-between py-2 px-6 rounded-md text-muted-foreground hover:bg-accent transition-colors"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <span>{subItem.title}</span>
+                      <MoveRight className="h-4 w-4" />
+                    </Link>
+                  ))}
+                </div>
+              ))}
+
+              {/* Mobile-only controls */}
+              <div className="pt-4 border-t">
+                <div className="flex items-center justify-between px-3 py-2">
+                  <span className="text-sm font-medium">Thème</span>
+                  <ModeToggle />
+                </div>
+                <CompanySelector
+                  company={currentCompany}
+                  className="w-full px-3 py-2"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

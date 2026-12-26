@@ -1,0 +1,23 @@
+export type EsgSubDocument = {
+    _id: string;
+    CompanyId: string;
+    Title: string;
+    DocumentDescription?: string;
+    Size: number;
+    UploadedBy: string;
+    ResourceUrl: string;
+    Type: "Word" | "PDF" | "Excel" | "CSV";
+    Status: "pending" | "approved" | "rejected";
+    Comments?: string;
+    Quarter: "Q1" | "Q2" | "Q3" | "Q4";
+    Year: number;
+    ReviewDate?: string;
+    AccessControl: string[];
+    Version: number;
+    PreviousVersion?: string;
+    Active: boolean;
+    createdAt: string;
+    updatedAt: string;
+    category?: string;
+    subCategory?: string;
+};
