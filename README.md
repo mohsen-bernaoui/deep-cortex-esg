@@ -55,7 +55,7 @@ Forecasts give numbers. A second path writes them up in French, using passages o
 ```mermaid
 flowchart LR
   pdf[Standard PDFs] -->|Markdown, then overlapping chunks| db[(Chroma, one collection per pillar)]
-  admin[Administrator starts the job] --> job[Node.js job]
+  when[Every night, or on request] --> job[Node.js job]
   job -->|one indicator and its metrics| an[FastAPI /analyze]
   an -->|5 closest passages| db
   an -->|metrics and passages| llm[Small language model on Ollama]
