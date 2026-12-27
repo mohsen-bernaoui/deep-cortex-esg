@@ -48,6 +48,28 @@ Signs up, then asks to join a company or creates one.
 
 ![Choosing a company](docs/screenshots/pending-join.png)
 
+## Written analysis from the reporting standards
+
+Forecasts give numbers. A second path writes them up in French, using passages of the matching reporting standard as context, on models you host yourself.
+
+```mermaid
+flowchart LR
+  pdf[Standard PDFs] -->|Markdown, then overlapping chunks| db[(Chroma, one collection per pillar)]
+  admin[Administrator starts the job] --> job[Node.js job]
+  job -->|one indicator and its metrics| an[FastAPI /analyze]
+  an -->|5 closest passages| db
+  an -->|metrics and passages| llm[Small language model on Ollama]
+  an -->|written analysis| job
+  job --> mongo[(MongoDB)] --> report[Owner's report]
+```
+
+- [`documents/Conversion`](documents/Conversion) turns each PDF into Markdown, splits it into chunks of up to 6,000 characters that overlap by 500, and indexes them with the `nomic-embed-text` embedding model.
+- [`documents/API`](documents/API) searches the collection for the indicator, adds the closest passages to the prompt and calls SmolLM2 360M, Llama 3.2 1B or Qwen3 0.6B. The job asks for SmolLM2.
+- If the search finds nothing, the model writes from the metrics alone and the reply says that no passage was used.
+- [`gateway`](gateway) puts Nginx with a response cache in front of the models.
+
+The indexing and the language models were not run for this repository: they need the standards (not included) and the Ollama models. Models this small can state things wrongly, so treat the text as a draft.
+
 ## Run it
 
 You need Docker.
@@ -78,8 +100,8 @@ flowchart LR
 | `web/` | React, TypeScript, Vite, Tailwind and shadcn/ui |
 | `models/` | Notebooks, the 55 trained models and the FastAPI service that serves them |
 | `gateway/` | Nginx gateway with caching in front of small local language models |
-| `rag/` | FastAPI service that writes an analysis of an indicator with a language model and the matching reporting standard |
-| `documents/` | Turns standard PDFs into a Chroma vector database and answers questions over it |
+| `documents/` | Indexes the standard PDFs in Chroma and serves the written analysis |
+| `rag/` | An earlier analysis service; the application no longer calls it |
 | `metrics/` | Small service that copies model results into MongoDB on a schedule |
 
 `docker compose` runs the web app, the API, MongoDB and the model service. The language model, analysis and document services are not part of it and were not re-run when this repository was assembled.
@@ -108,6 +130,7 @@ The retrieval services were written around the GRI Standards, which are copyrigh
 ## Known limits
 
 - Many models are weak: they were trained on short yearly series.
+- The analysis service has no sign-in of its own, so it belongs on a private network.
 - The permissions screen stores per-employee permissions, but the API does not enforce them yet.
 - Email verification and password reset are not implemented.
 - The pricing page is a mock-up; there are no payments.
